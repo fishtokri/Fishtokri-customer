@@ -1,0 +1,237 @@
+
+
+    <!-- Footer Section Start -->
+    <footer class="section-t-space w-100 pb-0">
+        <div class="container-fluid-lg">
+            <div class="service-section">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <div class="service-contain">
+                            <div class="service-box">
+                                <div class="service-image">
+                                    <img loading="lazy"  src="../assets/svg/product.svg" class="blur-up lazyload" alt="productimg">
+                                </div>
+
+                                <div class="service-detail">
+                                    <h5>Every Fresh Products</h5>
+                                </div>
+                            </div>
+
+                            <div class="service-box">
+                                <div class="service-image">
+                                    <img loading="lazy"  src="../assets/svg/delivery.svg" class="blur-up lazyload" alt="deliveryimg">
+                                </div>
+
+                                <div class="service-detail">
+                                    <!-- <h5>Free Delivery For Order Over {{50 | currency : 'INR'}}</h5> -->
+                                    <h5>Doorstep Delivery </h5>
+                                </div>
+                            </div>
+
+                            <div class="service-box">
+                                <div class="service-image">
+                                    <img loading="lazy"  src="../assets/svg/discount.svg" class="blur-up lazyload" alt="discountimg">
+                                </div>
+
+                                <div class="service-detail">
+                                    <h5>Daily Mega Discounts</h5>
+                                </div>
+                            </div>
+
+                            <div class="service-box">
+                                <div class="service-image">
+                                    <img loading="lazy"  src="../assets/svg/market.svg" class="blur-up lazyload" alt="marketimg">
+                                </div>
+
+                                <div class="service-detail">
+                                    <h5>Best Price On The Market</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="main-footer section-b-space section-t-space">
+                <div class="row g-md-4 g-3">
+                    <div class="col-xl-3 col-lg-4 col-sm-6">
+                        <div class="footer-logo">
+                            <div class="theme-logo">
+                                <a href="index.html">
+                                    <img loading="lazy"  src="../assets/images/logo/logo_2.png" class="blur-up lazyload" alt="logo2img">
+                                </a>
+                            </div>
+
+                            <div class="footer-logo-contain">
+                                <p>Order 100% Fresh Fish, Seafood & Meat Online. Hygienically Cut & Cleaned. Delivering across Mumbai.</p>
+
+                               
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+                        <div class="footer-title">
+                            <h4>Categories</h4>
+                        </div>
+
+                        <div class="footer-contain">
+                            <ul>
+                                <li *ngFor="let item of categoryList">
+                                    <a (click)="goToCategoryList(item.id)" class="text-content cpointer">{{item.categoryName}}</a>
+                                </li>
+                               
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="col-xl col-lg-2 col-sm-3">
+                        <div class="footer-title">
+                            <h4>Useful Links</h4>
+                        </div>
+
+                        <div class="footer-contain">
+                            <ul>
+                                <li>
+                                    <a  routerLink="/why-fishtokri" class="text-content cpointer">Why Fishtokri</a>
+                                </li>
+                               
+                                <li>
+                                    <a routerLink="/about-us" class="text-content cpointer">About us</a>
+                                </li>
+                                <li>
+                                    <a class="text-content cpointer" routerLink="/faq">FAQ</a>
+                                </li>
+
+                                <li>
+                                    <a routerLink="/blog" class="text-content cpointer">Blog</a>
+                                </li>
+                                <li>
+                                    <a routerLink="/contact-us" class="text-content cpointer">Contact Us</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-2 col-sm-3">
+                        <div class="footer-title">
+                            <h4>Help Center</h4>
+                        </div>
+
+                        <div class="footer-contain">
+                            <ul>
+                                <!-- <li>
+                                    <a routerLink="/about-us" class="text-content">About us</a>
+                                </li> -->
+                                <li>
+                                    <a routerLink="/terms-and-conditions" class="text-content cpointer">Term & Conditions</a>
+                                </li>
+                                <li>
+                                    <a  routerLink="/privacy-policy" class="text-content cpointer">Privacy Policy</a>
+                                </li>
+                                <li>
+                                    <a routerLink="/fssai-certificate" class="text-content cpointer">FSSAI Certification</a>
+                                </li>
+                               
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-lg-4 col-sm-6">
+                        <div class="footer-title">
+                            <h4>Contact Us</h4>
+                        </div>
+
+                        <div class="footer-contact">
+                            <ul>
+                                <li>
+                                    <div class="footer-number">
+                                        <!-- <i data-feather="phone" ></i> -->
+                                        <img loading="lazy"  src="../../../../assets/icons/phone.svg" alt="phoneimg">
+                                        <div class="contact-number">
+                                            <h6 class="text-content">Hotline 24/7 :</h6>
+                                            <h5 class="cpointer"><a href="tel:888-104-2340">+91 9220200100</a></h5>
+                                        </div>
+                                    </div>
+                                </li>
+
+                                <li>
+                                    <div class="footer-number">
+                                        <!-- <i data-feather="mail"></i> -->
+                                        <img loading="lazy"  src="../../../../assets/icons/mail.svg" alt="mailimg">
+                                        <div class="contact-number">
+                                            <h6 class="text-content">Email Address :</h6>
+                                            <h5 class="cpointer"><a href="mailto:fishtokri@gmail.com">fishtokri@gmail.com</a></h5>
+                                        </div>
+                                    </div>
+                                </li>
+
+                                <li class="social-app">
+                                    <h5 class="mb-2 text-content">Download App :</h5>
+                                    <ul>
+                                        <li class="mb-0">
+                                            <a href="https://play.google.com/store/apps" target="_blank">
+                                                <img loading="lazy"  src="../assets/images/playstore.svg" class="blur-up lazyload"
+                                                    alt="playstoreimg">
+                                            </a>
+                                        </li>
+                                        <li class="mb-0">
+                                            <a href="https://www.apple.com/in/app-store/" target="_blank">
+                                                <img loading="lazy"  src="../assets/images/appstore.svg" class="blur-up lazyload"
+                                                    alt="appstoreimg">
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sub-footer section-small-space justify-content-end row">
+                <div class="col-md-6 col-sm-12 reserve">
+                    <h6 class="text-content">©{{currentYear | date : 'yyyy'}} Fishtokri. All Rights Reserved</h6>
+                </div> 
+
+                <div class="col-md-6 col-sm-12 social-link">
+                    <h6 class="text-content">Stay connected :</h6>
+                    <ul>
+                        <li class="facebook">
+                            <a href=" https://www.facebook.com/fishtokri/" target="_blank">
+                                <!-- <i class="fa fa-facebook-f"></i> -->
+                                <!-- <i class="fa-brands fa-facebook"></i> -->
+                                <i class="fab fa-facebook"></i>
+                            </a>
+                        </li>
+                        <li class="instagram">
+                            <a href=" https://www.youtube.com/@fishtokri" target="_blank">
+                               <i class="fab fa-youtube"></i>
+                            </a>
+                        </li>
+                        <li class="instagram">
+                            <a href=" https://www.instagram.com/fishtokri/" target="_blank">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                        </li>
+                       
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Tap to top start -->
+    <div class="theme-option">
+        <div class="back-to-top">
+            <a id="back-to-top" href="#">
+                <i class="fas fa-chevron-up"></i>
+            </a>
+        </div>
+    </div>
+    <!-- Tap to top end -->
+
+    <!-- Bg overlay Start -->
+    <div class="bg-overlay"></div>
+    <!-- Bg overlay End -->

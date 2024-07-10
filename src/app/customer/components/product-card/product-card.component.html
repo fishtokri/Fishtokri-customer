@@ -1,0 +1,109 @@
+<div *ngIf="data">
+  <div class="blog-box">
+    <div class="blog-box-image">
+      <a class="bg-size cpointer">
+        <img loading="lazy" 
+          [src]="baseUrl + this.data.imagePath"
+          class="img-fluid bg-img w-100"
+          alt="img"
+          [class.outOfStock]="data.quantity == 0"
+          (click)="getProductDetails()"
+        />
+      </a>
+      <div class="discount" *ngIf="data.productDiscount != 0">
+        <p>{{ data.productDiscount }}% OFF</p>
+      </div>
+    </div>
+
+    <div class="blog-detail">
+      <a class="cpointer" (click)="getProductDetails()">
+        <h2>{{ data.productName }}</h2>
+      </a>
+      <p class="blog-subTilte" *ngIf="false">
+        <!--16-08-2023-->
+        {{ data.productDescription | slice : 0 : 40 }}
+      </p>
+      <div class="blog-labels" *ngIf="data.productNetWeight">
+        <label
+        ><span>Gross wt :</span>
+        {{ data.productGrossWeight != "-" ? data.productGrossWeight : 0 }}
+        </label>
+        <label
+          ><span>Net wt :</span>
+          {{ data.productNetWeight != "-" ? data.productNetWeight : 0 }}
+        </label>
+        <!-- {{data.attributeName}}-->
+       
+      </div>
+      <div class="blog-list" *ngIf="data.serve">
+        <span>{{ data.serve }}</span>
+        <!-- <span>Serve: {{serve}}</span> -->
+      </div>
+      <div class="blog-price-add">
+        <div class="row justify-content-between align-items-center">
+          <div class="col-12 col-md-6 col-lg-6">
+            <h4 class="price theme-color">
+              ₹ {{ data.price
+              }}<del *ngIf="data.price != data.mrp">₹{{ data.mrp }}</del>
+            </h4>
+          </div>
+          <div class="col-12 col-md-6 col-lg-6" *ngIf="data.quantity != 0">
+            <div class="addtocart_btn">
+              <button
+                class="add-button addcart-button btn buy-button"
+                *ngIf="count <= 0"
+                (click)="addProduct()"
+                tabindex="0"
+              >
+                Add <i class="fas fa-plus"></i>
+              </button>
+              <div class="qty-box cart_qty" *ngIf="count >= 1">
+                <div class="input-group">
+                  <button
+                    type="button"
+                    [title]="'Remove'"
+                    (click)="decrementCount()"
+                    class="btn qty-left-minus"
+                    data-type="minus"
+                    data-field=""
+                    tabindex="0"
+                  >
+                    <i class="fas fa-minus" aria-hidden="true"></i>
+                  </button>
+                  <input
+                    class="form-control input-number qty-input"
+                    type="text"
+                    readonly
+                    name="quantity"
+                    [value]="count"
+                    tabindex="0"
+                  />
+                  <button
+                    type="button"
+                    [title]="
+                      quantity <= count ? 'Maximum Limit Reached' : 'Add'
+                    "
+                    style="pointer-events: all"
+                    [disabled]="quantity <= count"
+                    (click)="incrementCount()"
+                    class="btn qty-right-plus"
+                    data-type="plus"
+                    data-field=""
+                    tabindex="0"
+                  >
+                    <i class="fas fa-plus" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-md-6 col-lg-6 text-end out-of-stock" *ngIf="data.quantity == 0">
+            <span [style.color]="'grey'" style="padding: 12px 0"
+              >Out of Stock</span
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

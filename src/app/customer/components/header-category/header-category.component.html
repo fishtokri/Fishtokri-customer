@@ -1,0 +1,55 @@
+    <!-- Breadcrumb Section Start -->
+    <section class="wow fadeInUp product-desc-section category-nav sticky-header">
+        <div class="container-fluid-lg">
+            <div class="row">
+                <div class="col-12">
+                    <div class="slider-7_1 no-space shop-box no-arrow" style="display: flex;gap: 10px;">
+                        <div *ngFor="let item of categoryList">
+                            <div class="shop-category-box" style="cursor: pointer;" [class.active]="currentCategory == item.id"  [id]="item.id">
+                                <a (click)="checkedCategory(item.id)">
+                                    <div class="shop-category-image">
+                                        <img loading="lazy"  [src]="item.categoryImagePath" class="blur-up lazyload imgf" alt="fish icon">
+                                    </div>
+                                    <div class="category-box-name">
+                                        <h6>{{item.categoryName}}</h6>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Breadcrumb Section End -->
+
+
+    <div class="container-fluid-lg big-scr-disp mt-4 mobileCategoryDropdown">
+        <div class="">
+          <div class="">
+            <div class="header-nav">
+              <div class="header-nav-left">
+                <button class="dropdown-category">
+               
+                  <span>All Categories</span>
+                </button>
+    
+                <div class="category-dropdown">
+               
+
+                  <ul class="category-list">
+                    <li class="onhover-category-list" *ngFor="let item of categoryList">
+                      <a href="javascript:void(0)" class="category-name" (click)="getCategory(item.id)" [style.color]="currentCategory == item.id?'red':'black'" [id]="item.id">
+                        <img loading="lazy"  [src]="item.categoryImagePath" alt="" />
+                        <h6>{{ item.categoryName }}</h6>
+        
+                      </a>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+    </div>
+
+    

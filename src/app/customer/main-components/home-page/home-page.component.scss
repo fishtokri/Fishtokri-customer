@@ -1,0 +1,12 @@
+::ng-deep .owl-theme .owl-dots .owl-dot span {
+    background: #D6D6D6!important; /* dots color*/
+    position: relative;
+    bottom: 40px;
+    width: 12px;
+    height: 12px;
+  }
+ 
+ ::ng-deep .owl-theme .owl-dots .owl-dot.active span,
+  .owl-theme .owl-dots .owl-dot:hover span {
+    background: #F05343!important; /*active and on hover color*/
+  }

@@ -1,0 +1,260 @@
+<app-header></app-header>
+    <!-- Home Section Start -->
+    <section class="home-section pt-2">
+        <div class="container-fluid-lg">
+            <div class="row g-4 banner-slider">
+              <owl-carousel-o [options]="customOption">
+                <ng-container *ngFor="let item of bannerImage">
+                  <ng-template carouselSlide >
+                    <div class="col-xl-12 col-lg-12" style="background-image: url({{item}}); background-repeat: no-repeat; background-position: center; background-size: cover;">
+                      <div class="home-contain h-100">
+                          <img loading="lazy"  [src]="item" class="bg-img lazyload" alt="">
+                          
+                        
+                      </div>
+                  </div>
+                  </ng-template>
+                </ng-container>
+              </owl-carousel-o>
+                
+            </div>
+        </div>
+    </section>
+    <!-- Home Section End -->
+  
+  <!-- Discount Section Start -->
+  <section>
+    <div class="container-fluid-lg">
+      <div class="row">
+        <div class="col-12">
+          <div class="offer-banner">
+            <div class="hover-effect">
+              <!-- <img loading="lazy"  src="../assets/images/vegetable/banner/15.jpg" class="" alt=""> -->
+              <div class="text-white text-center">
+                <div>
+                  <h3 class="fw-bold text-light cashbck">
+                    Get ₹100 Cashback! Min Order of ₹3000
+                  </h3>
+                  <h6 class="coupon-code">Use Code : GROCERY1920</h6>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- Discount Section End -->
+
+      <!-- benefits And privilege section start -->
+      <section class="blog-section ben-and-priv-section">
+        <div class="container-fluid-lg">
+            <div class="row align-items-center">
+                <div class="col-xxl-6 col-lg-6 col-md-6 col-sm-12 col-12">
+                    <div class="content-container">
+                        <h2 class="mb-4">Benefits & Privileges</h2>
+                        <ul>
+                            <li>Lorem Ipsum is simply dummy text of the printing and typesetting industry.</li>
+                            <li>Lorem Ipsum is simply dummy text of the printing and typesetting industry.</li>
+                            <li>Lorem Ipsum is simply dummy text of the printing and typesetting industry.</li>
+                            <li>Lorem Ipsum is simply dummy text of the printing and typesetting industry.</li>
+                            <li>Lorem Ipsum is simply dummy text of the printing and typesetting industry.</li>
+                            <li>Lorem Ipsum is simply dummy text of the printing and typesetting industry.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-xxl-6 col-lg-6 col-md-6 col-sm-6 col-12">
+                    <img loading="lazy"  src="../assets/images/inner-page/loyalty-program/privilege-benefit-img.png" alt="">
+                </div>
+        </div>
+        </div>
+    </section>
+
+    <section class="loyalty-service-section">
+        <div class="container-fluid-lg">
+            <div class="service-section">
+                <h3 class="mb-4">Speciality</h3>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <div class="service-contain">
+                            <div class="service-box">
+                                <div class="service-image">
+                                    <img loading="lazy"  src="../assets/svg/product.svg" class="blur-up lazyload" alt="">
+                                </div>
+
+                                <div class="service-detail">
+                                    <h5>Every Fresh Products</h5>
+                                </div>
+                            </div>
+
+                            <div class="service-box">
+                                <div class="service-image">
+                                    <img loading="lazy"  src="../assets/svg/delivery.svg" class="blur-up lazyload" alt="">
+                                </div>
+
+                                <div class="service-detail">
+                                    <h5>Free Delivery For Order Over $50</h5>
+                                </div>
+                            </div>
+
+                            <div class="service-box">
+                                <div class="service-image">
+                                    <img loading="lazy"  src="../assets/svg/discount.svg" class="blur-up lazyload" alt="">
+                                </div>
+
+                                <div class="service-detail">
+                                    <h5>Daily Mega Discounts</h5>
+                                </div>
+                            </div>
+
+                            <div class="service-box">
+                                <div class="service-image">
+                                    <img loading="lazy"  src="../assets/svg/market.svg" class="blur-up lazyload" alt="">
+                                </div>
+
+                                <div class="service-detail">
+                                    <h5>Best Price On The Market</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Product Section Start -->
+    <section class="product-section category-module">
+        <div class="container-fluid-lg">
+            <div class="title">
+                <h2>Shop By Categories</h2>
+                <span class="title-leaf">
+                    <img loading="lazy"  src="../assets/images/svg/fish.png"class="icon-width"/>
+                </span>
+            </div>
+           <div class="row">
+                    <div class="col-xxl-3 col-lg-4 col-md-6 col-sm-6 col-3" *ngFor="let item of categoryList">
+                        <a href="#">
+                            <div class="product-card">
+                                <div class="image-container">
+                                    <img loading="lazy"  [src]="item.categoryImagePath" [alt]="item.categoryImageName">
+                                </div>
+                                <h5>{{item.categoryName}}</h5>
+                            </div>
+                        </a>
+                    </div> 
+
+           </div>
+        </div>
+    </section>
+    <!-- Product Section End -->
+
+
+    <!-- Best Seller Section Start -->
+    <section class="blog-section">
+        <div class="container-fluid-lg">
+            <div class="title">
+                <h2>Best Seller</h2>
+                <p class="subTitle">You're most likely to find these products nearby!</p>
+                <span class="title-leaf">
+                    <img loading="lazy"  src="../assets/images/svg/fish.png"class="icon-width"/>
+                </span>
+            </div>
+            <div class="slider-3 arrow-slider best-seller">
+                <owl-carousel-o [options]="customOptions">
+                    <ng-container *ngFor="let item of bestSellers">
+                      <ng-template carouselSlide class="d-flex justify-content-center">
+                        <app-product-card [data]="item"></app-product-card>
+                      </ng-template>
+                    </ng-container>
+                  </owl-carousel-o>
+                
+            </div>
+        </div>
+    </section>
+    <!-- Best Seller Section End -->
+
+
+    <!-- Review Section Start -->
+    <section class="review-section section-lg-space loyalty-testimonial">
+        <div class="container-fluid">
+            <div class="about-us-title text-center">
+                <h2 class="center">Happy Customers</h2>
+            </div>
+            <div class="row">
+                <div class="col-12">
+                    <div >
+                        <owl-carousel-o [options]="customOptionCustomer">
+                            <ng-container *ngFor="let slide of slides">
+                              <ng-template carouselSlide class="d-flex justify-content-center">
+                                  <div>
+                                      <div class="reviewer-box">
+                                          <i class="fa-solid fa-quote-right"></i>
+                                          <div class="product-rating">
+                                              <ul class="rating">
+                                                  <li>
+                                                      <i data-feather="star" class="fill"></i>
+                                                  </li>
+                                                  <li>
+                                                      <i data-feather="star" class="fill"></i>
+                                                  </li>
+                                                  <li>
+                                                      <i data-feather="star" class="fill"></i>
+                                                  </li>
+                                                  <li>
+                                                      <i data-feather="star" class="fill"></i>
+                                                  </li>
+                                                  <li>
+                                                      <i data-feather="star"></i>
+                                                  </li>
+                                              </ul>
+                                          </div>
+          
+                                          <h3>Top Quality, Beautiful Location</h3>
+          
+                                          <p>"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book."</p>
+          
+                                          <div class="reviewer-profile">
+                                              <div class="reviewer-image">
+                                                  <img loading="lazy"  src="../assets/images/inner-page/user/1.jpg" class="blur-up lazyload"
+                                                      alt="">
+                                              </div>
+          
+                                              <div class="reviewer-name">
+                                                  <h4>Betty J. Turner</h4>
+                                                  <h6>CTO, Company</h6>
+                                              </div>
+                                          </div>
+                                      </div>
+                                  </div>
+                              </ng-template>
+                            </ng-container>
+                            </owl-carousel-o>
+
+                       
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Review Section End -->
+  
+    <section class="footer banner-section loyalty-footer-section">
+        <div class="container-fluid-lg">
+            
+            <div class="row gy-lg-0 gy-3">
+                <div class="col-lg-12 col-md-12 col-sm-12">
+                    <h2 class="mb-4">Fishtokri Mobile App</h2>
+                </div>
+                <div class="col-lg-6 col-md-6 col-sm-12 d-flex justify-content-center">
+                    <img loading="lazy"  src="../assets/images/inner-page/loyalty-program/iPhone 14 Pro Space Black Mockup.png" alt="">
+                    <img loading="lazy"  src="../assets/images/inner-page/loyalty-program/iPhone 14 Pro Space Black Mockup (1).png" alt="">
+                </div>
+
+                <div class="col-lg-6 col-md-6 col-sm-12">
+                 <h5>Power in Your Pocket</h5>
+                 <p>App you must have for Order fish</p>
+                 <button class="buy-button">Download App</button>
+                </div>
+            </div>
+        </div>
+    </section>

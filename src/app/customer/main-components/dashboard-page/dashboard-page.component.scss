@@ -1,0 +1,44 @@
+.order-history-img{
+    width: 400px;
+}
+
+.cont {
+    width: 93%;
+    max-width: 350px;
+    text-align: center;
+    margin: 4% auto;
+    padding: 30px 0;
+    background: #111;
+    color: #EEE;
+    border-radius: 5px;
+    border: thin solid #444;
+    overflow: hidden;
+    }
+
+    div.stars {
+    width: 100px;
+    display: inline-block;
+}
+    
+
+.dashboard-order .accordion .badge.bg-primary {
+    background-color: var(--dark-pink) !important;
+}
+
+.dashboard-order .accordion .badge {
+    font-size: 14px;
+    font-weight: 500;
+    padding: 8px 16px;
+}
+
+@media (min-width: 769px) {
+    .addAddressModal .modal-dialog {
+        margin-right: auto;
+        margin-left: auto;
+        max-width: 800px;
+    }
+}
+
+.feedbackBox .btn {
+    font-size: 12px !important;
+}

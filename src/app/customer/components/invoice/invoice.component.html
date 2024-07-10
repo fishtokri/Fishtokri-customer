@@ -1,0 +1,128 @@
+
+<div class="container invoice-container" id="invoicecontainer"  #invoicecontainer>
+    <div class="invoiceInnerContainer">
+
+        <!-- Header -->
+        <header>
+            <div class="row align-items-center">
+                <div class="col-sm-7 text-center text-sm-start mb-3 mb-sm-0">
+                    <img loading="lazy"  id="logo" src="../../../../assets/images/invoicelogo.PNG" title="Fishtokri" alt="Fishtokri">
+                    <!-- <h4>Fishtokri</h4> -->
+                </div>
+                <div class="col-sm-5 text-center text-sm-end">
+                    <h4 class="text-7 mb-0">Invoice</h4>
+                    <div class="text-sm-end order-sm-1 mt-3 text-2">
+                        <strong>Fishtokri (Atha foods pvt ltd )</strong>
+                        <address>
+                            {{invoiceData?.OrderDetails.storeAddress}}
+                        </address>
+                    </div>
+                </div>
+            </div>
+            <hr>
+        </header>
+
+        <!-- Main Content -->
+        <main>
+            <div class="row colDI">
+                <div class="col-sm-9"><strong>Date:</strong> {{invoiceData?.OrderDetails.orderDate | date : 'dd-MMM-yyyy'}}</div>
+                <div class="col-sm-3"> <strong>Invoice No:</strong>{{invoiceData?.OrderDetails.orderId}}</div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="col-sm-3 order-sm-1 text-2"> <strong>Ship to:</strong>
+                    <address>
+                        {{invoiceData?.OrderDetails.deliveryAddress}}
+                    </address>
+                </div>
+                <div class="col-sm-9 order-sm-0 text-2"> <strong>Bill to:</strong>
+                    <address>
+                        {{invoiceData?.OrderDetails.deliveryAddress}}
+                    </address>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table mb-0 table-bordered">
+                            <thead class="card-header">
+                                <tr>
+                                    <td class="col-2 text-center"><strong>Sr. No.</strong></td>
+                                    <td class="col-4"><strong> Product & Description</strong></td>
+                                    <td class="col-2 text-center"><strong>HSN</strong></td>
+                                    <td class="col-1 text-center"><strong>QTY</strong></td>
+                                    <td class="col-2 text-end"><strong>Rate</strong></td>
+                                    <td class="col-2 text-end"><strong>CGST</strong></td>
+                                    <td class="col-2 text-end"><strong>SGST</strong></td>
+                                    <td class="col-2 text-end"><strong>Amount</strong></td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let od of invoiceData?.productList;let i = 'index+1'">
+                                    <td class="col-2 text-center">{{i}}</td>
+                                    <td class="col-4 text-1">{{od.productName}}</td>
+                                    <td class="col-2 text-center">{{od.productSKU}}</td>
+                                    <td class="col-1 text-center">{{od.quantity}}</td>
+                                    <td class="col-2 text-end">₹{{od.price}}</td>
+                                    <td class="col-2 text-end">₹0</td>
+                                    <td class="col-2 text-end">₹0</td>
+                                    <td class="col-2 text-end">₹{{od.price * od.quantity}}</td>
+                                </tr>
+                                
+                            </tbody>
+                            <tfoot class="card-footer">
+                                <tr>
+                                    <td colspan="1" class="text-center"><strong>Items: {{invoiceData?.invoiceItems}}</strong></td>
+                                    <td colspan="2" class="text-center"><strong>Qty: {{invoiceData?.invoiceQun}}</strong></td>
+                                    <td colspan="2" class="text-end"><strong>Subtotal:</strong></td>
+                                    <td class="text-end">₹0.00</td>
+                                    <td class="text-end">₹0.00</td>
+                                    <td class="text-end">₹{{invoiceData?.OrderDetails.subTotal }}</td>
+                                    <!-- <td class="text-end">₹{{invoiceData?.OrderDetails.totalAmount + invoiceData?.couponDiscount}}</td> -->
+                                </tr>
+                                <tr>
+                                    <td colspan="5" class="text-end"><strong>Delivery Fees:</strong></td>
+                                    <td colspan="3" class="text-end h-txt">₹{{invoiceData?.OrderDetails?.shippingCharge}}</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="5" class="text-end"><strong>Discount:</strong></td>
+                                    <td colspan="3" class="text-end h-txt">₹{{invoiceData?.couponDiscount | number: '1.2-2'}}</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" class="text-start border-bottom-0"><strong>Payment Method: </strong>
+                                        <br> {{invoiceData?.OrderDetails.paymentType}}</td>
+                                    <td colspan="3" class="text-end border-bottom-0"><strong>Total:</strong></td>
+                                    <td colspan="3" class="text-end border-bottom-0 h-txt">₹{{invoiceData?.OrderDetails.totalAmount | roundUp}} <br>
+                                      
+                                    </td>
+                                </tr>
+                                <tr *ngIf="false">
+                                    <td colspan="8" class="text-start border-bottom-0"><strong>Customer Note: </strong>
+                                        <br> Give me in all in separate bags.</td>
+                                  
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-3">
+                <div class="col-sm-12 termsCond">
+                    <strong>Terms & Conditions:</strong>
+                    <ul type="1" style="padding-left: 1.2rem;">
+                        <li>Don't republish material from fishtokri.com</li>
+                        <li>Don't resell and reproduce, duplicate or copy material from fishtokri.com</li>
+                        <li>Don't redistribute content from fishtokri.com</li>
+                    </ul>
+                </div>
+            </div>
+        </main>
+
+    </div>
+    <!-- Footer -->
+    <footer class="text-start">
+        <h5>Hotline: +91 922 020 0100</h5>
+    </footer>
+</div>

@@ -1,0 +1,510 @@
+<app-header id="productPageTop"></app-header>
+<app-header-category></app-header-category>
+<!-- Product Left Sidebar Start -->
+<section class="product-section product-detl-section">
+  <div class="container-fluid-lg">
+    <div class="row">
+      <div class="col-xxl-12 col-xl-12 col-lg-12 wow fadeInUp">
+        <div class="row g-4 p-170">
+          <div class="col-xl-6 wow fadeInUp">
+            <div class="product-left-box">
+              <div
+                class="slide slider-for product-main-1"
+                *ngIf="productImages"
+              >
+                <div *ngIf="showImage == 0">
+                  <div class="slider-image">
+                    <img loading="lazy" 
+                      [src]="
+                        productImages[0]
+                          ? productImages[0]
+                          : 'https://api.fishtokri.in/ProductImage/ProductImages/DefaultImage.png'
+                      "
+                      id="img-1"
+                      [class.outOfStock]="quantity == 0"
+                      data-zoom-image="../assets/images/product-new/product-description/chicken1-500.jpg"
+                      class="img-fluid image_zoom_cls-0 blur-up lazyload"
+                      alt="chicken image"
+                    />
+                  </div>
+                </div>
+
+                <div *ngIf="showImage == 1">
+                  <div class="slider-image">
+                    <img loading="lazy" 
+                      [src]="
+                        productImages[1]
+                          ? productImages[1]
+                          : 'https://api.fishtokri.in/ProductImage/ProductImages/DefaultImage.png'
+                      "
+                      data-zoom-image="../assets/images/product-new/product-description/chicken2-500.jpg"
+                      [class.outOfStock]="quantity == 0"
+                      class="img-fluid image_zoom_cls-1 blur-up lazyload"
+                      alt="chicken image"
+                    />
+                  </div>
+                </div>
+
+                <div *ngIf="showImage == 2">
+                  <div class="slider-image">
+                    <img loading="lazy" 
+                      [src]="
+                        productImages[2]
+                          ? productImages[2]
+                          : 'https://api.fishtokri.in/ProductImage/ProductImages/DefaultImage.png'
+                      "
+                      [class.outOfStock]="quantity == 0"
+                      data-zoom-image="../assets/images/product-new/product-description/chicken3-500.jpg"
+                      class="img-fluid image_zoom_cls-2 blur-up lazyload"
+                      alt="chicken image"
+                    />
+                  </div>
+                </div>
+
+                <div *ngIf="showImage == 3">
+                  <div class="slider-image">
+                    <img loading="lazy" 
+                      [src]="
+                        productImages[3]
+                          ? productImages[3]
+                          : 'https://api.fishtokri.in/ProductImage/ProductImages/DefaultImage.png'
+                      "
+                      [class.outOfStock]="quantity == 0"
+                      data-zoom-image="../assets/images/product-new/product-description/chicken4-500.jpg"
+                      class="img-fluid image_zoom_cls-3 blur-up lazyload"
+                      alt=" chicken image"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div
+                class="slide slider-nav bottom-slider-image left-slider mt-3 d-flex"
+                *ngIf="productImages"
+              >
+                <div *ngIf="productImages[0] ? true : false">
+                  <div class="sidebar-image" (click)="changeImage(0)">
+                    <img loading="lazy" 
+                      [src]="
+                        productImages[0]
+                          ? productImages[0]
+                          : 'https://api.fishtokri.in/ProductImage/ProductImages/DefaultImage.png'
+                      "
+                      class="img-fluid blur-up lazyload"
+                      [class.outOfStock]="quantity == 0"
+                      alt="fish thumbnail image"
+                    />
+                  </div>
+                </div>
+
+                <div *ngIf="productImages[1] ? true : false">
+                  <div class="sidebar-image" (click)="changeImage(1)">
+                    <img loading="lazy" 
+                      [src]="
+                        productImages[1]
+                          ? productImages[1]
+                          : 'https://api.fishtokri.in/ProductImage/ProductImages/DefaultImage.png'
+                      "
+                      class="img-fluid blur-up lazyload"
+                      [class.outOfStock]="quantity == 0"
+                      alt="fish thumbnail image"
+                    />
+                  </div>
+                </div>
+
+                <div *ngIf="productImages[2] ? true : false">
+                  <div class="sidebar-image" (click)="changeImage(2)">
+                    <img loading="lazy" 
+                      [src]="
+                        productImages[2]
+                          ? productImages[2]
+                          : 'https://api.fishtokri.in/ProductImage/ProductImages/DefaultImage.png'
+                      "
+                      class="img-fluid blur-up lazyload"
+                      [class.outOfStock]="quantity == 0"
+                      alt="fish thumbnail image"
+                    />
+                  </div>
+                </div>
+
+                <div *ngIf="productImages[3] ? true : false">
+                  <div class="sidebar-image" (click)="changeImage(3)">
+                    <img loading="lazy" 
+                      [src]="
+                        productImages[3]
+                          ? productImages[3]
+                          : 'https://api.fishtokri.in/ProductImage/ProductImages/DefaultImage.png'
+                      "
+                      class="img-fluid blur-up lazyload"
+                      [class.outOfStock]="quantity == 0"
+                      alt="fish thumbnail image"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              
+            </div>
+          </div>
+
+          <div
+            class="col-xl-6 wow fadeInUp"
+            data-wow-delay="0.1s"
+            *ngIf="productDaTa"
+          >
+            <div class="right-box-contain">
+              <h2 class="name">{{ productDaTa.productName }}</h2>
+
+              <div class="row justify-content-between">
+                <div class="col-md-8 col-sm-6">
+                  <div class="row">
+                    <div class="col-10">
+                      <h6 class="offer w-100">
+                        <span class="off-1"
+                          >{{ productDaTa.price | currency : "INR" }}
+                        </span>
+                        <span
+                          class="off-2 mx-2"
+                          *ngIf="productDaTa.productDiscount != 0"
+                        >
+                          MRP: {{ productDaTa.mrp | currency : "INR" }}</span
+                        >
+                        <span
+                          class="off-3"
+                          *ngIf="productDaTa.productDiscount != 0"
+                          >({{ productDaTa.productDiscount }}% OFF)</span
+                        >
+                      </h6>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-4 col-sm-6" *ngIf="productRating">
+                  <div class="price-rating">
+                    <div class="product-rating custom-rate">
+                      <div id="ngx-star-papa">
+                        <ngx-star-rating
+                          class="d-flex justify-content-center star-rating"
+                          [disabled]="true"
+                          *ngIf="productRating"
+                          [(ngModel)]="productRating"
+                          [id]="'rating'"
+                        ></ngx-star-rating>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="product-contain">
+                <p>{{ productDaTa.productDescription }}</p>
+              </div>
+
+              <div class="product-packege" *ngIf="grossWeight">
+                <div class="row">
+                  <div class="col-md-12 col-sm-6">
+                    <div class="weight">
+                      <h4>Available in Gross wt.</h4>
+                      <span
+                        *ngFor="let item of grossWeight; let i = index"
+                        [class.active]="i == grossIndex"
+                        (click)="changeAttr(i)"
+                        >{{ item }}</span
+                      >
+                     
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="note-box product-packege">
+                <div
+                  class="addtocart_btn w-100"
+                  *ngIf="productDaTa.quantity > 0"
+                >
+                  <button
+                    class="add-button addcart-button btn buy-button w-100"
+                    *ngIf="count <= 0"
+                    (click)="addProduct()"
+                    tabindex="0"
+                  >
+                    Add <i class="fas fa-plus"></i>
+                  </button>
+                  <div class="qty-box cart_qty" *ngIf="count >= 1">
+                    <div class="input-group w-100">
+                      <button
+                        type="button"
+                        (click)="decrementCount()"
+                        class="btn qty-left-minus"
+                        data-type="minus"
+                        data-field=""
+                        tabindex="0"
+                      >
+                        <i class="fa fa-minus" aria-hidden="true"></i>
+                      </button>
+                      <input
+                        class="form-control input-number qty-input"
+                        type="text"
+                        readonly
+                        name="quantity"
+                        [value]="count"
+                        tabindex="0"
+                      />
+                      <button
+                        type="button"
+                        [disabled]="quantity <= count"
+                        (click)="incrementCount()"
+                        class="btn qty-right-plus"
+                        data-type="plus"
+                        data-field=""
+                        tabindex="0"
+                      >
+                        <i class="fa fa-plus" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  class="addtocart_btn w-100"
+                  *ngIf="productDaTa.quantity == 0"
+                >
+                  <span [style.color]="'red'">Out of Stock</span>
+                </div>
+              </div>
+
+              <div
+                class="pickup-box"
+                *ngIf="productDaTa.serve && productDaTa.noOfPieces"
+              >
+                <div class="product-title">
+                  <h4>Other Information</h4>
+                </div>
+
+                <div class="product-info">
+                  <div class="row">
+                    <div class="col-md-6 col-sm-6">
+                      <div class="info-box">
+                        <img loading="lazy" 
+                          src="../assets/images/icon/serving-dish.png"
+                          alt="serving-dish icon"
+                        />
+                        <div class="info-box-dtls">
+                          <h5>Servings</h5>
+                          <p>
+                            <span>{{ productDaTa.serve }}</span>
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-md-6 col-sm-6">
+                      <div class="info-box">
+                        <img loading="lazy" 
+                          src="../assets/images/icon/cooler.png"
+                          alt="cooler icon"
+                        />
+                        <div class="info-box-dtls">
+                          <h5>storage</h5>
+                          <p>
+                            <span
+                              >Chilled Bet {{ productDaTa.noOfPieces }}</span
+                            >
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-md-6 col-sm-6">
+                      <div class="info-box">
+                        <img loading="lazy" 
+                          src="../assets/images/icon/weighing-machine.png"
+                          alt="weighing-machine icon"
+                        />
+                        <div class="info-box-dtls">
+                          <h5>Weight</h5>
+                          <p>
+                            <span
+                              >Net wt {{ productDaTa.productNetWeight }}</span
+                            >
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-md-6 col-sm-6">
+                      <div class="info-box">
+                        <img loading="lazy" 
+                          src="../assets/images/icon/meal.png"
+                          alt="meal icon"
+                        />
+                        <div class="info-box-dtls">
+                          <h5>Cooking Time</h5>
+                          <p>
+                            <span>{{ productDaTa.cookingTime }}</span>
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+             
+            </div>
+          </div>
+
+          
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Product Left Sidebar End -->
+
+<!-- Best Seller Section Start -->
+<section class="blog-section you-may-alos-like">
+  <div class="container-fluid-lg">
+    <div class="title">
+      <h2>You May Also Like</h2>
+      <span class="title-leaf">
+        <img loading="lazy"  src="../assets/images/svg/fish.png" class="icon-width" />
+      </span>
+    </div>
+
+    <div class="best-seller">
+      <owl-carousel-o [options]="customOption">
+        <ng-container *ngFor="let item of relatedProducts">
+          <ng-template carouselSlide class="d-flex justify-content-center">
+            <app-product-card [data]="item"></app-product-card>
+          </ng-template>
+        </ng-container>
+      </owl-carousel-o>
+    </div>
+    
+  </div>
+</section>
+<!-- Best Seller Section End -->
+
+<!-- Experience Section Starts -->
+<section class="experience-module pp-section">
+  <div class="container-fluid-lg">
+    <div class="title">
+      <div class="title-bg">
+        <h2>Unleash the Fishtokari experience</h2>
+      </div>
+      <span class="title-leaf">
+        <img loading="lazy"  src="../assets/images/svg/fish.png" class="icon-width" />
+      </span>
+    </div>
+    <div class="exp_row mt-5">
+      <div class="exp_card">
+        <div class="icon mb-3">
+          <img loading="lazy"  src="../assets/images/icon/fishtokari1.png" alt="" />
+        </div>
+        <div class="content">
+          <p>
+            Premium produce, sourced directly for excellence in taste and
+            quality.
+          </p>
+        </div>
+        <img loading="lazy" 
+          src="../assets/images/icon/dotted_line1.png"
+          alt=""
+          class="dotted_line1"
+        />
+      </div>
+      <div class="exp_card pt-3">
+        <div class="content">
+          <p>Streamlined production unit designed for quality control.</p>
+        </div>
+        <div class="icon">
+          <img loading="lazy"  src="../assets/images/icon/fishtokari2.png" alt="" />
+        </div>
+        <img loading="lazy" 
+          src="../assets/images/icon/dotted_line2.png"
+          alt=""
+          class="dotted_line2"
+        />
+      </div>
+      <div class="exp_card">
+        <div class="icon">
+          <img loading="lazy"  src="../assets/images/icon/fishtokari3.png" alt="" />
+        </div>
+        <div class="content">
+          <p>Rigorous quality inspection upheld for compliance.</p>
+        </div>
+        <img loading="lazy" 
+          src="../assets/images/icon/dotted_line1.png"
+          alt=""
+          class="dotted_line1"
+        />
+      </div>
+      <div class="exp_card pt-3">
+        <div class="content">
+          <p>Daily delivery of fresh fish for ultimate freshness.</p>
+        </div>
+        <div class="icon">
+          <img loading="lazy"  src="../assets/images/icon/fishtokari4.png" alt="" />
+        </div>
+        <img loading="lazy" 
+          src="../assets/images/icon/dotted_line2.png"
+          alt=""
+          class="dotted_line2"
+        />
+      </div>
+      <div class="exp_card">
+        <div class="icon">
+          <img loading="lazy"  src="../assets/images/icon/fishtokari5.png" alt="" />
+        </div>
+        <div class="content">
+          <p>Elevate your cooking to new heights with extraordinary flavors.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Experience Section Ends -->
+
+<!--comments sections start-->
+
+<section class="experience-module cs-section" *ngIf="productCommentsVisible">
+  <div class="container">
+    <div class="row">
+      <div class="title text-center">
+        <h2>Product Comments</h2>
+        <span class="title-leaf">
+          <img loading="lazy"  src="../assets/images/svg/fish.png" class="icon-width" />
+        </span>
+      </div>
+    </div>
+
+    <div class="row">
+      <div
+        class="col-xl-6 col-xxl-6 col-md-6 col-sm-12 mb-4"
+        *ngFor="let item of productComments"
+      >
+        <div class="feedbackCard">
+          <div class="cardHeader d-flex align-items-center">
+            <!-- <div class="avatar me-2">
+                            <img loading="lazy"  src="" alt="">
+                        </div> -->
+            <div class="content">
+              <h5>{{ item.username || "Unknown" }}</h5>
+            </div>
+          </div>
+          <div class="starRow mb-2">
+            <ngx-star-rating
+              class="d-flex justify-content-start star-rating"
+              [disabled]="true"
+              [(ngModel)]="item.ratings"
+              [id]="'rating'"
+            ></ngx-star-rating>
+          </div>
+          <div class="cardBody">
+            <p>{{ item.comments }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!--comments sections start-->
+
+<app-footer></app-footer>

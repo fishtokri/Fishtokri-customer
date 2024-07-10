@@ -1,0 +1,743 @@
+import { Component, OnInit, effect } from '@angular/core';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { GlobalService } from '../../services/global.service';
+import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
+import { DatePipe } from '@angular/common';
+import { CouponService } from '../../services/coupon.service';
+import { Meta } from '@angular/platform-browser';
+import { Title } from '@angular/platform-browser';
+import { environment } from 'src/environments/environment.development';
+declare var $: any;
+
+@Component({
+  selector: 'app-dashboard-page',
+  templateUrl: './dashboard-page.component.html',
+  styleUrls: ['./dashboard-page.component.scss']
+})
+export class DashboardPageComponent implements OnInit {
+
+
+  editProfileForm!: FormGroup;
+  ratingCommentForm!: FormGroup;
+  formFile !: File
+  userinfo!: FormGroup;
+  orderHistory: any;
+  addressTypeArray: any = []
+  editUserData: any;
+  showUserData: any;
+  userData: any;
+  image: any;
+  orderCount: any;
+  userAddressList: any;
+  editRequestId: any;
+  editRequest: boolean = false;
+  orderHistoryImg: boolean = false;
+  feedbackItem: any;
+  ratings: any = []
+  ratingIndex: any;
+  comments: any = ""
+  hidePen: boolean = false;
+  displauDefaultAdd: boolean = false;
+
+  //order details
+  orderDetails: any = []
+  orderProductList: any = []
+  viewDetails: any = []
+  invoiceItems: any = 0;
+  invoiceQ: any = 0;
+  couponDiscount: any = 0;
+  shippingCharge: any = 0;
+
+  //ratingProduct
+  ratingProductSKU: any;
+
+  baseUrl=environment.apiUrl
+
+  //30-04-2024 add city and state
+  statelist: any = [];
+  citylist: any = [];
+
+  constructor(
+    private formBuilder: FormBuilder,
+    private router: Router,
+    private service: GlobalService,
+    private couponService: CouponService,
+    private toastr: ToastrService,
+    private datePipe: DatePipe,
+    private meta: Meta,
+    private readonly titleService: Title) {
+
+    this.hidePen = true;
+    this.addressTypeArray = [
+      { id: '0', location: 'Office' },
+      { id: '1', location: 'Home' },
+      { id: '2', location: 'Other' },
+    ]
+
+    //17-08-2023
+    this.getDashProfile()
+
+    //dashboard data
+    this.service.getDashboardData().subscribe((res: any) => {
+      this.orderCount = res;
+      // console.log("get customer dashboard",this.orderCount);
+    })
+
+    
+
+  }
+
+
+  ngAfterViewInit() {
+    $(".left-dashboard-show").click(function () {
+      $(".dashboard-left-sidebar").addClass("show");
+    });
+
+    $(".close-button, .user-nav-pills .nav-item .nav-link").click(function () {
+      $(".dashboard-left-sidebar").removeClass("show");
+    });
+
+    // Dashboard Sidebar
+    $('.user-nav-pills .nav-item .nav-link').on('click', function () {
+      setTimeout(() => {
+        $("html, body").animate({
+          scrollTop: 0
+        }, 250);
+        return false;
+      }, 10);
+    });
+  }
+
+
+  getDashProfile() {
+    this.service.getProfileData().subscribe((res: any) => {
+      // console.log(res.data.data,"Edit userdata");
+
+      this.editUserData = res.data.data
+      this.editUserData.birthday = this.datePipe.transform(this.editUserData.birthday, 'yyyy-MM-dd')
+      // console.log("the editUserData", this.editUserData)
+      this.editProfileForm.patchValue(this.editUserData)
+    })
+  }
+
+  redeemPoints: any
+
+
+  ngOnInit(): void {
+    this.updateMetaTags()
+
+    this.service.setSearchProduct("")
+
+    this.ratingCommentForm = this.formBuilder.group({
+      ratings: new FormControl('', Validators.required),
+      comments: new FormControl('', Validators.required),
+      adminApprove: new FormControl(''),
+      productSKU: new FormControl(''),
+      userId: new FormControl(''),
+
+    });
+
+    this.couponService.getTokens().subscribe((res: any) => {
+      // console.log("get reem point",res);
+      if(res){
+        this.redeemPoints = res[0]?.redeemPoint
+      }else{
+        this.redeemPoints=0;
+      }
+      
+    })
+
+    this.imageForm = this.formBuilder.group({
+      image: this.formBuilder.control('')
+    })
+
+    this.getImage()
+
+
+    this.service.getProfileData().subscribe((res: any) => {
+      this.editUserData = res.data.data
+      // console.log("the editUserData", this.editUserData)
+    })
+
+    this.getAddressList()
+
+
+
+    this.editProfileForm = this.formBuilder.group({
+      fullName: new FormControl('', Validators.required),
+      email: new FormControl('', [Validators.required, Validators.email]),
+      birthday: new FormControl('', Validators.required),
+      gender: new FormControl('', Validators.required),
+    });
+
+    //address form
+    this.userinfo = this.formBuilder.group({
+      customerName: new FormControl('', Validators.required),
+      phoneNo: new FormControl('', [Validators.required, Validators.minLength(10)]),
+      addressType: new FormControl('', Validators.required),
+      addressLine1: new FormControl('', Validators.required),
+      addressLine2: new FormControl('', Validators.required),
+      landMark: new FormControl('', Validators.required),
+      area: new FormControl('', Validators.required),
+      city: new FormControl('', Validators.required),
+      // state: new FormControl('Maharashtra',disable [Validators.required]),
+      state: [{ value: 'Maharashtra', disabled: true }, Validators.required],
+      country:  [{ value: 'India', disabled: true }, Validators.required],
+      pinCode: new FormControl('', [Validators.required, Validators.minLength(6)]),
+      // email: new FormControl('', [Validators.required, Validators.email]),
+      isDefault: true,
+      userId: localStorage.getItem("userId")
+    });
+
+    this.orderHistoryCall()
+
+
+  }
+
+  orderHistoryCall() {
+    this.service.orderHistory().subscribe((res: any) => {
+
+      if (res.data.length == undefined || res.data.length == 0) {
+
+        this.orderHistoryImg = true;
+      } else {
+        this.orderHistoryImg = false;
+      }
+
+      this.orderHistory = res.data.map((elem: any) => {
+        return elem.map((item: any) => {
+          return {
+            ...item,
+            image: `${this.baseUrl}${item.prodImg}`,
+            ptotal: item.quantity * item.price
+          }
+        })
+      })
+
+      this.orderHistory=this.orderHistory.reverse()
+    })
+  }
+
+
+
+
+  getImage() {
+    this.service.getProfileImage().subscribe((res: any) => {
+      // console.log("The images of get call", res)
+      this.image = `${this.baseUrl}${res.data}`
+    })
+  }
+
+  trackOrder(orderId: any) {
+    localStorage.setItem("orderId", orderId)
+    console.log("order id", orderId)
+    this.router.navigateByUrl('/tracking')
+  }
+
+
+  getAddressList() {
+    this.service.getAddressById().subscribe((res: any) => {
+
+      this.userAddressList = res.useraddlst.sort((a: any, b: any) => b.isDefault - a.isDefault);
+      if (this.userAddressList.length > 0) {
+        this.displauDefaultAdd = true;
+      } else {
+        this.displauDefaultAdd = false;
+      }
+
+    })
+  }
+
+
+  getUserInfo() {
+    // console.log("get userinfo",this.userinfo);
+    console.log(this.userinfo.value, "User info Form");
+
+    if (this.userinfo.valid) {
+      const data = {
+        addressLine1: this.userinfo.value.addressLine1,
+        addressLine2: this.userinfo.value.addressLine2,
+        addressType: this.userinfo.value.addressType,
+        area: this.userinfo.value.area,
+        city: this.userinfo.value.city,
+        country: this.userinfo.value.country ? this.userinfo.value.country : 'India',
+        customerName: this.userinfo.value.customerName,
+        isDefault: this.userinfo.value.isDefault,
+        landMark: this.userinfo.value.landMark,
+        phoneNo: String(this.userinfo.value.phoneNo),
+        pinCode: parseFloat(this.userinfo.value.pinCode),
+        state: this.userinfo.value.state ? this.userinfo.value.state : 'Maharashtra',
+        userId: this.userinfo.value.userId,
+      }
+
+      // console.log("get data",data);
+
+
+      //if editRequest is true then edit address request if not then post request call - 18-08-2023
+      if (this.editRequest) {
+        console.log(data, "Submitted data");
+
+        this.service.putAddress(this.editRequestId, data).subscribe((res: any) => {
+          // console.log("get updated address");
+          if (res) {
+            this.toastr.success("Address updated successfully")
+            this.editRequest = false;
+            this.getAddressList()
+          } else {
+            this.toastr.error("Address not updated, please try later")
+            this.editRequest = false;
+            this.getAddressList()
+          }
+        })
+      } else {
+        // console.log("get post address",this.userinfo.value);
+        this.editRequest = false;
+        const data = {
+          addressLine1: this.userinfo.value.addressLine1,
+          addressLine2: this.userinfo.value.addressLine2,
+          addressType: this.userinfo.value.addressType,
+          area: this.userinfo.value.area,
+          city: this.userinfo.value.city,
+          country: this.userinfo.value.country ? this.userinfo.value.country : 'India',
+          customerName: this.userinfo.value.customerName,
+          isDefault: false,
+          landMark: this.userinfo.value.landMark,
+          phoneNo: String(this.userinfo.value.phoneNo),
+          pinCode: this.userinfo.value.pinCode,
+          state: this.userinfo.value.state ? this.userinfo.value.state : 'Maharashtra',
+          userId: this.userinfo.value.userId || localStorage.getItem("userId"),
+        }
+                
+                this.service.addAddress(data).subscribe((res: any) => {
+          // console.log("get address added res",res);
+          if (res) {
+            this.toastr.success("Address added successfully")
+            this.userinfo.reset({
+              addressType: '',
+              state : "Maharashtra",
+              country : "India"
+            })
+            this.getAddressList()
+          } else {
+            this.toastr.error("Address not added, please try later")
+          }
+        })
+      }
+
+    } else {
+      this.toastr.warning("Address form data not valid")
+      return this.userinfo.markAllAsTouched();
+    }
+  }
+
+
+
+  submit() {
+   
+  }
+
+  imageForm !: FormGroup
+  selectedFile: File | undefined
+
+  onFileSelected(event: any) {
+    this.selectedFile = event.target.files[0]
+    // console.log("get selected file name",this.selectedFile);
+
+
+    if (this.selectedFile) {
+      const formData = new FormData();
+      formData.append('FormFile', this.selectedFile)
+      formData.append('WebAppCustomerId', localStorage.getItem("userId") || 'some')
+      formData.append('ImageName', this.selectedFile.name)
+
+      this.service.setProfileImage(formData).subscribe((res: any) => {
+        // console.log("The response of the image", res)
+        if (res) {
+          this.toastr.success("Profile updated successfully")
+          this.getImage()
+          this.hidePen = true;
+        } else {
+          this.toastr.error("Profile not updated, please try later")
+        }
+      })
+
+    }
+    
+  }
+
+  onSubmitEdit() {
+    // console.log("get edit form data", this.editProfileForm);
+    if (this.editProfileForm.valid) {
+      // console.log("get valid form");
+      const data = {
+        "userId": localStorage.getItem("userId"),
+        ...this.editProfileForm.value
+      }
+      this.service.profileData(data).subscribe((res: any) => {
+        // console.log("get post edit form res",res);
+        if (res.status) {
+          this.toastr.success("Profile updated successfully")
+          this.getDashProfile()
+          this.editProfileForm.reset({
+            addressType: '',
+            state : "Maharashtra",
+            country : "India"
+          })
+        } else {
+          this.toastr.error("Profile not updated, please try later")
+        }
+      })
+    } else {
+      // console.log("get invalid form");
+      // return this.editProfileForm.markAllAsTouched();
+      this.toastr.warning("Profile form data not valid")
+      this.editProfileForm.reset({
+        addressType: '',
+        state : "Maharashtra",
+        country : "India"
+      })
+
+    }
+
+  }
+
+  clearForm() {
+    this.userinfo.reset({
+      addressType: '',
+      state : "Maharashtra",
+      country : "India"
+    })
+  }
+
+
+  removeAddress(addid: any) {
+    // console.log("get address id",addid);
+    this.service.removeAddressById(addid).subscribe((res: any) => {
+      // console.log("remove date",res);
+      this.getAddressList()
+      this.toastr.success("Address remove successfully")
+
+    
+
+    })
+  }
+
+
+  editAddress(edit: any) {
+    //30-04-2024 added dyanamic state list
+    this.getStateAndCities();
+    // console.log("get edit data", edit);
+    this.editRequestId = edit.id
+    // console.log("edit request id",this.editRequestId);
+    console.log(edit)
+
+    this.userinfo.patchValue({...edit, country : "India", state : "Maharashtra"})
+
+    this.editRequest = true;
+
+
+  }
+
+  onesApiCallingFlag: boolean = true
+
+  
+  setrating(value: any, index: any) {
+    this.ratings[index] = value;
+    this.ratingIndex = this.ratings[index]
+  }
+  getFeedback(elem: any, comment: any) {
+    const data = {
+      ratings: this.ratingIndex,
+      comments: comment.value,
+      adminApprove: true,
+      productSKU: elem,
+      userId: localStorage.getItem("userId")
+    }
+
+    this.service.addRating(data).subscribe((res: any) => {
+      if (res) {
+        this.toastr.success("you rated product successfully !!")
+        this.service.orderHistory().subscribe((res: any) => {
+          if (res.data.length == undefined || res.data.length == 0) {
+            this.orderHistoryImg = true;
+          } else {
+            this.orderHistoryImg = false;
+          }
+
+          this.orderHistory = res.data.map((elem: any) => {
+            return elem.map((item: any) => {
+              return {
+                ...item,
+                image: `${this.baseUrl}${item.prodImg}`
+              }
+            })
+          })
+        })
+      } else {
+        this.toastr.error("something went wrong")
+      }
+    })
+  }
+
+
+ 
+
+
+  
+  targetdivc(index: any) {
+    document.getElementById(index)?.click()
+  }
+
+  changeAlpha() {
+    this.userinfo.get('phoneNo')?.setValue(this.userinfo.value.phoneNo.replace(/[^0-9]/g, ''))
+  }
+
+
+  repalcePin() {
+    this.userinfo.get('pinCode')?.setValue(this.userinfo.value.pinCode.replace(/[^0-9]/g, ''))
+
+  }
+
+  setDefault(index: any, obj: any) {
+
+    // console.log("get selected address",index,obj);
+    this.userAddressList.forEach((elm: any) => {
+      // console.log("get elm",elm);
+
+      if (elm.isDefault) {
+
+        const data = {
+          addressLine1: elm.addressLine1,
+          addressLine2: elm.addressLine2,
+          addressType: elm.addressType,
+          area: elm.area,
+          city: elm.city,
+          country: elm.country,
+          customerName: elm.customerName,
+          isDefault: false,
+          landMark: elm.landMark,
+          phoneNo: String(elm.phoneNo),
+          pinCode: parseFloat(elm.pinCode),
+          state: elm.state,
+          userId: elm.userId,
+        }
+        // console.log("get data for remove select");
+
+        this.service.putAddress(elm.id, data).subscribe((res: any) => {
+          // console.log("get updated address");
+          if (res) {
+            this.getAddressList()
+            // this.toastr.error("remove select work")
+          } else {
+            // this.toastr.error("remove select not work")
+            this.getAddressList()
+          }
+        })
+
+      }
+
+    })
+
+
+    //update to checked
+    // console.log("OBJ",obj);
+
+    const data = {
+      addressLine1: obj.addressLine1,
+      addressLine2: obj.addressLine2,
+      addressType: obj.addressType,
+      area: obj.area,
+      city: obj.city,
+      country: obj.country,
+      customerName: obj.customerName,
+      isDefault: true,
+      landMark: obj.landMark,
+      phoneNo: String(obj.phoneNo),
+      pinCode: parseFloat(obj.pinCode),
+      state: obj.state,
+      userId: obj.userId,
+    }
+    // console.log("set new default address",data);
+    this.service.putAddress(obj.id, data).subscribe((res: any) => {
+      // console.log("get updated address");
+      if (res) {
+        this.toastr.success("Default address has been selected!")
+        this.getAddressList()
+        // this.toastr.error("remove select work")
+      } else {
+        // this.toastr.error("remove select not work")
+        this.getAddressList()
+      }
+    })
+
+
+
+  }
+
+
+  //Details Model
+  setDetailsModel(item: any) {
+
+    this.orderProductList = item
+
+    //23-02-2024 show shipping charge console.log("get ptotal ---------->",this.orderProductList);
+    this.shippingCharge=this.orderProductList[0].shippingCharge
+    // console.log("get shiiping charge",this.shippingCharge);
+    
+    this.orderDetails = item[0]
+    
+    
+    this.invoiceItems = this.orderProductList.length
+    this.invoiceQ = this.orderProductList.map((item: any) => item.quantity).reduce((prev: any, next: any) => prev + next);
+    this.couponDiscount = this.orderProductList.map((item: any) => item.ptotal).reduce((prev: any, next: any) => prev + next) - (this.orderDetails.totalAmount - Number(this.shippingCharge))
+    // console.log("get order Details+++++++++++",this.orderProductList);
+    // console.log("order details------",this.orderDetails,"vishal",this.invoiceItems,"cc",this.invoiceQ,"invoice total",this.couponDiscount);
+
+  }
+
+  invoiceDownload() {
+    document.getElementById("orderDetailsClose")?.click()
+    const data = {
+      productList: this.orderProductList,
+      OrderDetails: this.orderDetails,
+      invoiceItems: this.invoiceItems,
+      invoiceQun: this.invoiceQ,
+      // couponDiscount: this.couponDiscount
+      couponDiscount: this.orderProductList[0].discount
+    }
+    // console.log("data----------------->",data);
+
+    this.router.navigateByUrl("/invoice", { state: data })
+  }
+
+  buyAgain(elem: any) {
+    // console.log("get element",elem);
+    localStorage.setItem("productId", elem.productId)
+    this.router.navigateByUrl("/product")
+  }
+
+  getRatingProduct(elem: any) {
+    this.ratingProductSKU = elem.productSKU
+    // console.log("get SK",this.ratingProductSKU);
+
+    this.service.checkRating(localStorage.getItem("userId"), this.ratingProductSKU).subscribe((res: any) => {
+      // console.log("get res vishaaaal",res,typeof(res),res.status);
+
+      if (res.status) {
+        this.toastr.warning("Your rated this product!")
+      } else {
+        // this.toastr.warning("Rated Now!")
+        document.getElementById("ratingCommentID")?.click()
+      }
+
+    })
+  }
+
+  //rating form
+  onRatingCommentForm() {
+
+    const data = {
+      ratings: this.ratingCommentForm.value.ratings,
+      comments: this.ratingCommentForm.value.comments,
+      adminApprove: true,
+      productSKU: this.ratingProductSKU,
+      userId: localStorage.getItem("userId")
+    }
+
+    // console.log("get data )000000",this.ratingProductSKU,data);
+
+    this.service.addRating(data).subscribe((res: any) => {
+      // console.log("get res=====",res);
+      if (res) {
+        this.toastr.success("Feedback added")
+        this.orderHistoryCall()
+        this.ratingCommentForm.reset()
+      } else {
+        this.toastr.error("Feedback not added, please try later")
+      }
+
+    })
+
+
+  }
+
+
+  updateMetaTags() {
+    this.titleService.setTitle("Dashboard")
+    this.meta.updateTag(
+      { name: 'description', content: 'manage user order, check order history, edit user information' },
+    );
+    this.meta.updateTag(
+      { name: 'keywords', content: 'dashboard, order summary, order history, user dashboard, user information, manage user information, manage personal information' },
+    );
+    this.meta.updateTag(
+      { property: 'og:title', content: 'Dashboard' },
+    );
+    this.meta.updateTag(
+      { property: 'og:determiner', content: 'dashboard' },
+    );
+  }
+
+
+  //30-04-2024 added dyanamic state list
+  getStateAndCities(){
+    var headers = new Headers();
+    headers.append('X-CSCAPI-KEY', 'Y21qelgyakRacXFBdUF4OEVTWHl5eExFdzNMZDVEWmVtbkZ3QXBBRQ==');
+
+    var requestOptions: any = {
+      method: 'GET',
+      headers: headers,
+      redirect: 'follow',
+    };
+
+    fetch('https://api.countrystatecity.in/v1/countries/IN/states', requestOptions)
+      .then(response => response.text())
+      .then(result => this.statelist=JSON.parse(result)
+      )
+      .catch(error => 
+        console.log('error', error)
+        );
+
+        setTimeout(() => {
+          // console.log("get state list",this.statelist);
+          if (this.statelist.length > 0) {
+            this.getCities('Maharashtra');
+          } else {
+          }
+        }, 1500);
+  }
+
+  getCities(statecode:any){
+      // console.log('get State code', statecode);
+      var bac = this.statelist.filter((val: any) => {
+        return val.name.includes(statecode);
+      });
+  
+      var headers = new Headers();
+      headers.append('X-CSCAPI-KEY', 'Y21qelgyakRacXFBdUF4OEVTWHl5eExFdzNMZDVEWmVtbkZ3QXBBRQ==');
+  
+      var requestOptions: any = {
+        method: 'GET',
+        headers: headers,
+        redirect: 'follow',
+      };
+  
+      fetch(
+        `https://api.countrystatecity.in/v1/countries/IN/states/${bac[0]?.iso2}/cities`,
+        requestOptions
+      )
+        .then(response => response.text())
+        .then(result => {
+          this.citylist = JSON.parse(result);
+          this.citylist.sort((a:any, b:any) => a.name.localeCompare(b.name)); // Sort the citylist alphabetically
+          // console.log("get cities",this.citylist);
+        })
+        .catch(error => console.log('error', error));
+  }
+
+
+
+
+
+}

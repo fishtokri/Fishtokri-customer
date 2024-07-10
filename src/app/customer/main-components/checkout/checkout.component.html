@@ -1,0 +1,738 @@
+<app-header id="checkoutPageTop"></app-header>
+
+
+<!-- Checkout section Start -->
+<section class="checkout-section-2 section-b-space">
+    <div class="container-fluid-lg">
+        <div class="row g-sm-4 g-3">
+            <div class="col-lg-6">
+                <div class="left-sidebar-checkout">
+                    <div class="checkout-detail-box">
+                        <ul>
+                            <li>
+                                <div class="checkout-icon-container">
+                                    <div class="checkout-icon center-icon" id="addressId">
+
+                                        <span class="material-symbols-outlined">
+                                            shopping_cart
+                                        </span>
+
+                                    </div>
+                                    <div class="chckout-heading">Choose Delivery Address</div>
+                                </div>
+
+                                <div class="checkout-box">
+                                    <div class="checkout-title">
+                                        <h4>Delivery Address</h4>
+                                    </div>
+
+                                    <div class="checkout-detail">
+                                        <div class="row g-4">
+                                            <div class="col-lg-12 col-md-12">
+                                                <div class="delivery-address-box">
+                                                    <div>
+                                                        <div class="form-check">
+                                                            <input class="form-check-input checkout-radio" type="radio"
+                                                                name="jack" id="flexRadioDefault1"
+                                                                (change)="addressSelected($event)">
+                                                        </div>
+
+                                                        <div class="label">
+                                                            <label data-bs-toggle="modal" data-bs-target="#addressList"
+                                                                id="changeButton">Add Address</label>
+                                                        </div>
+
+                                                        <ul class="delivery-address-detail">
+                                                            <li>
+                                                                <h4 class="fw-500">{{this.getAddressValue.customerName
+                                                                    }}</h4>
+                                                                <!-- <h4 class="fw-500">NA</h4> -->
+                                                            </li>
+
+                                                            <li>
+                                                                <p class="text-content">
+                                                                    <span class="text-title">Address
+                                                                        : </span>{{this.getAddressValue.addressLine1}}
+                                                                    {{this.getAddressValue.area}}
+                                                                    {{this.getAddressValue.city}}
+                                                                    {{this.getAddressValue.pinCode}}
+                                                                </p>
+                                                            </li>
+
+                                                            <!-- <li>
+                                                                <h6 class="text-content"><span
+                                                                        class="text-title">Pin Code
+                                                                        :</span> +380</h6>
+                                                            </li> -->
+
+                                                            <li>
+                                                                <h6 class="text-content mb-0"><span
+                                                                        class="text-title">Phone
+                                                                        :</span> + 91 {{this.getAddressValue.phoneNo}}
+                                                                </h6>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+
+                            <li>
+                                <div class="checkout-icon-container">
+                                    <div class="checkout-icon center-icon" id="locationId">
+
+                                        <span class="material-symbols-outlined">
+                                            location_on
+                                        </span>
+                                    </div>
+                                    <div class="chckout-heading">Choose Delivery Slot</div>
+                                </div>
+
+                                <div class="checkout-box" *ngIf="deliverySlotStep">
+                                    <div class="row justify-content-between">
+                                        <div class="col-6">
+                                            <div class="checkout-title">
+                                                <h4>Delivery Slot</h4>
+                                            </div>
+                                        </div>
+                                        <div class="col-6 text-center">
+                                            <p class="checkout-subTitle">{{items}} Items to arrive at ({{selectedDay ||
+                                                'N/A'}})</p>
+                                        </div>
+                                    </div>
+
+
+                                    <div class="checkout-detail">
+                                        <div class="row g-4">
+                                            <div class="col-xxl-12 col-xl-12 col-lg-12">
+                                                <div class="delivery-option">
+                                                    <div class="row align-items-center">
+                                                        <div class="col-lg-12 col-xl-6 col-xxl-6 col-sm-12">
+                                                            <button class="form-select d-flex flex-wrap "
+                                                                aria-label="All" data-bs-toggle="modal"
+                                                                data-bs-target="#selectSlotModal"
+                                                                (click)="calltimeslottapi()">{{displaySlot}}
+                                                            </button>
+                                                            <!-- PopUp -->
+                                                            <div class="modal selectSlotModal fade" id="selectSlotModal"
+                                                                data-bs-backdrop="static" data-bs-keyboard="false"
+                                                                tabindex="-1" aria-labelledby="selectSlotModalLabel"
+                                                                aria-hidden="true">
+                                                                <div class="modal-dialog modal-dialog-centered">
+                                                                    <div class="modal-content">
+                                                                        <div class="modal-header">
+                                                                            <h5 class="modal-title"
+                                                                                id="selectSlotModalLabel">Select Slot
+                                                                                for Shipment </h5>
+                                                                            <button type="button" class="btn-close"
+                                                                                data-bs-dismiss="modal"
+                                                                                aria-label="Close"></button>
+                                                                        </div>
+                                                                        <div class="modal-body">
+
+                                                                            <ul class="nav nav-pills mb-4"
+                                                                                id="pills-tab" role="tablist">
+                                                                                <li class="nav-item"
+                                                                                    role="presentation">
+                                                                                    <button class="nav-link active"
+                                                                                        id="pills-home-tab"
+                                                                                        data-bs-toggle="pill"
+                                                                                        data-bs-target="#pills-home"
+                                                                                        type="button" role="tab"
+                                                                                        aria-controls="pills-home"
+                                                                                        aria-selected="true"
+                                                                                        (click)="getTodayD()">Today
+                                                                                        {{todayDM}}</button>
+                                                                                </li>
+                                                                                <li class="nav-item"
+                                                                                    role="presentation">
+                                                                                    <button class="nav-link"
+                                                                                        id="pills-profile-tab"
+                                                                                        data-bs-toggle="pill"
+                                                                                        data-bs-target="#pills-profile"
+                                                                                        type="button" role="tab"
+                                                                                        aria-controls="pills-profile"
+                                                                                        aria-selected="false"
+                                                                                        (click)="getTomorrowD()">Tomorrow
+                                                                                        {{tommorowDM}}</button>
+                                                                                </li>
+                                                                               
+                                                                            </ul>
+                                                                            <div class="tab-content"
+                                                                                id="pills-tabContent">
+                                                                                <div class="tab-pane fade show active"
+                                                                                    id="pills-home" role="tabpanel"
+                                                                                    aria-labelledby="pills-home-tab">
+
+                                                                                    <div class="d-flex flex-wrap">
+                                                                                        <div class="slot-shipment d-flex "
+                                                                                            *ngFor="let item of todayTimeSlot;let i = index">
+                                                                                            <button type="button"
+                                                                                                [disabled]="item.isDisabled"
+                                                                                                class="btn btn-outline-secondary"
+                                                                                                (click)="getSelectSlot(item)"
+                                                                                                data-bs-dismiss="modal">{{item.timeSlot}}</button>&nbsp;
+                                                                                        </div>
+                                                                                    </div>
+
+                                                                                    <!-- <div class="d-flex flex-wrap" *ngIf="todayTimeSlotTF">
+                                                                                        <div class="slot-shipment d-flex ">
+                                                                                          <p>Today slot is not available, checkout next day slot</p>
+                                                                                        </div>
+                                                                                    </div> -->
+
+                                                                                </div>
+                                                                                <div class="tab-pane fade"
+                                                                                    id="pills-profile" role="tabpanel"
+                                                                                    aria-labelledby="pills-profile-tab">
+                                                                                    <div class="d-flex flex-wrap">
+                                                                                        <div class="slot-shipment d-flex"
+                                                                                            *ngFor="let item of timeSlot;let i = index">
+                                                                                            <button type="button"
+                                                                                                class="btn btn-outline-secondary"
+                                                                                                (click)="getSelectSlot(item)"
+                                                                                                data-bs-dismiss="modal">{{item.timeSlot}}</button>&nbsp;
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="modal-footer">
+                                                                            <button type="button" class="btn cancel-btn"
+                                                                                data-bs-dismiss="modal">Cancel</button>
+                                                                            <!-- <button type="button" class="btn btn-primary" (click)="getDeliverySlot()" data-bs-dismiss="modal">Select and Proceed</button> -->
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-6 tooltip-btn">
+                                                            <button
+                                                                class="btn btn-black btn-md">{{displaySlotMsg}}</button>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mt-3">
+                                                        
+                                                    </div>
+                                                </div>
+                                            </div>
+
+
+                                            <div class="col-12 future-box">
+                                                <div class="future-option">
+                                                    <div class="row g-md-0 gy-4">
+                                                        <div class="col-md-6">
+                                                            <div class="delivery-items">
+                                                                <div>
+                                                                    <h5 class="items text-content"><span>3
+                                                                            Items</span>@
+                                                                        $693.48</h5>
+                                                                    <h5 class="charge text-content">Delivery Charge
+                                                                        $34.67
+                                                                        <button type="button" class="btn p-0"
+                                                                            data-bs-toggle="tooltip"
+                                                                            data-bs-placement="top"
+                                                                            title="Extra Charge">
+                                                                            <i
+                                                                                class="fa-solid fa-circle-exclamation"></i>
+                                                                        </button>
+                                                                    </h5>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="col-md-6">
+                                                            <form class="form-floating theme-form-floating date-box">
+                                                                <input type="date" class="form-control">
+                                                                <label>Select Date</label>
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+
+                            <li>
+                                <div class="checkout-icon-container">
+                                    <div class="checkout-icon center-icon" id="paymentId">
+                                       
+                                        <span class="material-symbols-outlined">
+                                            currency_rupee
+                                        </span>
+                                    </div>
+                                    <div class="chckout-heading">Choose Paymeny Option</div>
+                                </div>
+
+                                <div class="checkout-box" *ngIf="paymentOptionStep">
+                                    <div class="checkout-title">
+                                        <h4>Payment Option</h4>
+                                    </div>
+
+                                    <div class="checkout-detail">
+                                        <div class="accordion accordion-flush custom-accordion"
+                                            id="accordionFlushExample">
+                                            <div class="accordion-item">
+                                                <div class="accordion-header" id="flush-headingFour">
+                                                    <div class="accordion-button collapsed" data-bs-toggle="collapse"
+                                                        data-bs-target="#flush-collapseFour">
+                                                        <div class="custom-form-check form-check mb-0">
+                                                            <label class="form-check-label" for="cash"><input
+                                                                    class="form-check-input mt-0" type="radio"
+                                                                    value="COD" name="flexRadioDefault" id="cash"
+                                                                    checked (change)="paymentMode($event)"> Payment On
+                                                                Delivery</label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div id="flush-collapseFour" class="accordion-collapse collapse show"
+                                                    data-bs-parent="#accordionFlushExample">
+                                                    <div class="accordion-body">
+                                                        <!--15-04-2024 remove message from-->
+                                                        <p class="cod-review">Cash on delivery now at Fishtokri. Order
+                                                            hassle-free!
+                                                            <!-- <a href="javascript:void(0)">Know more.</a> -->
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="accordion-item">
+                                                <div class="accordion-header" id="flush-headingFive">
+                                                    <div class="accordion-button collapsed" data-bs-toggle="collapse"
+                                                        data-bs-target="#flush-collapseFive">
+                                                        <div class="custom-form-check form-check mb-0">
+                                                            <label class="form-check-label" for="cash"><input
+                                                                    class="form-check-input mt-0" type="radio"
+                                                                    value="Online" name="flexRadioDefault" id="pay_now"
+                                                                    (change)="paymentMode($event)">Pay Now</label>
+                                                        </div>
+
+
+                                                    </div>
+                                                    <div id="flush-collapseFive" class="accordion-collapse collapse"
+                                                        data-bs-parent="#accordionFlushExample">
+                                                        <div class="accordion-body">
+                                                            <!--15-04-2024 remove message from-->
+                                                            <p class="cod-review">
+                                                                Online payments now accepted at Fishtokri. Dive into
+                                                                convenience and order your fresh catch today!
+                                                                <!-- <a href="javascript:void(0)">Know more.</a> -->
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="right-side-summery-box">
+                    <div class="summery-box-2">
+                        <div class="summery-header">
+                            <h3>Order Summary</h3>
+                        </div>
+
+                        <ul class="summery-contain">
+
+                            <table class="table">
+                                <tbody>
+                                    <tr class="product-box-contain w-100" *ngFor="let item of cartItems">
+                                        <td class="product-detail">
+                                            <div class="product border-0 d-flex">
+                                                <a class="product-image">
+                                                    <img loading="lazy"  [src]="item.image?item.image:'https://api.fishtokri.in/ProductImage/ProductImages/DefaultImage.png'"
+                                                        class="img-fluid blur-up lazyload checkout-image" alt="">
+                                                </a>
+                                            </div>
+                                        </td>
+
+                                        <td class="price">
+                                            <h4 class="table-title text-content">{{ item.productName }}</h4>
+                                            <h5 class="gm">{{item.productGrossWeight}} {{item.attributeName}}</h5>
+                                            <h5>₹ {{item.price }} <del class="text-content"
+                                                    *ngIf="item.mrp != item.price">₹ {{ item.mrp}}</del></h5>
+                                        </td>
+
+                                        <td class="quantity">
+                                            <h4 class="table-title text-content">Qty</h4>
+                                            <div class="qty-box cart_qty">
+                                                <div class="input-group">
+                                                    <button type="button" [title]="'Remove'"
+                                                        (click)="decrementCount(item.productId, item.count)"
+                                                        class="btn qty-left-minus" data-type="minus" data-field=""
+                                                        tabindex="0">
+                                                        <i class="fa fa-minus" aria-hidden="true"></i>
+                                                    </button>
+                                                    <input class="form-control input-number qty-input" #itemValue
+                                                        type="text" name="quantity" [value]="item.count" tabindex="0">
+                                                    <button type="button"
+                                                        [title]="item.quantity <= item.count? 'Maximum Limit Reached':'Add'"
+                                                        [disabled]="item.quantity <= item.count" (click)="
+                                                    incrementCount(item.productId, item.count)"
+                                                        class="btn qty-right-plus" style="pointer-events: all;"
+                                                        data-type="plus" data-field="" tabindex="0">
+                                                        <i class="fa fa-plus" aria-hidden="true"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td class="close">
+                                            <span>
+                                                <img loading="lazy"  src="../assets/svg/close.svg" alt=""
+                                                    (click)="removeProduct(item.productId)" class="close-icon">
+                                            </span>
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+                            </table>
+
+
+                        </ul>
+
+
+                    </div>
+
+
+                    <!-- <div class="col-xxl-3"> -->
+                    <div class="summery-box p-sticky mt-4">
+                        <div class="summery-header">
+                            <h3>Cart Total</h3>
+                        </div>
+
+                        <div class="summery-contain">
+                            <div class="coupon-cart">
+                                <h6 class="text-content mb-2">Coupon Apply</h6>
+                                <div class="mb-3 coupon-box input-group">
+                                    <input type="email" class="form-control"
+                                        (input)="coupen.value = coupen.value.toUpperCase()" #coupen
+                                        id="exampleFormControlInput1" placeholder="Enter Coupon Code Here...">
+                                    <button class="btn-apply" (click)="applyCoupon(coupen, true)">Apply</button>
+                                </div>
+                            </div>
+                            <ul>
+                                <li>
+                                    <h4>Subtotal</h4>
+                                    <h4 class="price">₹ {{totalPrice | number: '1.2-2'}}</h4>
+                                </li>
+
+                                <li>
+                                    <h4>Coupon Discount</h4>
+                                    <h4 class="price">₹ {{couponDiscount | number: '1.2-2'}}</h4>
+                                </li>
+
+                                <li *ngIf="showRedeemPoint">
+                                    <h4>Redeem Points</h4>
+                                    <input type="checkbox" class="mx-3" id="redeemPoint" [(ngModel)]="redeemPoint"
+                                        [checked]="redeemPoint" (change)="getUserTokens($event)">
+                                    <h4 class="price">{{redeemPoints | number: '1.2-2'}}</h4>
+                                </li>
+
+                                <!--23-02-2024 show delivery charge-->
+                                <li class="align-items-start">
+                                    <h4>Delivery Charges</h4>
+                                    <h4 class="price text-end">₹ {{storeShippingCharge}}</h4>
+                                </li>
+
+                            </ul>
+                        </div>
+
+                        <ul class="summery-total">
+                            <li class="list-total border-top-0">
+                                <h4>Total</h4>
+                                <!--23-02-2024 added shipping charge with remainingValue-->
+                                <h4 class="price dark-pink">₹{{(remainingValue + storeShippingCharge) | roundUp}}</h4>
+                            </li>
+                        </ul>
+
+                        <div class="button-group cart-button">
+                            <ul>
+                                <li>
+                                    <button class="btn btn-animation proceed-btn place-order-btn fw-bold"
+                                        (click)="placeOrder()" id="c-place-order">Place Order</button>
+                                </li>
+                            </ul>
+                        </div>
+
+
+                    </div>
+
+
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Checkout section End -->
+
+<app-footer></app-footer>
+
+
+<!--address list start-->
+<div class="modal fade address-modal theme-modal" id="addressList" data-bs-backdrop="static" data-bs-keyboard="false"
+    tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="staticBackdropLabel">Delivery Address</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                    (click)="closeAddForm()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+
+                <div *ngIf="addressFormToogle" id="modalHeader">
+                    <form [formGroup]="addressForm">
+                        <div class="row">
+
+                            <div class="col-xxl-6 col-lg-12 col-sm-6">
+                                <div class="mb-md-4 mb-3 custom-form">
+                                    <label for="exampleFormControlInput2" class="form-label">Full Name</label>
+                                    <div class="custom-input">
+                                        <input type="email" class="form-control" id="exampleFormControlInput2"
+                                            placeholder="Enter here" formControlName="customerName" autofocus>
+                                    </div>
+                                    <div class="error"
+                                        *ngIf="addressForm.get('customerName')?.invalid && addressForm.get('customerName')?.touched">
+                                        Full Name is required
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-xxl-6 col-lg-12 col-sm-6">
+                                <div class="mb-md-4 mb-3 custom-form">
+                                    <label for="exampleFormControlInput3" class="form-label">Mobile Number</label>
+                                    <div class="custom-input">
+                                        <input (input)="changeMob()" class="form-control" id="exampleFormControlInput3"
+                                            placeholder="Enter here" maxlength="10" oninput="javascript: if (this.value.length > this.maxLength) this.value =
+                                    this.value.slice(0, this.maxLength);" formControlName="phoneNo">
+                                    </div>
+                                    <div class="error"
+                                        *ngIf="addressForm.get('phoneNo')?.hasError('minLength') || addressForm.get('phoneNo')?.hasError('pattern') || addressForm.get('phoneNo')?.invalid && addressForm.get('phoneNo')?.touched">
+                                        Phone No is required
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-xxl-6 col-lg-12 col-sm-6">
+                                <div class="mb-md-4 mb-3 custom-form">
+                                    <label for="exampleFormControlInput4" class="form-label">Address Line 1</label>
+                                    <div class="custom-input">
+                                        <input type="text" class="form-control" id="exampleFormControlInput4"
+                                            placeholder="Enter here" formControlName="addressLine1">
+                                    </div>
+                                    <div class="error"
+                                        *ngIf="addressForm.get('addressLine1')?.invalid && addressForm.get('addressLine1')?.touched">
+                                        Address Line 1 is required
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-xxl-6 col-lg-12 col-sm-6">
+                                <div class="mb-md-4 mb-3 custom-form">
+                                    <label for="exampleFormControlInput5" class="form-label">Address Line 2</label>
+                                    <div class="custom-input">
+                                        <input type="text" class="form-control" id="exampleFormControlInput5"
+                                            placeholder="Enter here" formControlName="addressLine2">
+                                    </div>
+                                    <div class="error"
+                                        *ngIf="addressForm.get('addressLine2')?.invalid && addressForm.get('addressLine2')?.touched">
+                                        Address Line 2 is required
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-xxl-6 col-lg-12 col-sm-6">
+                                <div class="mb-md-4 mb-3 custom-form">
+                                    <label for="exampleFormControlInput6" class="form-label">Area</label>
+                                    <div class="custom-input">
+                                        <input type="text" class="form-control" id="exampleFormControlInput6"
+                                            placeholder="Enter here" formControlName="area">
+                                    </div>
+                                    <div class="error"
+                                        *ngIf="addressForm.get('area')?.invalid && addressForm.get('area')?.touched">
+                                        Area is required
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-xxl-6 col-lg-12 col-sm-6">
+                                <div class="mb-md-4 mb-3 custom-form">
+                                    <label for="exampleFormControlInput7" class="form-label">Pin Code</label>
+                                    <div class="custom-input">
+                                        <input (input)="changePin()" class="form-control" id="exampleFormControlInput7"
+                                            placeholder="Enter here" formControlName="pinCode" maxlength="6" oninput="javascript: if (this.value.length > this.maxLength) this.value =
+                                            this.value.slice(0, this.maxLength);">
+                                    </div>
+                                    <div class="error"
+                                        *ngIf="addressForm.get('pinCode')?.hasError('minLength') || addressForm.get('pinCode')?.invalid && addressForm.get('pinCode')?.touched">
+                                        Pin Code is required
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-xxl-6 col-lg-12 col-sm-6">
+                                <div class="mb-md-4 mb-3 custom-form">
+                                    <label for="exampleFormControlInput8" class="form-label">LandMark</label>
+                                    <div class="custom-input">
+                                        <input type="text" class="form-control" id="exampleFormControlInput8"
+                                            placeholder="Enter here" formControlName="landMark">
+                                    </div>
+                                    <div class="error"
+                                        *ngIf="addressForm.get('landMark')?.invalid && addressForm.get('landMark')?.touched">
+                                        LandMark is required
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-xxl-6 col-lg-12 col-sm-6">
+                                <div class="mb-md-4 mb-3 custom-form">
+                                    <label for="exampleFormControlInput9" class="form-label">City</label>
+                                    <div class="custom-input">
+
+                                        <!--30-04-2024 add city from apis-->
+                                        <select class="form-control" formControlName="city">
+                                            <option value="">Select City</option>
+                                            <option *ngFor="let city of citylist" [value]="city.name">
+                                                {{ city.name }}
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <div class="error"
+                                        *ngIf="addressForm.get('city')?.invalid && addressForm.get('city')?.touched">
+                                        City is required
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-xxl-6 col-lg-12 col-sm-6">
+                                <div class="mb-md-4 mb-3 custom-form">
+                                    <label for="exampleFormControlInput11" class="form-label">State</label>
+                                    <div class="custom-input">
+                                        <input type="text" class="form-control" id="exampleFormControlInput11"
+                                            formControlName="state" [disabled]="true">
+                                    </div>
+                                    <div class="error"
+                                        *ngIf="addressForm.get('state')?.invalid && addressForm.get('state')?.touched">
+                                        State is required
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-xxl-6 col-lg-12 col-sm-6">
+                                <div class="mb-md-4 mb-3 custom-form">
+                                    <label for="exampleFormControlInput12" class="form-label">Country</label>
+                                    <div class="custom-input">
+                                        <input type="text" class="form-control" id="exampleFormControlInput12"
+                                            placeholder="Enter here" formControlName="country" [disabled]="true">
+                                    </div>
+                                    <div class="error"
+                                        *ngIf="addressForm.get('country')?.invalid && addressForm.get('country')?.touched">
+                                        Country is required
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-xxl-6 col-lg-12 col-sm-6">
+                                <div class="mb-md-4 mb-3 custom-form">
+                                    <label for="exampleFormControlInput3" class="form-label">Address Type</label>
+                                    <div class="custom-input">
+                                        <select class="form-control" formControlName="addressType"
+                                            aria-placeholder="Enter Your Address Type ">
+                                            <!-- <option selected>Select Address Type</option> -->
+                                            <option value="Select">Select Address Type</option>
+                                            <option *ngFor="let dt of addressTypeArray" [value]="dt.location">
+                                                {{dt.location}}</option>
+                                        </select>
+                                    </div>
+                                    <div class="error"
+                                        *ngIf="addressForm.get('addressType')?.invalid && addressForm.get('addressType')?.touched">
+                                        Address Type is required
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                        <button type="button" id="scrollupID" (click)="scrollUp()" style="display: none;">Scroll
+                            Up</button>
+                        <button type="button"
+                            class="btn btn-animation btn-md fw-bold mx-auto text-center save_proceed_btn"
+                            [disabled]="!addressForm.valid" (click)="getAddress()">Save & Proceed</button>
+                    </form>
+                </div>
+                &nbsp;
+                <div *ngIf="addressBox">
+                    <h3>Oops! Address box is empty</h3>
+                </div>
+                <div class="card add-list-card" *ngFor="let loc of deliveryAddressList" id="changeAddID">
+                    <div class="card-body">
+                        <div class="row" data-bs-dismiss="modal" (click)="getSelectedAddress(loc)">
+                            <div class="col-9">
+                                <div>
+                                    <ul class="delivery-address-detail">
+                                        <li>
+                                            <div>
+                                                <p class="text-content">
+                                                    <span class="text-title"> <i class="fas fa-user-check"></i> :
+                                                    </span> {{loc.customerName}}
+                                                </p>
+                                                <p class="text-content">
+                                                    <span class="text-title"> <i class="fas fa-phone"></i> : </span>
+                                                    {{loc.phoneNo}}
+                                                </p>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div>
+                                                <p class="text-content">
+                                                    <span class="text-title">Address : </span> {{loc.addressLine1}},
+                                                    {{loc.addressLine2}}, {{loc.area}}, {{loc.city}} {{loc.pinCode}}
+                                                </p>
+                                                <p class="text-content">
+                                                    <span class="text-title">Address Type : </span> {{loc.addressType}}
+                                                </p>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-3 d-flex justify-content-end">
+                                <div class="label">
+                                    <label class="badge bg-primary">Select</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                &nbsp;
+
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"
+                    (click)="closeAddForm()">Close</button>
+                <button type="button" class="btn btn-primary theme-bg-color" (click)="showAddForm()">Add New</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!--address list end-->

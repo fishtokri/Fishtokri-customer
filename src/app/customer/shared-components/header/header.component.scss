@@ -1,0 +1,49 @@
+
+
+//login model css end
+.btn-active {
+    background-color: #0A4D8E !important;
+    width: 100%;
+    border-radius: 0;
+    color: #fff;
+    padding: 12px;
+    font-size: 16px;
+}
+
+.btn-inactive {
+    background-color: gray !important;
+    width: 100%;
+    border-radius: 0;
+    color: #fff;
+    padding: 12px;
+    font-size: 16px;
+}
+
+.pin-inactive {
+    background-color: gray !important;
+}
+
+
+
+.search-hover:hover {
+    background: #f05343;
+    border-radius: 5px;
+    color: white;
+}
+
+.search-Nhover {
+    background: #f05343;
+    border-radius: 5px;
+    color: white;
+}
+
+.search-box {
+    position: relative;
+}
+.search-box .displaySearch {
+    position: absolute;
+    top: 50px;
+    width: 100%;
+    z-index: 999;
+}
+

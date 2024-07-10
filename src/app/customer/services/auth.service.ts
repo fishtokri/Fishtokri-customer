@@ -1,0 +1,137 @@
+import { HttpClient, HttpEvent, HttpHandler, HttpHeaders, HttpInterceptor, HttpRequest } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { ToastrService } from 'ngx-toastr';
+import { BehaviorSubject, Observable,of } from 'rxjs';
+import { environment } from 'src/environments/environment';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AuthService implements HttpInterceptor {
+
+  //15-04-2024 change session storage to local storage
+  // pinCodeData = sessionStorage.getItem("pinCode") ? sessionStorage.getItem('pinCode') : 'nott'
+  pinCodeData = localStorage.getItem("pinCode") ? localStorage.getItem('pinCode') : 'nott'//console.log("not working")
+  pinCode = new BehaviorSubject<any>(this.pinCodeData);
+
+  baseURL = environment.apiUrl
+  constructor(private http: HttpClient, private toastr : ToastrService) { }
+
+  updatePinCode(code: any) {
+    this.storeProduct(code).subscribe((res: any) => {
+      if (res.data) {
+        this.toastr.success("We do delivery in your area, Order now!")
+        //15-04-2024 change session storage to local storage
+        // sessionStorage.setItem("pinCode", code)
+        localStorage.setItem("pinCode", code)
+        this.pinCode.next(code)
+      } else if (res.message) {
+        this.toastr.warning(res.message)
+        this.pinCode.next("nott")
+      } else {
+        this.toastr.warning("not availble in your area")
+        // console.log("not available in your area !!")
+      }
+    })
+  }
+
+
+
+  getToken(username: string, password: string): Observable<any> {
+    const body = new URLSearchParams();
+    body.set('grant_type', 'password');
+    body.set('client_id', 'MarketPlace_App');
+    body.set('username', 'admin'); // admin
+    body.set('password', '1q2w3E*'); // 1q2w3E*
+    body.set('scope', 'MarketPlace');
+
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/x-www-form-urlencoded'
+      })
+    };
+    return this.http.post<any>(this.baseURL + '/connect/token', body, httpOptions);
+  }
+
+  intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+    const userToken = localStorage.getItem('token')
+    const modifiedReq = req.clone({
+      headers: req.headers.set('Authorization', `Bearer ${userToken}`),
+    });
+    return next.handle(modifiedReq);
+  }
+
+
+  getHomeData(id: any): Observable<any> {
+    if (id === undefined || id === null) {
+      // Return an empty observable when id is undefined or null
+      return of(null);
+    }
+    return this.http.get(this.baseURL + `/api/app/homescreendata?StoreId=${id}`)
+  }
+
+  getComboOffer(id: any): Observable<any> {
+    if (id === undefined || id === null) {
+      // Return an empty observable when id is undefined or null
+      return of(null);
+    }
+    return this.http.get(this.baseURL + `/api/app/combo-detail/combo-offer-product-from-store-inventory/${id}`)
+  }
+
+  getBestSellers(id: any): Observable<any> {
+    if (id === undefined || id === null) {
+      // Return an empty observable when id is undefined or null
+      return of(null);
+    }
+    return this.http.get(this.baseURL + `/api/app/best-seller/best-seller-list-for-web-app/${id}`)
+  }
+
+  //20-02-2024 get catch for the day data using store id inside home page
+  storeCatchForTheDayProduct(id: any): Observable<any> {
+    if (id === undefined || id === null) {
+      // Return an empty observable when id is undefined or null
+      return of(null);
+    }
+    return this.http.get(this.baseURL + `/api/app/best-seller/available-stock-product/${id}`)
+  }
+
+  storeProduct(pinCode: any): Observable<any> {
+    if (pinCode === undefined || pinCode === null || pinCode === 'nott') {
+      // Return an empty observable when id is undefined or null
+      return of(null);
+    }
+    pinCode = parseInt(pinCode)
+    return this.http.get(this.baseURL + `/api/app/order/store?pincode=${pinCode}`)
+  }
+
+  userRegister(number: any, otp: any): Observable<any> {
+    return this.http.post(this.baseURL + `/api/account/CustomRegisterPrince?phoneNumber=${number}&OtpNumber=${otp}`, '', { responseType: 'text' })
+  }
+
+  userLogin(number: any, otp: any): Observable<any> {
+    return this.http.post(this.baseURL + `/api/account/customLogin?phoneNumber=${number}&OtpNumber=${otp}`, '', { responseType: 'text' })
+  }
+
+  userIdDetaols(): Observable<any> {
+    const accessToken = localStorage.getItem("token"); // Replace this with your actual access token
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${accessToken}`
+    });
+    return this.http.get(this.baseURL + `/api/app/unique-user-name-master/logged-in-user-details`, { headers })
+  }
+
+  // login service
+
+  sendOtp(mobile: any): Observable<any> {
+    return this.http.post(`${this.baseURL}/api/app/web-app-customer/send-otp?PhoneNumber=${mobile}`, {})
+  }
+
+  verifyOtp(mobile: any, otp: any): Observable<any> {
+    return this.http.get(`${this.baseURL}/api/app/web-app-customer/verify-otp?number=${mobile}&otp=${otp}`)
+  }
+
+  resendOtp(mobile: any): Observable<any> {
+    return this.http.get(`${this.baseURL}/api/app/web-app-customer/resend-otp?mobile=${mobile}`)
+  }
+}

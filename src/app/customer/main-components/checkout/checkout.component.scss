@@ -1,0 +1,87 @@
+.center-icon{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.btn-active{
+   background-color:#f05343;
+   color: white !important;
+}
+
+.pbtn-active{
+    background-color:#f05343;
+}
+
+.stepper-bg{
+    background: #f05343 !important;
+    color: white !important;
+}
+
+.select-btn{
+    background: #f05343 !important;
+    color: white !important;
+}
+
+.checkout-detail-box ul{
+   margin-top: 10px !important;
+}
+
+.line-height-li {
+    line-height: 30px;
+}
+
+.add-list-card{
+    margin-bottom: 20px;
+}
+
+
+.checkout-icon-container {
+    display: flex;
+    align-items: center;
+    
+}
+.chckout-heading{
+    margin-left:10px;
+    font-weight: 600;
+    font-size: calc(16px + (19 - 16) * ((100vw - 320px) / (1920 - 320)));
+}
+.address-modal .modal-content{
+    height:550px;
+}
+.address-modal .modal-body{
+    overflow-x:hidden;
+}
+.address-modal .modal-title{
+    font-weight:600;
+    font-size:18px;
+}
+.address-modal .form-label{
+    font-weight: 600;
+}
+.address-modal .btn-animation.save_proceed_btn{
+    background: #0a4d8e;
+    color:#fff;
+    opacity:1;
+}
+.address-modal .btn-primary {
+        color: #fff;
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+    }
+.address-modal .btn-primary:hover {
+    color: #fff;
+    background-color: #0b5ed7;
+    border-color: #0a58ca;
+}
+.address-modal .btn-danger {
+    color: #fff;
+    background-color: #dc3545;
+    border-color: #dc3545;
+}
+.address-modal .btn-danger:hover {
+    color: #fff;
+    background-color: #bb2d3b;
+    border-color: #b02a37;
+}
+

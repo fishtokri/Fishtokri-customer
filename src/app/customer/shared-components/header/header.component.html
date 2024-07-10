@@ -1,0 +1,1041 @@
+<!-- Header Start -->
+<header class="pb-md-4 pb-0 topMainHeader" (mouseleave)="removeProductList()">
+  <div class="header-top">
+    <div class="container-fluid-lg">
+      <div class="row">
+        <div class="col-xxl-6 col-lg-6 d-lg-block d-none">
+          <div class="top-left-header">
+            <span class="text-white"
+              >Faster, Better, Easier! Fishtokari App V1.0 is here: TRY
+              APP</span
+            >
+          </div>
+        </div>
+
+        
+        <div
+          class="col-xxl-6 col-lg-6 d-flex justify-content-end align-items-center"
+        >
+          <img loading="lazy" 
+            class="scooter_img"
+            src="../assets/images/icon/scooter.png"
+            alt="120 MD"
+          /><span class="delivry_txt"> 120 Minutes Delivery</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="top-nav top-header sticky-header">
+    <div class="container-fluid-lg">
+      <div class="row">
+        <div class="col-12">
+          <div class="navbar-top">
+          
+            <a
+              routerLink="/"
+              (click)="emptySearchBox()"
+              class="web-logo nav-logo"
+            >
+              <img 
+                src="../assets/images/logo/logo_1.png"
+                class="img-fluid blur-up lazyload"
+                alt="esb"
+              />
+            </a>
+
+            <div class="middle-box">
+              <div class="location-box">
+                <button
+                  class="btn location-button"
+                  id="locationBtn"
+                  data-bs-toggle="modal"
+                  data-bs-target="#changelocation"
+                >
+                  <span class="location-arrow">
+                    <!-- <i data-feather="map-pin"></i> -->
+                    <span class="material-symbols-outlined"> location_on </span>
+                    <!-- <i class="fa-thin fa-location-dot"></i> -->
+                  </span>
+                  <span class="locat-name">{{ userlocation }}</span>
+                  <i class="fa fa-angle-down"></i>
+                </button>
+              </div>
+
+              <div class="header-nav sml-scr-disp">
+                <div class="header-nav-left">
+                  <button class="dropdown-category">
+                    <span>Categories</span>
+                    <i class="fa fa-angle-down"></i>
+                  </button>
+
+                  <div class="category-dropdown">
+                    <div class="category-title">
+                      <h5>Categories</h5>
+                      <button
+                        type="button"
+                        class="btn p-0 close-button text-content"
+                      >
+                        <i class="fa fa-xmark"></i>
+                      </button>
+                    </div>
+
+                    <ul class="category-list" *ngIf="categoryListB">
+                      <li
+                        class="onhover-category-list"
+                        *ngFor="let item of categoryList"
+                      >
+                        <a
+                          class="category-name cpointer"
+                          (click)="getCategory(item.id)"
+                        >
+                          <img loading="lazy"  [src]="item.image" alt="img" />
+                          <h6>{{ item.categoryName }}</h6>
+                          
+                        </a>
+
+                       
+                      </li>
+                     
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <div class="search-box">
+                <div class="input-group">
+                  <input
+                    type="search"
+                    class="form-control"
+                    placeholder="I'm searching for..."
+                    aria-label="Recipient's username"
+                    aria-describedby="button-addon2"
+                    [(ngModel)]="searchProduct"
+                    (keyup)="globalSearch($event)"
+                    (keydown)="onKeydown($event)"
+                  />
+                  <button class="btn" type="button" id="button-addon2">
+                    <!-- <i data-feather="search"></i> -->
+                    <span
+                      class="material-symbols-outlined"
+                      (click)="searchProductBtn()"
+                    >
+                      search
+                    </span>
+                  </button>
+                </div>
+                <div
+                  class="displaySearch"
+                  *ngIf="displaySearchList"
+                  (mouseover)="selectedClassIndex = 'hideEnter'"
+                  (mouseout)="selectedClassIndex = 0"
+                >
+                  <div>
+                    <div class="card card-body">
+                      <p
+                        *ngFor="let search of searchedResults; let i = index"
+                        class="search-hover cpointer"
+                        [class.search-Nhover]="selectedClassIndex === i"
+                        (click)="getSearchProduct(search)"
+                      >
+                        {{ search.productName }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="header-nav-middle">
+              <div
+                class="main-nav navbar navbar-expand-xl navbar-light navbar-sticky"
+              >
+                <div
+                  class="offcanvas offcanvas-collapse order-xl-2"
+                  id="primaryMenu"
+                >
+                  <div class="offcanvas-header navbar-shadow">
+                    <h5>Menu</h5>
+                    <button
+                      class="btn-close lead"
+                      type="button"
+                      id="closethepop"
+                      data-bs-dismiss="offcanvas"
+                      aria-label="Close"
+                    ></button>
+                  </div>
+                  <div class="offcanvas-body">
+                    <ul class="navbar-nav">
+                      <li class="nav-item">
+                        <a
+                          class="nav-link ps-xl-2 ps-0"
+                          href="javascript:void(0)"
+                          routerLink="/"
+                          (click)="removeOverflow()"
+                          >Home</a
+                        >
+                      </li>
+
+                      <li class="nav-item" *ngIf="!userLoginOrNot">
+                        <a
+                          class="nav-link ps-xl-2 ps-0"
+                          href="javascript:void(0)"
+                          routerLink="/dashboard"
+                          (click)="removeOverflow()"
+                          >Dashboard</a
+                        >
+                      </li>
+
+                      <li class="nav-item" *ngIf="userLoginOrNot"  data-bs-toggle="offcanvas"
+                      data-bs-target="#offcanvasLogin"
+                      aria-controls="offcanvasLogin">
+                        <a
+                          class="nav-link ps-xl-2 ps-0"
+                          href="javascript:void(0)"
+                          routerLink="/dashboard"
+                          (click)="removeOverflow()"
+                          >Login</a
+                        >
+                      </li>
+
+                      <li class="nav-item">
+                        <a
+                          class="nav-link"
+                          href="javascript:void(0)"
+                          routerLink="/about-us"
+                          (click)="removeOverflow()"
+                          >About Us</a
+                        >
+                      </li>
+
+                      <li class="nav-item">
+                        <a
+                          class="nav-link"
+                          href="javascript:void(0)"
+                          routerLink="/why-fishtokri"
+                          (click)="removeOverflow()"
+                          >Why Fishtokri</a
+                        >
+                      </li>
+
+                      <li class="nav-item">
+                        <a
+                          class="nav-link"
+                          href="javascript:void(0)"
+                          routerLink="/blog"
+                          (click)="removeOverflow()"
+                          >Blog</a
+                        >
+                      </li>
+
+                      <li class="nav-item">
+                        <a
+                          class="nav-link"
+                          href="javascript:void(0)"
+                          routerLink="/faq"
+                          (click)="removeOverflow()"
+                          >FAQ</a
+                        >
+                      </li>
+
+                      <li class="nav-item">
+                        <a
+                          class="nav-link"
+                          href="javascript:void(0)"
+                          routerLink="/contact-us"
+                          (click)="removeOverflow()"
+                          >Contact Us</a
+                        >
+                      </li>
+
+                      <li class="nav-item">
+                        <a
+                          class="nav-link"
+                          href="javascript:void(0)"
+                          routerLink="/terms-and-conditions"
+                          (click)="removeOverflow()"
+                          >Term & Conditions</a
+                        >
+                      </li>
+
+                      <li class="nav-item">
+                        <a
+                          class="nav-link"
+                          href="javascript:void(0)"
+                          routerLink="/privacy-policy"
+                          (click)="removeOverflow()"
+                          >Privacy Policy</a
+                        >
+                      </li>
+
+                      <li class="nav-item">
+                        <a
+                          class="nav-link"
+                          href="javascript:void(0)"
+                          routerLink="/fssai-certificate"
+                          >FSSAI Certification</a
+                        >
+                      </li>
+
+                      <li class="nav-item" *ngIf="!userLoginOrNot">
+                        <a
+                          class="nav-link ps-xl-2 ps-0"
+                          href="javascript:void(0)"
+                          (click)="logoutUser()"
+                          >Logout</a
+                        >
+                      </li>
+
+                     
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="rightside-box">
+              <div class="search-full">
+                <div class="input-group">
+                  <span class="input-group-text">
+                    <i data-feather="search" class="font-light"></i>
+                  </span>
+                  <input
+                    type="text"
+                    class="form-control search-type"
+                    placeholder="Search here.."
+                  />
+                  <span class="input-group-text close-search">
+                    <i data-feather="x" class="font-light"></i>
+                  </span>
+                </div>
+              </div>
+              <ul class="right-side-menu">
+                <li class="right-side">
+                  <div class="delivery-login-box">
+                    <div class="delivery-icon">
+                      <div class="search-box">
+                        <i data-feather="search"></i>
+                      </div>
+                    </div>
+                  </div>
+                </li>
+
+                <li class="right-side onhover-dropdown">
+                  <div class="delivery-login-box">
+                    <div class="delivery-icon">
+                      <!-- <i data-feather="user"></i> -->
+                      <span class="material-symbols-outlined mx-2">
+                        person
+                      </span>
+                    </div>
+                    <div class="delivery-detail">
+                      <div
+                        *ngIf="userLoginOrNot"
+                        (click)="loginFunction()"
+                        id="invalidOtp"
+                        data-bs-toggle="offcanvas"
+                        data-bs-target="#offcanvasLogin"
+                        aria-controls="offcanvasLogin"
+                      >
+                        <h6>Login</h6>
+                      </div>
+                      <div *ngIf="!userLoginOrNot">
+                        <h6><a routerLink="/dashboard">Profile</a></h6>
+                      </div>
+                    </div>
+                  </div>
+
+                
+
+                  <div
+                    class="onhover-div onhover-div-login"
+                    *ngIf="!userLoginOrNot"
+                  >
+                    <ul class="user-box-name">
+                      <li class="product-box-contain">
+                        <i></i>
+                        <a
+                          style="cursor: pointer"
+                          (click)="removeLocalStorage()"
+                          >Log Out</a
+                        >
+                      </li>
+                    </ul>
+                  </div>
+                </li>
+
+                <li class="right-side">
+                  <div
+                    (click)="cartFunction()"
+                    class="onhover-dropdown header-badge d-flex"
+                    data-bs-toggle="offcanvas"
+                    data-bs-target="#offcanvasCart"
+                    aria-controls="offcanvasCart"
+                  >
+                    <button
+                      type="button"
+                      class="btn p-0 position-relative header-wishlist"
+                    >
+                      <img loading="lazy"  src="../assets/images/icon/cart.png" alt="img" />
+                     
+                    </button>
+
+                                       <div class="cart-details">
+                      <label class="cart-no-items"
+                        ><span>{{ items }}</span> items</label
+                      >
+                      <label class="cart-price"
+                        >₹ {{ totalPrice | number : "1.2-2" }}</label
+                      >
+                    </div>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container-fluid-lg big-scr-disp">
+    <div class="row">
+      <div class="col-12">
+        <div class="header-nav">
+          <div class="header-nav-left">
+            <button class="dropdown-category">
+              <i data-feather="align-left"></i>
+              <span>All Categories</span>
+            </button>
+
+            <div class="category-dropdown">
+              <div class="category-title">
+                <h5>Categories</h5>
+                <button type="button" class="btn p-0 close-button text-content">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+
+              <ul class="category-list">
+                <li
+                  class="onhover-category-list"
+                  *ngFor="let item of categoryList"
+                >
+                  <a class="category-name" (click)="getCategory(item.id)" [id]="item.id">
+                    <img loading="lazy"  [src]="item.image" alt="cimg" />
+                    <h6>{{ item.categoryName }}</h6>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+<!-- Header End -->
+
+<!-- mobile fix menu start -->
+<div class="mobile-menu d-md-none d-block mobile-cart">
+  <ul>
+    <li class="active">
+      <a (click)="forwardHome()">
+        <i class="iconly-Home icli"></i>
+        <span>Home</span>
+      </a>
+    </li>
+
+    <li class="mobile-category">
+      <a href="javascript:void(0)">
+        <i class="iconly-Category icli js-link"></i>
+        <span>Category</span>
+      </a>
+    </li>
+
+    <li>
+      <a data-bs-toggle="modal" data-bs-target="#changelocation">
+        <!-- <i class="iconly-Category icli js-link"></i> -->
+        <span class="material-symbols-outlined"> location_on </span>
+        <span>Location</span>
+      </a>
+    </li>
+
+    <li>
+      <a
+        data-bs-toggle="modal"
+        data-bs-target="#mobileSearch"
+        class="search-box"
+      >
+        <i class="iconly-Search icli"></i>
+        <span>Search</span>
+      </a>
+    </li>
+
+  
+
+    <li>
+      <a data-bs-toggle="offcanvas"
+      data-bs-target="#primaryMenu">
+        <i class="iconly-Bag-2 icli fly-cate"></i>
+        <span>Account</span>
+      </a>
+   
+    </li>
+  </ul>
+</div>
+
+<div>
+  <div
+    class="offcanvas cart-sidebar offcanvas-end"
+    data-bs-scroll="true"
+    data-bs-backdrop="false"
+    tabindex="-1"
+    id="offcanvasCart"
+    aria-labelledby="offcanvasCartLabel"
+  >
+    <div class="offcanvas-header">
+      <h5 class="offcanvas-title" id="offcanvasCartLabel">Order Summary</h5>
+      <button
+        #closebtn
+        type="button"
+        class="btn-close text-reset"
+        data-bs-dismiss="offcanvas"
+        aria-label="Close"
+      ></button>
+    </div>
+    <div class="offcanvas-body">
+      <div class="congratulations mb-3">
+        <!-- <span class="badge">Congratulations! You’ve saved ₹140</span> -->
+      </div>
+
+      <div class="right-side-summery-box">
+        <div class="summery-box-2">
+          <div class="summery-header">
+            <h3>Order Summary</h3>
+          </div>
+          <ul class="summery-contain">
+            <table class="table">
+              <tbody>
+                <tr class="product-box-contain" *ngFor="let item of cartItems">
+                  <td class="product-detail" *ngIf="item.count != 0">
+                    <div class="product border-0 d-flex">
+                      <a class="product-image">
+                        <img loading="lazy" 
+                          [src]="
+                            item.image
+                              ? item.image
+                              : 'https://api.fishtokri.in/ProductImage/ProductImages/DefaultImage.png'
+                          "
+                          class="img-fluid blur-up lazyload checkout-image"
+                          alt="dimg"
+                        />
+                      </a>
+                    </div>
+                  </td>
+
+                  <td class="price" *ngIf="item.count != 0">
+                    <h4 class="table-title text-content">
+                      {{ item.productName }}
+                    </h4>
+                    <span class="gm"
+                      >{{ item.productGrossWeight }}
+                      {{ item.attributeName }}</span
+                    >
+                    <span class="itemPrice"
+                      >₹{{ item.price }}
+                      <del class="text-content" *ngIf="item.price != item.mrp"
+                        >₹ {{ item.mrp }}</del
+                      ></span
+                    >
+                  </td>
+
+                  <td class="quantity text-end" *ngIf="item.count != 0">
+                    <span>
+                      <img loading="lazy" 
+                        src="../assets/svg/close.svg"
+                        alt="closeimg"
+                        class="close-icon"
+                        (click)="removeProduct(item.productId)"
+                      />
+                    </span>
+                    <div class="qty-box cart_qty">
+                      <div class="input-group">
+                        <button
+                          type="button"
+                          [title]="'Remove'"
+                          (click)="decrementCount(item.productId, item.count)"
+                          class="btn qty-left-minus"
+                          data-type="minus"
+                          data-field=""
+                          tabindex="0"
+                        >
+                          <i class="fa fa-minus" aria-hidden="true"></i>
+                        </button>
+                        <input
+                          class="form-control input-number qty-input"
+                          #itemValue
+                          type="text"
+                          name="quantity"
+                          [value]="item.count"
+                          tabindex="0"
+                        />
+                        <button
+                          type="button"
+                          [title]="
+                            item.quantity <= item.count
+                              ? 'Maximum Limit Reached'
+                              : 'Add'
+                          "
+                          style="pointer-events: all"
+                          [disabled]="item.quantity <= item.count"
+                          (click)="incrementCount(item.productId, item.count)"
+                          class="btn qty-right-plus"
+                          data-type="plus"
+                          data-field=""
+                          tabindex="0"
+                        >
+                          <i class="fa fa-plus" aria-hidden="true"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </ul>
+        </div>
+
+        <div class="checkout-offer">
+          <div class="offer-title">
+            <div class="accordion" id="accordionExample" style="width: 100%">
+              <div class="accordion-item">
+                <h2 class="accordion-header" id="headingOne">
+                  <button
+                    class="accordion-button"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#collapseOne"
+                    aria-expanded="true"
+                    aria-controls="collapseOne"
+                  >
+                    <div class="offer-icon">
+                      <img loading="lazy" 
+                        src="../assets/images/inner-page/offer.svg"
+                        class="img-fluid"
+                        alt="offerimg"
+                      />
+                    </div>
+                    <div class="offer-name">
+                      <h6>Available Offers</h6>
+                    </div>
+                  </button>
+                </h2>
+                <div
+                  id="collapseOne"
+                  class="accordion-collapse collapse"
+                  aria-labelledby="headingOne"
+                  data-bs-parent="#accordionExample"
+                >
+                  <div class="accordion-body">
+                    <div *ngFor="let item of availableCoupons; let i = index">
+                      <h4>{{ item.couponName }}</h4>
+                      <p *ngIf="item.isPercentage">
+                        Get Flat {{ item.couponValue }}% off on minimum
+                        {{ item.minimumCartAmount | currency : "INR" }}.
+                      </p>
+                      <p *ngIf="!item.isPercentage">
+                        Get Flat {{ item.couponValue | currency : "INR" }} off
+                        on minimum
+                        {{ item.minimumCartAmount | currency : "INR" }}.
+                      </p>
+                      <hr *ngIf="availableCoupons.length != i + 1" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+         
+        </div>
+
+        <div class="summery-box p-sticky mt-4">
+          <div class="summery-header">
+            <h3>Cart Total</h3>
+          </div>
+
+          <div class="summery-contain" *ngIf="!userLoginOrNot">
+            <div class="coupon-cart">
+              <h6 class="text-content mb-2">Coupon Apply</h6>
+              <div class="mb-3 coupon-box input-group">
+                <input
+                  type="email"
+                  class="form-control"
+                  (input)="coupen.value = coupen.value.toUpperCase()"
+                  [value]="couponCodeValue"
+                  #coupen
+                  id="couponCodeValue"
+                  placeholder="Enter Coupon Code Here..."
+                />
+                <button class="btn-apply" (click)="applyCoupon(coupen, true)">
+                  Apply
+                </button>
+              </div>
+            </div>
+            <ul>
+              <li>
+                <h4>Subtotal</h4>
+                <h4 class="price">₹ {{ totalPrice | number : "1.2-2" }}</h4>
+              </li>
+
+              <li>
+                <h4>Coupon Discount</h4>
+                <h4 class="price">
+                  ₹ {{ this.couponDiscount | number : "1.2-2" }}
+                </h4>
+              </li>
+            
+            </ul>
+          </div>
+
+          <ul class="summery-total">
+            <li class="list-total border-top-0">
+              <h4>Total</h4>
+              <h4 class="price dark-pink">
+                ₹ {{ remainingValue | number : "1.2-2" }}
+              </h4>
+            </li>
+          </ul>
+        </div>
+
+     
+      </div>
+    </div>
+    <!-- Offcanvas body end -->
+
+    <div class="sticky-bottom-cart">
+      <div class="sbc-row">
+        <div class="total d-flex align-items-center justify-content-center">
+          <h3>
+            Total : <span>₹{{ remainingValue | number : "1.2-2" }}</span>
+          </h3>
+        </div>
+
+        <div
+          *ngIf="productItem"
+          class="proceed d-flex align-items-center justify-content-center"
+          style="cursor: pointer"
+        >
+          <div class="d-flex flex-column ms-2">
+            <a
+              (click)="checkItems()"
+              class="d-flex align-items-center"
+              data-bs-dismiss="offcanvas"
+            >
+              Proceed .
+              <span class="material-symbols-outlined icon">
+                chevron_right
+              </span>
+            </a>
+          </div>
+        </div>
+
+        <div
+          *ngIf="!productItem"
+          class="proceed d-flex align-items-center justify-content-center"
+          style="cursor: pointer"
+        >
+          <div
+            *ngIf="userLoginOrNot"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#offcanvasLogin"
+            aria-controls="offcanvasLogin"
+            class="d-flex flex-column ms-2"
+          >
+            <a class=" d-flex  align-items-center" data-bs-dismiss="offcanvas">
+              Proceed ..
+              <span class="material-symbols-outlined icon">
+                chevron_right
+              </span>
+            </a>
+            <!-- <span class="nextStepTxt">Next Step: Select slot</span> -->
+          </div>
+          <div *ngIf="!userLoginOrNot" class="d-flex flex-column ms-2">
+            <a
+              (click)="goToCheckout()"
+              class="d-flex align-items-center"
+              data-bs-dismiss="offcanvas"
+            >
+              Proceed ...
+              <span class="material-symbols-outlined icon">
+                chevron_right
+              </span>
+            </a>
+            <!-- <span class="nextStepTxt">Next Step: Select slot</span> -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Cart Sidebar Ends -->
+
+<!-- Location Modal Start -->
+<div
+  class="modal location-modal fade theme-modal"
+  id="changelocation"
+  tabindex="-1"
+  aria-labelledby="exampleModalLabel"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+>
+  <div class="container-fluid-lg">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header pb-3">
+          <h5 class="modal-title" id="exampleModalLabel">
+            Enter your area pincode
+          </h5>
+          <p class="mt-1 text-content">
+            Enter your pincode and we will specify the offer for your area.
+          </p>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            id="closeButn"
+            [style.display]="'none'"
+            aria-label="Close"
+          >
+            <!-- <i class="fa-solid fa-xmark"></i> -->
+            <i class="fas fa-map-marker-alt"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="location-list">
+            <div class="search-input d-flex">
+              <input
+                type="search"
+                class="form-control"
+                #pinValue
+                [(ngModel)]="userlocation"
+                placeholder="Enter Pincode"
+                (keypress)="validateNo($event)"
+                (keyup)="searchPincode($event)"
+                maxlength="6"
+                (keyup.enter)="onEnter($event)"
+              />
+              <!-- <i class="fa-solid fa-magnifying-glass"></i> -->
+              <i class="fas fa-search"></i>
+              <button
+                _ngcontent-ng-c2653684837=""
+                class="btn-submit pin-inactive"
+                id="pin-btn"
+                (click)="getPinCode(pinValue)"
+                disabled
+              >
+                Submit
+              </button>
+            </div>
+
+           
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Location Modal End -->
+
+
+<!--search drop-down start-->
+<div
+  class="modal fade theme-modal"
+  id="mobileSearch"
+  tabindex="-1"
+  aria-labelledby="exampleModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel">Search Products</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="input-group">
+          <input
+            type="search"
+            class="form-control"
+            placeholder="I'm searching for..."
+            aria-label="Recipient's username"
+            aria-describedby="button-addon2"
+            [(ngModel)]="searchProduct"
+            (keyup)="globalSearch($event)"
+          />
+          <button class="btn" type="button" id="button-addon2">
+            <!-- <i data-feather="search"></i> -->
+            <span
+              class="material-symbols-outlined"
+              (click)="searchProductBtn()"
+              data-bs-dismiss="modal"
+            >
+              search
+            </span>
+          </button>
+        </div>
+        <div class="card card-body" *ngIf="searchedMobCard">
+          <p
+            *ngFor="let search of searchedResultsMob"
+            class="search-hover"
+            (click)="getSearchProduct(search)"
+            data-bs-dismiss="modal"
+          >
+            {{ search.productName }}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!--search drop-down end-->
+
+<!--login start-->
+<div
+  class="offcanvas sign-up-sidebar offcanvas-end"
+  data-bs-scroll="true"
+  data-bs-backdrop="false"
+  tabindex="-1"
+  id="offcanvasLogin"
+  aria-labelledby="offcanvasLoginLabel"
+>
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="offcanvasLoginLabel">Sign In/ Sign Up</h5>
+    <button
+      type="button"
+      class="btn-close text-reset"
+      id="close-modal"
+      data-bs-dismiss="offcanvas"
+      aria-label="Close"
+    ></button>
+  </div>
+  <div class="offcanvas-body">
+    <div class="mg-logo text-center my-4">
+      <img loading="lazy"  src="../../../../assets/images/logo/logo_1.png" alt="logo1img" />
+    </div>
+    <div class="mb-img-block">
+      <img loading="lazy"  src="../../../../assets/images/sign-up.png" alt="signupimg" />
+    </div>
+    <div class="responseBox text-center" *ngIf="optSend">
+      <span class="badge">{{ loginMessage }}</span>
+    </div>
+    <div class="mb-form-block">
+      <h3>Sign In/ Sign Up</h3>
+      <div class="form-block">
+        <form [formGroup]="userinfo">
+          <div class="mb-2">
+            <label for="recipient-name" class="form-label mt-2"
+              >Mobile Number</label
+            >
+            <div class="input-container">
+              <span class="icon">
+                <img loading="lazy"  src="../../../../assets/icons/mobile.svg" alt="mobileimg" />
+              </span>
+              <input
+                class="form-control input-field"
+                type="number"
+                maxlength="10"
+                placeholder="Enter Your Phone Number"
+                name="phone_number"
+                formControlName="phoneno"
+                (keyup)="getPhoneNo($event)"
+                pattern="/^-?\d+\.?\d*$/"
+                onKeyPress="if(this.value.length==10) return false;"
+              />
+            </div>
+          </div>
+          <div class="mb-3" *ngIf="!pViaOtp">
+            <label for="recipient-name" class="form-label"
+              >OTP Verification</label
+            >
+            <div class="input-container">
+              <span class="icon">
+                <img loading="lazy"  src="../../../../assets/icons/otp.svg" alt="otpimg" />
+              </span>
+              <input
+                class="form-control input-field"
+                (keypress)="validateOTP($event)"
+                maxlength="4"
+                (keyup)="disableOTP($event)"
+                placeholder="Enter OTP"
+                name="otp_number"
+                formControlName="otpno"
+              />
+            </div>
+            <div class="text-end">
+              <span class="text-end" *ngIf="timer">00:{{ timeValue }}</span>
+              <span
+                class="text-end cpointer"
+                *ngIf="!timer"
+                (click)="resendOTP()"
+                ><a style="text-decoration: underline; color: blue"
+                  >Resend OTP</a
+                ></span
+              >
+            </div>
+          </div>
+          <div class="mb-3" *ngIf="pViaOtp">
+            <button
+              class="btn btn-inactive"
+              id="btn-PVO"
+              type="button"
+              (click)="proceedOtp()"
+              disabled
+            >
+              Proceed via OTP
+            </button>
+          </div>
+          <div class="mb-3" *ngIf="confimOtp">
+            <button
+              class="btn btn-active"
+              #confimOTPREF
+              id="btn-CO"
+              *ngIf="!checkoutFlag"
+              type="button"
+              (click)="confimOTP()"
+              data-bs-dismiss="offcanvas"
+              disabled
+            >
+              Confirm OTP
+            </button>
+            <button
+              class="btn btn-active"
+              #confimOTPCheckoutREF
+              id="btn-CO"
+              *ngIf="checkoutFlag"
+              type="button"
+              (click)="confimOTPCheckout()"
+              data-bs-dismiss="offcanvas"
+              disabled
+            >
+              Confirm OTP
+            </button>
+          </div>
+        </form>
+      </div>
+      <p class="terms-text text-center" *ngIf="false">
+        By signing in you agree to our <span>terms & conditions</span>
+      </p>
+    </div>
+  </div>
+</div>
+<!--login end-->

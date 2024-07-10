@@ -1,0 +1,208 @@
+import { HttpClient, HttpEvent, HttpHandler, HttpHeaders, HttpInterceptor, HttpRequest } from '@angular/common/http';
+import { Injectable, signal } from '@angular/core';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { ProductCartService } from './product-cart.service';
+import { environment } from 'src/environments/environment';
+
+
+@Injectable({
+  providedIn: 'root'
+})
+export class GlobalService {
+  baseURL = environment.apiUrl
+
+  constructor(private http: HttpClient, private cartService: ProductCartService) { }
+
+  category = new BehaviorSubject<any>(localStorage.getItem("category"));
+
+  categoryId = signal(0)
+  loginUserData = signal("")
+  searchProduct = signal("")
+  productCartArray = signal("")
+
+  setSearchProduct(data: any) {
+    this.searchProduct.set(data)
+  }
+
+  getProductData(id: any): Observable<any> {
+    return this.http.get(this.baseURL + `/api/app/product/product/{${id}}`)
+  }
+
+  getCategoryList(): Observable<any> {
+    return this.http.get(this.baseURL + `/api/app/category-attribute/only-main-category-list`)
+  }
+
+  //16-08-2023
+  getSubCategoryList(id: any): Observable<any> {
+    return this.http.post(this.baseURL + `/api/app/category/subcategoriesbymaincategory?id=${id}`, '')
+  }
+
+  getCategoryListById(store: any, category: any): Observable<any> {
+    // return this.http.get(this.baseURL + `/api/app/product/product-lst-by-category-id?CategoryId=${id}`)
+    return this.http.get(this.baseURL + `/api/app/product/product-with-quantity?StoreId=${store}&CategoryId=${category}`)
+  }
+
+  profileData(data: any): Observable<any> {
+    return this.http.post(this.baseURL + `/api/app/web-app-customer/or-update-web-customer-profile`, data)
+  }
+
+  orderHistory(): Observable<any> {
+    return this.http.get(this.baseURL + `/api/app/order/order-history-by-user/${localStorage.getItem("userId")}`)
+  }
+
+
+  setLoginUserData() {
+    // console.log("get call setLoginUserData");
+    if (localStorage.getItem("loginUser")) {
+      // let data = JSON.parse(localStorage.getItem("loginUser") || "")
+      let data = (localStorage.getItem("loginUser") || "")
+      // console.log("get data global service",data,"dsads",localStorage.getItem("loginUser"));
+      this.loginUserData.set(data)
+      this.setProductCart()
+    }
+    // console.log("set login user data global service",this.loginUserData());
+  }
+
+  setProductCart() {
+    if (localStorage.getItem("productCart")) {
+      // console.log("if set product cart",localStorage.getItem("productCart"));
+      // let data = JSON.parse(localStorage.getItem("productCart") || "")
+      let data = this.cartService.decryptLocalStorage()
+      // console.log("data set product cart",data);
+      this.productCartArray.set(data)
+      // console.log("productCartArray",this.productCartArray());
+    }
+  }
+
+  setProfileImage(data: any): Observable<any> {
+    return this.http.post(this.baseURL + `/api/app/web-customer-app-image-mapping-master/change-profile-picture`, data)
+  }
+
+  getProfileImage(): Observable<any> {
+    return this.http.get(this.baseURL + `/api/app/web-customer-app-image-mapping-master/customer-image/${localStorage.getItem("userId")}`)
+  }
+
+  getProfileData(): Observable<any> {
+    return this.http.get(this.baseURL + `/api/app/web-app-customer/record-of-user-to-edit/${localStorage.getItem("userId")}`)
+  }
+
+  getProductSearch(item: any): Observable<any> {
+    return this.http.get(this.baseURL + `/api/app/product/search-bar-for-products?input=${item}`)
+  }
+
+  relatedProduct(product: any, store: any): Observable<any> {
+    // return this.http.get(this.baseURL+`/api/app/product/product-by-related-category/${id}`)
+    return this.http.get(this.baseURL + `/api/app/product/product-by-related-category?productId=${product}&StoreId=${store}`)
+  }
+
+  getDashboardData() {
+    return this.http.get(this.baseURL + `/api/app/web-app-customer/customer-order-records/${localStorage.getItem("userId")}`)
+  }
+
+  addAddress(data: any): Observable<any> {
+    return this.http.post(this.baseURL + `/api/app/address`, data)
+  }
+
+  getAddressById(): Observable<any> {
+    return this.http.get(this.baseURL + `/api/app/address/address-details-by-user/${localStorage.getItem("userId")}`)
+  }
+
+  removeAddressById(id: any): Observable<any> {
+    return this.http.delete(this.baseURL + `/api/app/address/${id}`)
+  }
+
+  putAddress(id: any, data: any): Observable<any> {
+    return this.http.put(this.baseURL + `/api/app/address/${id}`, data)
+  }
+
+  productRating(skucode: any): Observable<any> {
+    return this.http.get(this.baseURL + `/api/app/order/RatingsFormula?skucode=${skucode}`)
+  }
+
+
+  //order history ratings start
+  addRating(data: any): Observable<any> {
+    return this.http.post(this.baseURL + `/api/app/rating`, data)
+  }
+
+  getRating(data: any): Observable<any> {
+    return this.http.get(this.baseURL + `/api/app/rating`, data)
+  }
+
+  putRating(id: any, data: any): Observable<any> {
+    return this.http.put(this.baseURL + `/api/app/rating/${id}`, data)
+  }
+
+  deleteRating(id: any): Observable<any> {
+    return this.http.delete(this.baseURL + `/api/app/rating/${id}`)
+  }
+
+  getRatingById(id: any): Observable<any> {
+    return this.http.get(this.baseURL + `/api/app/rating/${id}`)
+  }
+
+  getProductComments(skucode: any): Observable<any> {
+    return this.http.get(this.baseURL + `/api/app/order/ApprovedRatingList?SKUCode=${skucode}`)
+  }
+
+  checkRating(id: any, sku: any): Observable<any> {
+    return this.http.get(this.baseURL + `/api/app/rating/product-ratings-by-sku-and-user/${id}?SKUCOde=${sku}`)
+  }
+
+  // product page 
+
+  getProductDetails(product: any, store: any): Observable<any> {
+    return this.http.get(this.baseURL + `/api/app/product/product-quantity-by-product-attribute?productId=${product}&storeId=${store}`)
+  }
+
+  getProductImages(productId: any): Observable<any> {
+    return this.http.get(this.baseURL + `/api/app/product/product-images/${productId}`)
+  }
+
+  //order history ratings end
+
+
+  //contact us start
+  addContactUs(data: any): Observable<any> {
+    return this.http.post(this.baseURL + `/api/app/contact-us-master`, data)
+  }
+  //contact us end
+
+  //23-02-2024 get store shipping charge
+  getStoreShippingCharge(storeId:any){
+    return this.http.get(this.baseURL + `/api/app/product/shipping-charge/${storeId}`)
+  }
+
+
+  // whatsapp api with template for order details and tracking
+
+  sendTemplate(data: any): Observable<any> {
+
+    
+    // return this.http.post('https://backend.aisensy.com/campaign/t1/api/v2', obj)
+ 
+    //10-04-2024 added order number inside whatsapp message
+
+    let obj = {
+      "apiKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY1OWQ0YWM1NGU2Yjk3NDViMGE3N2E1ZiIsIm5hbWUiOiJhdGhhIGZvb2RzICIsImFwcE5hbWUiOiJBaVNlbnN5IiwiY2xpZW50SWQiOiI2NTlkNGFjNTRlNmI5NzQ1YjBhNzdhNWEiLCJhY3RpdmVQbGFuIjoiQkFTSUNfTU9OVEhMWSIsImlhdCI6MTcwNDgwNzEwOX0.A0HukgeJNBWIMeUfmaXIKamlrZ5IhyVivfL5qVlXIoY",
+      "campaignName": "whatsapp_order_details",
+      "destination": "+91" + data.phone,
+      "userName": data.name,
+      "templateParams": [
+        data.orderNumber,
+        data.deliveryDate,
+        data.deliveryTime,
+        data.name,
+        data.address,
+        data.city,
+        data.phone,
+        data.products,
+        data.price + '',
+        data.paymentMethod,
+      ]
+    }
+
+    return this.http.post('https://backend.aisensy.com/campaign/t1/api/v2', obj)
+  }
+
+}

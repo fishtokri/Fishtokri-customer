@@ -1,0 +1,203 @@
+<app-header  id="homePageTop"></app-header>
+
+    <!-- Home Section Start -->
+    <section class="home-section pt-2">
+      <div class="container-fluid-lg">
+          <div class="row g-4 banner-slider">
+            
+            <owl-carousel-o [options]="customOptions">
+
+              <ng-container *ngFor="let slide of bannerImage">
+                <ng-template  class="slide" carouselSlide >
+                  <img loading="lazy"  routerLink="/category" [src]="slide" [alt]="slide" >
+                </ng-template>
+              </ng-container>
+            </owl-carousel-o>
+          </div>
+      </div>
+  </section>
+  <!-- Home Section End -->
+
+
+
+<!-- Product Section Start -->
+<section class="product-section category-module">
+  <div class="container-fluid-lg">
+    <div class="title">
+      <h2 class="m-0">Shop By Categories</h2>
+      <span class="title-leaf">
+        <img loading="lazy"  src="../assets/images/svg/fish.png" class="icon-width" />
+      </span>
+    </div>
+    <div class="row">
+      <div
+        *ngFor="let item of categoryList"
+        class="col-xxl-3 col-lg-3 col-md-4 col-sm-4 col-3"
+      >
+        <a class="cpointer">
+          <div class="product-card">
+            <div class="image-container">
+              <img loading="lazy"  [src]="item.categoryImagePath" alt="" (click)="getCategoryList(item)" />
+            </div>
+            <h5>{{ item.categoryName }}</h5>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Product Section End -->
+
+<!-- Best Seller Section Start -->
+<section class="blog-section">
+  <div class="container-fluid-lg">
+    <div class="title">
+      <h2>Best Seller</h2>
+      <p class="subTitle">You're most likely to find these products nearby!</p>
+      <span class="title-leaf">
+        <img loading="lazy"  src="../assets/images/svg/fish.png" class="icon-width" />
+      </span>
+    </div>
+    <div class="best-seller sellerWithArrow">
+      <owl-carousel-o [options]="customComboOfferOptions">
+        <ng-container *ngFor="let item of bestSellers">
+          <ng-template carouselSlide class="d-flex justify-content-center">
+              <app-product-card [data]="item"></app-product-card>
+          </ng-template>
+        </ng-container>
+      </owl-carousel-o>
+    </div>
+   
+  </div> 
+</section>
+<!-- Best Seller Section End -->
+
+<!-- Combo Offers Section Start -->
+<section class="blog-section combo-offers-module">
+  <div class="container-fluid-lg">
+    <div class="title">
+      <h2 id="headingTAb">Combo Offers</h2>
+      <p class="subTitle">You're most likely to find these products nearby!</p>
+      <span class="title-leaf">
+        <img loading="lazy"  src="../assets/images/svg/fish.png" class="icon-width" />
+      </span>
+    </div>
+    <div class="best-seller sellerWithArrow">
+      <owl-carousel-o [options]="customComboOfferOptions">
+        <ng-container *ngFor="let item of comboOffers">
+          <ng-template carouselSlide class="d-flex justify-content-center">
+              <app-product-card [data]="item" class="proCard"></app-product-card>
+          </ng-template>
+        </ng-container>
+      </owl-carousel-o>
+    </div>
+  </div>
+ 
+</section> 
+
+<!-- 20-02-2024 Best Seller Section Start -->
+<section class="blog-section">
+  <div class="container-fluid-lg">
+    <div class="title">
+      <h2>Fresh Catch for the Day</h2>
+      <p class="subTitle">You're most likely to find these products nearby!</p>
+      <span class="title-leaf">
+        <img loading="lazy"  src="../assets/images/svg/fish.png" class="icon-width" />
+      </span>
+    </div>
+    <div class="best-seller sellerWithArrow">
+      <owl-carousel-o [options]="catchForTheDay">
+        <ng-container *ngFor="let item of catchForTheDayArray">
+          <ng-template carouselSlide class="d-flex justify-content-center">
+              <app-product-card [data]="item"></app-product-card>
+          </ng-template>
+        </ng-container>
+      </owl-carousel-o>
+    </div>
+  </div> 
+</section>
+
+
+<!-- Footer Banner Start -->
+<section class="footer banner-section">
+  <div class="container-fluid-lg">
+    <div class="row gy-lg-0 gy-3">
+      <div class="col-lg-8">
+        <div
+          class="banner-contain-3 h-100 pt-sm-5 hover-effect"
+          style="
+            background-image: url('../assets/images/grocery/banner/8.png');
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            display: block;
+          "
+        >
+          <!-- <img loading="lazy"  src="../assets/images/grocery/banner/8.png" class="bg-img blur-up lazyload" alt=""> -->
+          <div
+            class="banner-detail banner-p-sm p-center-right position-relative banner-minus-position banner-detail-deliver"
+          >
+            <div>
+              <h3 class="fw-bold banner-contain">Safe Delivery to the door</h3>
+              <!-- <h4 class="mb-sm-3 mb-2 delivery-contain">
+                Make money on your terms. Anytime and anyhow.
+              </h4> -->
+              <ul class="banner-list">
+                <li>
+                  <div class="delivery-box">
+                    <div class="check-icon">
+                      <i class="fa-solid fa-check"></i>
+                    </div>
+
+                    <div class="check-contain">
+                      <h5>Get live order tracking</h5>
+                    </div>
+                  </div>
+                </li>
+
+                <li>
+                  <div class="delivery-box">
+                    <div class="check-icon">
+                      <i class="fa-solid fa-check"></i>
+                    </div>
+
+                    <div class="check-contain">
+                      <h5>Get latest feature updates</h5>
+                    </div>
+                  </div>
+                </li>
+              </ul>
+              <button
+                class="btn theme-bg-color text-white mt-sm-4 mt-3 fw-bold"
+                routerLink="/about-us"
+              >
+                Read More
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="banner-contain-3 pt-lg-4 h-100 hover-effect">
+          <img loading="lazy" 
+            src="../assets/images/product-new/egg.png"
+            class="img-fluid social-image blur-up lazyload w-100"
+            alt=""
+          />
+
+          <div class="banner-details">
+            <div class="banner-box">
+              <h6 class="text-danger">5% OFF</h6>
+              <!-- <h5>Organic Meal Prepared</h5> -->
+              <h6 class="text-content">Delivered to Your Home</h6>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Footer Banner Start -->
+
+<app-footer></app-footer>
