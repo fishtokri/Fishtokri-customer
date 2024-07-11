@@ -118,7 +118,8 @@ export class CheckoutComponent implements OnInit {
     private meta: Meta, private readonly titleService: Title
   ) {
      //23-02-2024 get shipping charge using storeid
-    this.getShippingChargeOfStore()
+    // this.getShippingChargeOfStore()
+    
 
     if (this.deliveryAddressList.length == 0) {
       this.addressBox = true;
@@ -172,8 +173,9 @@ export class CheckoutComponent implements OnInit {
     document.body.appendChild(script);
   }
 
-  ngOnInit() {
+  ngOnInit() {    
     this.loadRazorpayScript()
+    this.getShippingChargeOfStore()
     this.updateMetaTags()
 
     this.onReload()
@@ -472,22 +474,27 @@ export class CheckoutComponent implements OnInit {
   //23-04-2024 get shipping charge
   getShippingChargeOfStore(){
     let getStoreId=localStorage.getItem('storId')
-    this.service.getStoreShippingCharge(getStoreId).subscribe((resSC:any)=>{
-      // console.log("get shipping charge",resSC);
-      if(resSC.status){
-        if(resSC.shippingCharge != null){
-          this.storeShippingCharge=Number(resSC.shippingCharge)
-          // console.log("get store shipping charge",this.storeShippingCharge);
+    if(getStoreId != null && getStoreId != undefined){
+      this.service.getStoreShippingCharge(getStoreId).subscribe((resSC:any)=>{
+        if(resSC.status){
+          if(resSC.shippingCharge != null && resSC.shippingCharge != undefined){
+            this.storeShippingCharge=Number(resSC.shippingCharge)
+            // console.log("get store shipping charge",this.storeShippingCharge);
+          }else{
+            this.storeShippingCharge=0
+            // console.log("get store shipping is null",this.storeShippingCharge);
+            this.toastr.warning('Store shipping charge not found, Please refresh page')
+          }
         }else{
           this.storeShippingCharge=0
-          // console.log("get store shipping is null",this.storeShippingCharge);
+          // console.log("not get shipping is null",this.storeShippingCharge);
+          this.toastr.warning('Store shipping charge not found, Please refresh page')
         }
-      }else{
-        this.storeShippingCharge=0
-        // console.log("not get shipping is null",this.storeShippingCharge);
-      }
-
-    })
+  
+      })
+    }else{
+      this.toastr.warning('Store Id not found, Please refresh page')
+    }
   }
 
   onReload() {
