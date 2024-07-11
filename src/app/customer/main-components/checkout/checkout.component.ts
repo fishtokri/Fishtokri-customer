@@ -1202,9 +1202,8 @@ export class CheckoutComponent implements OnInit {
         handler: (respon: any) => {
           console.log("inside handler",respon,obj);
           obj.paymentId =respon.razorpay_payment_id;
-          // console.log("get payment id",obj);
-          
-          if(respon.razorpay_payment_id){
+          // console.log("get payment id",obj,typeof(respon.razorpay_payment_id),respon.razorpay_payment_id);
+          if(respon.razorpay_payment_id && respon.razorpay_payment_id !=null && respon.razorpay_payment_id !=undefined && respon.razorpay_payment_id.length != 0){
             this.couponService.insertOrder(obj).subscribe((res: any) => {
               if (res.status == true) {
                 // console.log("get check flag ONLINE PALYMENT", this.cartTotal.redeemPoints);
@@ -1320,6 +1319,7 @@ export class CheckoutComponent implements OnInit {
               }
             })
           }else{
+            alert('Payment Id not created, Please try again or Make order on POD!')
             this.toastr.warning("Payment Id not created, Please try again or Make order on POD!")
           }
         },
