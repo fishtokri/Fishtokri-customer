@@ -474,7 +474,7 @@ export class CheckoutComponent implements OnInit {
   //23-04-2024 get shipping charge
   getShippingChargeOfStore(){
     let getStoreId=localStorage.getItem('storId')
-    if(getStoreId != null && getStoreId != undefined){
+    if(getStoreId != null && getStoreId != undefined && getStoreId?.length !=0){
       this.service.getStoreShippingCharge(getStoreId).subscribe((resSC:any)=>{
         if(resSC.status){
           if(resSC.shippingCharge != null && resSC.shippingCharge != undefined){
@@ -493,7 +493,7 @@ export class CheckoutComponent implements OnInit {
   
       })
     }else{
-      this.toastr.warning('Store Id not found, Please refresh page')
+      this.toastr.warning('Store Id not found, Please refresh page or login again')
     }
   }
 
