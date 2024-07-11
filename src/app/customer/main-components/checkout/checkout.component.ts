@@ -1197,7 +1197,7 @@ export class CheckoutComponent implements OnInit {
         // amount: (parseInt(this.remainingValue + this.storeShippingCharge + '') + (decimalPart.length == 1 ? decimalPart + '0' : decimalPart)),
         amount: remainingValuestoreShippingCharge * 100,
         name: 'Fish Tokri',             //rzp_live_VZOKepcq84XMtj
-        key: 'rzp_test_TcDmj2K2X6hdqG', // rzp_test_TcDmj2K2X6hdqG rzp_live_qqzmcK8r4pO1X9 rzp_test_i2owKbb5M5HFxu
+        key: 'rzp_live_VZOKepcq84XMtj', // rzp_test_TcDmj2K2X6hdqG
         image: './assets/images/logo/favicon.png',
         handler: (respon: any) => {
           console.log("inside handler",respon,obj);
