@@ -1041,6 +1041,7 @@ export class CheckoutComponent implements OnInit {
       "orderAttributes": this.productArray,
       //23-02-2024 add shipping charge inside remainingValue value, 13-05-2024 roundup value for invoice total amt
       "totalAmount": Math.ceil(this.remainingValue + Number(this.storeShippingCharge)),
+      "paymentId":null,
     }
 
     // console.log("get insert order object------>",obj);
@@ -1195,126 +1196,132 @@ export class CheckoutComponent implements OnInit {
         //27-02-2024 inside amt for online we added shipping charge (this.storeShippingCharge), 1306-2024 roundup value 
         // amount: (parseInt(this.remainingValue + this.storeShippingCharge + '') + (decimalPart.length == 1 ? decimalPart + '0' : decimalPart)),
         amount: remainingValuestoreShippingCharge * 100,
-        name: 'Fish Tokri',
-        key: 'rzp_live_VZOKepcq84XMtj', // rzp_test_TcDmj2K2X6hdqG rzp_live_qqzmcK8r4pO1X9 rzp_test_i2owKbb5M5HFxu
+        name: 'Fish Tokri',             //rzp_live_VZOKepcq84XMtj
+        key: 'rzp_test_TcDmj2K2X6hdqG', // rzp_test_TcDmj2K2X6hdqG rzp_live_qqzmcK8r4pO1X9 rzp_test_i2owKbb5M5HFxu
         image: './assets/images/logo/favicon.png',
         handler: (respon: any) => {
-          console.log("inside handler");
+          console.log("inside handler",respon,obj);
+          obj.paymentId =respon.razorpay_payment_id;
+          // console.log("get payment id",obj);
           
-          this.couponService.insertOrder(obj).subscribe((res: any) => {
-            if (res.status == true) {
-              // console.log("get check flag ONLINE PALYMENT", this.cartTotal.redeemPoints);
-              if (this.cartTotal.redeemPoints > 0) {
-                this.redeemPointUser = true;
-              } else {
-                this.redeemPointUser = false;
-              }
-              // console.log("after get flag ONLINE PALYMENT", this.redeemPointUser);
-
-              //22-02-2024 check point allocation  Online
-              if (this.logic) {
-                this.couponService.getPointAllocation().subscribe((resValue: any) => {
-                  // console.log("get value of point of sales", resValue);
-                  if (resValue.items.length > 0) {
-                    let cartValue = resValue.items[0].cartValue
-                    let rewardPoints = Number(this.cartTotal.total / resValue.items[0].cartValue) * resValue.items[0].rewardPoints
-                  
-                    let data = {
-                      "customerId": localStorage.getItem("userId"),
-                      "redeemPoint": 0, //cart value is not minimum for reem points so we add zero
-                      "redeemPointsUsed": this.redeemPointUser,
-                      "redeemedPoints": this.redeemPointUser ? this.usedRedeemPoints : 0
-                    }
-                    this.couponService.CheckredeemPoints(data).subscribe((elem: any) => {
-                    })
-
-                    //newcode 23-02-2024
-                    let getLocalUserId = localStorage.getItem('userId')
-                    this.couponService.getUserRedeemPoint(getLocalUserId).subscribe((resUST: any) => {
-                      // console.log("get subtotal", resUST, resValue);
-                      if (resUST.status) {
-                        let addRedeemPointsUser = Number(resUST.totalAmount / resValue.items[0].cartValue) * resValue.items[0].rewardPoints
-                        // console.log("get addRedeemPointsUser", getLocalUserId, addRedeemPointsUser);
-                        this.couponService.putUserRedeemPoint(getLocalUserId, addRedeemPointsUser).subscribe((resARP: any) => {
-                          // console.log("get add redeem points of user", resARP);
-                        })
-                      } else {
-                        // console.log("not get substotal of user");
+          if(respon.razorpay_payment_id){
+            this.couponService.insertOrder(obj).subscribe((res: any) => {
+              if (res.status == true) {
+                // console.log("get check flag ONLINE PALYMENT", this.cartTotal.redeemPoints);
+                if (this.cartTotal.redeemPoints > 0) {
+                  this.redeemPointUser = true;
+                } else {
+                  this.redeemPointUser = false;
+                }
+                // console.log("after get flag ONLINE PALYMENT", this.redeemPointUser);
+  
+                //22-02-2024 check point allocation  Online
+                if (this.logic) {
+                  this.couponService.getPointAllocation().subscribe((resValue: any) => {
+                    // console.log("get value of point of sales", resValue);
+                    if (resValue.items.length > 0) {
+                      let cartValue = resValue.items[0].cartValue
+                      let rewardPoints = Number(this.cartTotal.total / resValue.items[0].cartValue) * resValue.items[0].rewardPoints
+                    
+                      let data = {
+                        "customerId": localStorage.getItem("userId"),
+                        "redeemPoint": 0, //cart value is not minimum for reem points so we add zero
+                        "redeemPointsUsed": this.redeemPointUser,
+                        "redeemedPoints": this.redeemPointUser ? this.usedRedeemPoints : 0
                       }
-                    })
-                    //end
-
-                  } else {
-                    // console.log("Online check else value", this.redeemPointUser, this.usedRedeemPoints, this.cartTotal.redeemPoints);
-
-                    let data = {
-                      "customerId": localStorage.getItem("userId"),
-                      "redeemPoint": 0, //cart value is not minimum for reem points so we add zero
-                      "redeemPointsUsed": this.redeemPointUser,
-                      "redeemedPoints": this.redeemPointUser ? this.usedRedeemPoints : 0
-                    }
-                    this.couponService.CheckredeemPoints(data).subscribe((elem: any) => {
-                    })
-
-                    //newcode 23-02-2024
-                    let getLocalUserId = localStorage.getItem('userId')
-                    this.couponService.getUserRedeemPoint(getLocalUserId).subscribe((resUST: any) => {
-                      // console.log("get subtotal", resUST, resValue);
-                      if (resUST.status) {
-                        let addRedeemPointsUser = Number(resUST.totalAmount / resValue.items[0].cartValue) * resValue.items[0].rewardPoints
-                        // console.log("get addRedeemPointsUser", getLocalUserId, addRedeemPointsUser);
-                        this.couponService.putUserRedeemPoint(getLocalUserId, addRedeemPointsUser).subscribe((resARP: any) => {
-                          // console.log("get add redeem points of user", resARP);
-                        })
-                      } else {
-                        // console.log("not get substotal of user");
+                      this.couponService.CheckredeemPoints(data).subscribe((elem: any) => {
+                      })
+  
+                      //newcode 23-02-2024
+                      let getLocalUserId = localStorage.getItem('userId')
+                      this.couponService.getUserRedeemPoint(getLocalUserId).subscribe((resUST: any) => {
+                        // console.log("get subtotal", resUST, resValue);
+                        if (resUST.status) {
+                          let addRedeemPointsUser = Number(resUST.totalAmount / resValue.items[0].cartValue) * resValue.items[0].rewardPoints
+                          // console.log("get addRedeemPointsUser", getLocalUserId, addRedeemPointsUser);
+                          this.couponService.putUserRedeemPoint(getLocalUserId, addRedeemPointsUser).subscribe((resARP: any) => {
+                            // console.log("get add redeem points of user", resARP);
+                          })
+                        } else {
+                          // console.log("not get substotal of user");
+                        }
+                      })
+                      //end
+  
+                    } else {
+                      // console.log("Online check else value", this.redeemPointUser, this.usedRedeemPoints, this.cartTotal.redeemPoints);
+  
+                      let data = {
+                        "customerId": localStorage.getItem("userId"),
+                        "redeemPoint": 0, //cart value is not minimum for reem points so we add zero
+                        "redeemPointsUsed": this.redeemPointUser,
+                        "redeemedPoints": this.redeemPointUser ? this.usedRedeemPoints : 0
                       }
-                    })
-                    //end
-
+                      this.couponService.CheckredeemPoints(data).subscribe((elem: any) => {
+                      })
+  
+                      //newcode 23-02-2024
+                      let getLocalUserId = localStorage.getItem('userId')
+                      this.couponService.getUserRedeemPoint(getLocalUserId).subscribe((resUST: any) => {
+                        // console.log("get subtotal", resUST, resValue);
+                        if (resUST.status) {
+                          let addRedeemPointsUser = Number(resUST.totalAmount / resValue.items[0].cartValue) * resValue.items[0].rewardPoints
+                          // console.log("get addRedeemPointsUser", getLocalUserId, addRedeemPointsUser);
+                          this.couponService.putUserRedeemPoint(getLocalUserId, addRedeemPointsUser).subscribe((resARP: any) => {
+                            // console.log("get add redeem points of user", resARP);
+                          })
+                        } else {
+                          // console.log("not get substotal of user");
+                        }
+                      })
+                      //end
+  
+                    }
+                  })
+                }
+                //end
+  
+                this.couponService.updateProductQuantity(localStorage.getItem("storId"), this.productInventory).subscribe((elem: any) => {
+                  if (elem.message == 'Success') {
+                    this.router.navigateByUrl('/order-success')
                   }
                 })
-              }
-              //end
-
-              this.couponService.updateProductQuantity(localStorage.getItem("storId"), this.productInventory).subscribe((elem: any) => {
-                if (elem.message == 'Success') {
-                  this.router.navigateByUrl('/order-success')
+  
+                this.updateCoupon({
+                  "customerId": localStorage.getItem("userId"),
+                  "couponCode": this.isCouponApplied
+                })
+  
+                const resultString = this.productNameAndCount.map(obj => `${obj.name} x ${obj.count}`).join(', ');
+  
+                let obj = {
+                  phone: this.getAddressValue.phoneNo,
+                  name: this.getAddressValue.customerName,
+                  deliveryDate: this.datepipe.transform(this.selectedDate, 'yyyy-MM-dd'),
+                  deliveryTime: this.selectedSlot,
+                  address: this.getAddressValue.addressLine1 + ' ' + this.getAddressValue.addressLine2 + ' ' + this.getAddressValue.area + ' ' + this.getAddressValue.city + ' ' + this.getAddressValue.pinCode,
+                  city: this.getAddressValue.city,
+                  products: resultString,
+                  //13-06-2024 roundup price value for whatsapp message
+                  price: Math.ceil(this.remainingValue + Number(this.storeShippingCharge)),
+                  paymentMethod: "Online Payment",
+                  orderNumber:res.data.number
                 }
-              })
-
-              this.updateCoupon({
-                "customerId": localStorage.getItem("userId"),
-                "couponCode": this.isCouponApplied
-              })
-
-              const resultString = this.productNameAndCount.map(obj => `${obj.name} x ${obj.count}`).join(', ');
-
-              let obj = {
-                phone: this.getAddressValue.phoneNo,
-                name: this.getAddressValue.customerName,
-                deliveryDate: this.datepipe.transform(this.selectedDate, 'yyyy-MM-dd'),
-                deliveryTime: this.selectedSlot,
-                address: this.getAddressValue.addressLine1 + ' ' + this.getAddressValue.addressLine2 + ' ' + this.getAddressValue.area + ' ' + this.getAddressValue.city + ' ' + this.getAddressValue.pinCode,
-                city: this.getAddressValue.city,
-                products: resultString,
-                //13-06-2024 roundup price value for whatsapp message
-                price: Math.ceil(this.remainingValue + Number(this.storeShippingCharge)),
-                paymentMethod: "Online Payment",
-                orderNumber:res.data.number
+      
+                this.sendWhatsappTemplate(obj)
+  
+                localStorage.setItem("orderId", res['data'].id)
+                this.cartService.setOrderData()
+                this.cartService.orderSuccess()
+              } else if (res.status == false) {
+                this.toastr.warning("Please add some product into cart!")
+              } else {
+                this.toastr.warning("Please try later, server issue occurs!")
               }
-    
-              this.sendWhatsappTemplate(obj)
-
-              localStorage.setItem("orderId", res['data'].id)
-              this.cartService.setOrderData()
-              this.cartService.orderSuccess()
-            } else if (res.status == false) {
-              this.toastr.warning("Please add some product into cart!")
-            } else {
-              this.toastr.warning("Please try later, server issue occurs!")
-            }
-          })
+            })
+          }else{
+            this.toastr.warning("Payment Id not created, Please try again or Make order on POD!")
+          }
         },
         prefill: {
           name: this.getAddressValue.customerName,
