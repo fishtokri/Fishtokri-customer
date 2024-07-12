@@ -79,6 +79,7 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
 
     selectedClassIndex: any = 0;
     checkCategoryArrayLength: any;
+    cDeliveryCharge:number=0;
 
     constructor(private router: Router, private authService: AuthService, private toastr: ToastrService, private couponService: CouponService, private formBuilder: FormBuilder, private service: GlobalService, private cartService: ProductCartService, private renderer: Renderer2) {
         this.userinfo = this.formBuilder.group({
@@ -112,7 +113,17 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
           this.productItem = false;
         }
 
+        if(this.service.calculatedValues()){
+            this.items = this.service.calculatedValues().productCount
+            this.totalPrice=this.service.calculatedValues().subtotal
+            this.couponDiscount=this.service.calculatedValues().couponDiscount
+            this.remainingValue=this.service.calculatedValues().total
+            this.cDeliveryCharge=this.service.calculatedValues().deliveryCharges
+        }
+
       })
+
+      
 
 
 

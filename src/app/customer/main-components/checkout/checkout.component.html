@@ -456,7 +456,8 @@
                             <li class="list-total border-top-0">
                                 <h4>Total</h4>
                                 <!--23-02-2024 added shipping charge with remainingValue-->
-                                <h4 class="price dark-pink">₹{{(remainingValue + storeShippingCharge) | roundUp}}</h4>
+                                <!-- <h4 class="price dark-pink">₹{{(remainingValue + storeShippingCharge) | roundUp}}</h4> -->
+                                <h4 class="price dark-pink">₹{{(cTotalAmount) | roundUp}}</h4>
                             </li>
                         </ul>
 

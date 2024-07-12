@@ -105,8 +105,7 @@ export class CheckoutComponent implements OnInit {
 
   //04-07-2024 call once address warning 
   warningDisplayed:boolean = false;
-
-  calculatedValue:any;
+  cTotalAmount:number=0;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -152,8 +151,12 @@ export class CheckoutComponent implements OnInit {
     effect(() => {
       if (this.service.calculatedValues()) {
           // console.log("inside show wm");
-          this.calculatedValue = this.service.calculatedValues();
-          console.log("get calculatedValue",this.calculatedValue); 
+            this.totalPrice=this.service.calculatedValues().subtotal
+            this.couponDiscount=this.service.calculatedValues().couponDiscount
+            this.remainingValue=this.service.calculatedValues().total
+            this.storeShippingCharge=this.service.calculatedValues().deliveryCharges
+            this.redeemPoints=this.service.calculatedValues().reedemPoints
+            this.cTotalAmount=this.service.calculatedValues().total
         }
     })
 
@@ -1039,9 +1042,6 @@ export class CheckoutComponent implements OnInit {
     })
 
     this.callMainFunction()
-    return
-
-    localStorage.removeItem("appliedCouponCode")
 
     let obj = {
       "customerName": this.getAddressValue.customerName,
@@ -1055,17 +1055,21 @@ export class CheckoutComponent implements OnInit {
       //12-06-2024 added address id for get user address 
       "addressId":this.getAddressValue.id,
       "phoneNo": this.getAddressValue.phoneNo,
-      "subTotal": this.totalPrice,
+      // "subTotal": this.totalPrice,
+      "subTotal": this.service.calculatedValues().subtotal,
       //23-02-2024 add shipping charge
-      "shippingCharge": this.storeShippingCharge.toString(),
-      "discountAmount": this.couponDiscount + this.redeemPoints,
+      // "shippingCharge": this.storeShippingCharge.toString(),
+      "shippingCharge":this.service.calculatedValues().deliveryCharges.toString(),
+      // "discountAmount": this.couponDiscount + this.redeemPoints,
+      "discountAmount":  this.service.calculatedValues().couponDiscount + this.service.calculatedValues().reedemPoints,
       //21-02-2024 get picode store id
       // "storeId": this.storeId.data || this.storeId,
       "storeId": localStorage.getItem('storId'),
       // "addressId" : this.getAddressValue.id,  //14-08-2023
       "orderAttributes": this.productArray,
       //23-02-2024 add shipping charge inside remainingValue value, 13-05-2024 roundup value for invoice total amt
-      "totalAmount": Math.ceil(this.remainingValue + Number(this.storeShippingCharge)),
+      // "totalAmount": Math.ceil(this.remainingValue + Number(this.storeShippingCharge)),
+      "totalAmount":  this.service.calculatedValues().total,
       "paymentId":null,
     }
 
@@ -1214,7 +1218,7 @@ export class CheckoutComponent implements OnInit {
       // console.log("get value of point of sales,this.cartTotal", "cart value total", this.cartTotal.total, "reem points ONLINE", this.redeemPoints);
       const decimalPart = this.remainingValue.toString().split('.')[1] || '00';
       //13-06-2024 round value for razor payment
-      let remainingValuestoreShippingCharge=Math.ceil(this.remainingValue + this.storeShippingCharge)
+      let remainingValuestoreShippingCharge=Math.ceil(this.service.calculatedValues().total)
       const RozarpayOptions = {
         description: 'Thank You For Ordering for FishTokri.',
         currency: 'INR',
@@ -1375,7 +1379,7 @@ export class CheckoutComponent implements OnInit {
     }
 
 
-
+    localStorage.removeItem("appliedCouponCode")
     this.productArray = []
   }
 

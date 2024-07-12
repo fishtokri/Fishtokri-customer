@@ -219,7 +219,8 @@ export class GlobalService {
   getCalculationAPI(data:any){
     const transformedObject = {
       items: data.c_items.map((item:any) => ({
-        productId: item.productId,
+        // productId: item.productId,
+        productPrice:item.price,
         quantity: item.count
       })),
       couponCode: data.c_couponApply,
