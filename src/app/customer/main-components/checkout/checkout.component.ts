@@ -1452,7 +1452,7 @@ export class CheckoutComponent implements OnInit {
             }
 
             else if (this.totalPrice < this.logic.minimumCartValue) {
-              this.toastr.warning("minimum cart value should be ₹ " + this.logic.minimumCartValue)
+              this.toastr.warning("minimum cart value should be greater then ₹ " + this.logic.minimumCartValue)
               event.target.checked = false
             } else if (res[0].redeemPoint < this.logic.rewardPoints) {
               //22-02-2024
