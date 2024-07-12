@@ -230,7 +230,9 @@ export class ProductPageComponent implements OnInit, AfterViewInit {
       this.cartService.encryptLocalStorage(array)
       this.cartService.addProduct(array)
       //check product cart 25-08-2023
-      this.globalService.setProductCart()
+      this.globalService.setProductCart()    
+
+      this.callMainFunction()
     } else {
       this.count++
       let array = [{ ...this.productDaTa, count: this.count, imagePath: this.firstImageOfProduct }]
@@ -238,6 +240,8 @@ export class ProductPageComponent implements OnInit, AfterViewInit {
       this.cartService.encryptLocalStorage(array)
       this.cartService.addProduct(array)
       this.globalService.setProductCart()
+
+      this.callMainFunction()
     }
   }
 
@@ -248,6 +252,8 @@ export class ProductPageComponent implements OnInit, AfterViewInit {
       this.count++
       this.cartService.increaseProductCount(this.productDaTa.productId, this.count)
       this.globalService.setProductCart()
+
+      this.callMainFunction()
       //19-03-2024 add message when product is not available
       if(this.productDaTa.quantity == this.count){
         this.toastr.warning("Product is currently out of stock")
@@ -260,6 +266,8 @@ export class ProductPageComponent implements OnInit, AfterViewInit {
     this.cartService.decrementProductCount(this.productDaTa.productId, this.count)
     //check product cart 25-08-2023
     this.globalService.setProductCart()
+
+    this.callMainFunction()
   }
 
   getComments() {
@@ -341,6 +349,21 @@ export class ProductPageComponent implements OnInit, AfterViewInit {
     this.meta.updateTag(
       { property: 'og:determiner', content: 'product' },
     );
+  }
+
+
+  callMainFunction(){
+
+    setTimeout(()=>{
+      let calculationObject={
+        c_items:this.globalService.productCartArray(),
+        c_redeemPoint:localStorage.getItem("redeemPointChecked") ? localStorage.getItem("redeemPointChecked") : false,
+        c_couponApply:localStorage.getItem("appliedCouponCode") ? localStorage.getItem("appliedCouponCode") : null,
+        c_userId:localStorage.getItem("userId"),
+        c_storeId:localStorage.getItem('storId')
+      }  
+      this.globalService.getCalculationAPI(calculationObject)
+    },500)
   }
 
 }

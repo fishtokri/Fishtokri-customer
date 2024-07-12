@@ -286,6 +286,10 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
         //15-04-2024 change session storage to local storage
         // this.userlocation = sessionStorage.getItem('pinCode')
         this.userlocation = localStorage.getItem('pinCode')
+
+        //12-07-2024 empty productcart if user change pincode
+        this.cartService.encryptLocalStorage([])
+        window.location.reload()
     }
 
     closeCanvas() {
@@ -390,6 +394,8 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
         }
         //check product cart 25-08-2023
         this.service.setProductCart()
+
+        this.callMainFunction()
     }
 
     decrementCount(id: any, count: any) {
@@ -412,6 +418,8 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
         }
         //check product cart 25-08-2023
         this.service.setProductCart()
+
+        this.callMainFunction()
     }
 
     removeProduct(id: any) {
@@ -433,6 +441,8 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
         }
         //check product cart 25-08-2023
         this.service.setProductCart()
+
+        this.callMainFunction()
     }
 
 
@@ -894,6 +904,21 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
         localStorage.clear()
         this.router.navigateByUrl("/")
         location.reload()
+    }
+
+
+
+    callMainFunction(){
+        setTimeout(()=>{
+          let calculationObject={
+            c_items:this.service.productCartArray(),
+            c_redeemPoint:localStorage.getItem("redeemPointChecked") ? localStorage.getItem("redeemPointChecked") : false,
+            c_couponApply:localStorage.getItem("appliedCouponCode") ? localStorage.getItem("appliedCouponCode") : null,
+            c_userId:localStorage.getItem("userId"),
+            c_storeId:localStorage.getItem('storId')
+          }
+          this.service.getCalculationAPI(calculationObject)
+        },500)
     }
 
 

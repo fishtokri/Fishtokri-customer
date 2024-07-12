@@ -460,6 +460,9 @@ export class CheckoutComponent implements OnInit {
 
     //11-04-2024 show all cards for quick place order
     this.showAllCards()
+
+    //12-07-2024 call main function for get calculation
+    this.callMainFunction()
   }
 
   showAllCards(){
@@ -745,6 +748,8 @@ export class CheckoutComponent implements OnInit {
     }
     //check product cart 25-08-2023
     this.service.setProductCart()
+
+    this.callMainFunction()
   }
 
   decrementCount(id: any, count: any) {
@@ -777,6 +782,8 @@ export class CheckoutComponent implements OnInit {
     if (this.totalPrice < this.logic.minimumCartValue) {
       this.removeRedeemPoints()
     }
+
+    this.callMainFunction()
   }
 
   couponValueBox: any;
@@ -803,6 +810,8 @@ export class CheckoutComponent implements OnInit {
     if (this.totalPrice < this.logic.minimumCartValue) {
       this.removeRedeemPoints()
     }
+
+    this.callMainFunction()
   }
 
   getTodayD() {
@@ -1015,6 +1024,9 @@ export class CheckoutComponent implements OnInit {
         this.comboId
       }
     })
+
+    this.callMainFunction()
+    return
 
     localStorage.removeItem("appliedCouponCode")
 
@@ -1372,6 +1384,9 @@ export class CheckoutComponent implements OnInit {
 
 
   getUserTokens(event: any) {
+    //12-07-2024 for userchecked redeemPoint
+    localStorage.setItem("redeemPointChecked", event.target.checked)
+
     if (event.target.checked) {
       this.redeemPointUser = true
       this.couponService.getTokens().subscribe({
@@ -1773,5 +1788,19 @@ export class CheckoutComponent implements OnInit {
         .catch(error => console.log('error', error));
   }
 
+
+  //12-07-2024
+  callMainFunction(){
+    setTimeout(()=>{
+      let calculationObject={
+        c_items:this.service.productCartArray(),
+        c_redeemPoint:localStorage.getItem("redeemPointChecked") ? localStorage.getItem("redeemPointChecked") : false,
+        c_couponApply:localStorage.getItem("appliedCouponCode") ? localStorage.getItem("appliedCouponCode") : null,
+        c_userId:localStorage.getItem("userId"),
+        c_storeId:localStorage.getItem('storId')
+      }
+      this.service.getCalculationAPI(calculationObject)
+    },500)
+  }
 
 }

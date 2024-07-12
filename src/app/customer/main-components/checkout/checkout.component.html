@@ -378,7 +378,7 @@
                                                         <i class="fa fa-minus" aria-hidden="true"></i>
                                                     </button>
                                                     <input class="form-control input-number qty-input" #itemValue
-                                                        type="text" name="quantity" [value]="item.count" tabindex="0">
+                                                        type="text" name="quantity" [value]="item.count" tabindex="0" readonly>
                                                     <button type="button"
                                                         [title]="item.quantity <= item.count? 'Maximum Limit Reached':'Add'"
                                                         [disabled]="item.quantity <= item.count" (click)="
@@ -422,7 +422,7 @@
                                     <input type="email" class="form-control"
                                         (input)="coupen.value = coupen.value.toUpperCase()" #coupen
                                         id="exampleFormControlInput1" placeholder="Enter Coupon Code Here...">
-                                    <button class="btn-apply" (click)="applyCoupon(coupen, true)">Apply</button>
+                                    <button class="btn-apply" (click)="applyCoupon(coupen, true)" (click)="callMainFunction()">Apply</button>
                                 </div>
                             </div>
                             <ul>
@@ -439,7 +439,7 @@
                                 <li *ngIf="showRedeemPoint">
                                     <h4>Redeem Points</h4>
                                     <input type="checkbox" class="mx-3" id="redeemPoint" [(ngModel)]="redeemPoint"
-                                        [checked]="redeemPoint" (change)="getUserTokens($event)">
+                                        [checked]="redeemPoint" (change)="getUserTokens($event)" (change)="callMainFunction()">
                                     <h4 class="price">{{redeemPoints | number: '1.2-2'}}</h4>
                                 </li>
 

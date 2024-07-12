@@ -579,6 +579,7 @@
                           name="quantity"
                           [value]="item.count"
                           tabindex="0"
+                          readonly
                         />
                         <button
                           type="button"
@@ -678,7 +679,7 @@
                   id="couponCodeValue"
                   placeholder="Enter Coupon Code Here..."
                 />
-                <button class="btn-apply" (click)="applyCoupon(coupen, true)">
+                <button class="btn-apply" (click)="applyCoupon(coupen, true)" (click)="callMainFunction()">
                   Apply
                 </button>
               </div>

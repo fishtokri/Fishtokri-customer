@@ -58,6 +58,8 @@ export class ProductCardComponent implements OnInit {
       this.cartService.addProduct(array)
       //check product cart 25-08-2023
       this.service.setProductCart()
+
+      this.callMainFunction()
     } else {
       this.count++
       let array = [{ ...this.data, count: this.count }]
@@ -66,6 +68,8 @@ export class ProductCardComponent implements OnInit {
       this.cartService.addProduct(array)
       //check product cart 25-08-2023
       this.service.setProductCart()
+
+      this.callMainFunction()
     }
   }
 
@@ -76,6 +80,8 @@ export class ProductCardComponent implements OnInit {
       this.count++
       this.cartService.increaseProductCount(this.data.productId, this.count)
       this.service.setProductCart()
+
+      this.callMainFunction()
       //19-03-2024 add message when product is not available
       if(this.data.quantity == this.count){
         this.toastr.warning("Product is currently out of stock")
@@ -87,6 +93,8 @@ export class ProductCardComponent implements OnInit {
     this.count--
     this.cartService.decrementProductCount(this.data.productId, this.count)
     this.service.setProductCart()
+
+    this.callMainFunction()
   }
 
  
@@ -105,6 +113,21 @@ export class ProductCardComponent implements OnInit {
   reloadPage(url:any){
       this.router.navigateByUrl('/', { skipLocationChange: true }).then(() =>
       this.router.navigate([url]));
+  }
+
+
+
+  callMainFunction(){
+    setTimeout(()=>{
+      let calculationObject={
+        c_items:this.service.productCartArray(),
+        c_redeemPoint:localStorage.getItem("redeemPointChecked") ? localStorage.getItem("redeemPointChecked") : false,
+        c_couponApply:localStorage.getItem("appliedCouponCode") ? localStorage.getItem("appliedCouponCode") : null,
+        c_userId:localStorage.getItem("userId"),
+        c_storeId:localStorage.getItem('storId')
+      }
+      this.service.getCalculationAPI(calculationObject)
+    },500)
   }
 
 }

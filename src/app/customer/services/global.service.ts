@@ -205,4 +205,10 @@ export class GlobalService {
     return this.http.post('https://backend.aisensy.com/campaign/t1/api/v2', obj)
   }
 
+  //12-07-2024
+  getCalculationAPI(data:any){
+    console.log("calculation API Call",data);
+    
+  }
+
 }
