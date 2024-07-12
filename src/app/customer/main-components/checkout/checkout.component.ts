@@ -1178,6 +1178,17 @@ export class CheckoutComponent implements OnInit {
           //end
           this.couponService.updateProductQuantity(localStorage.getItem("storId"), this.productInventory).subscribe((elem: any) => {
             if (elem.message == 'Success') {
+              this.service.calculatedValues.set(
+                {
+                  subTotal:0,
+                  couponDiscount:0,
+                  reedemPoints:0,
+                  deliveryCharges:0,
+                  subtotal:0,
+                  total:0,
+                  productCount:0
+                }
+              )
               this.router.navigateByUrl('/order-success')
             }
 
@@ -1311,6 +1322,17 @@ export class CheckoutComponent implements OnInit {
   
                 this.couponService.updateProductQuantity(localStorage.getItem("storId"), this.productInventory).subscribe((elem: any) => {
                   if (elem.message == 'Success') {
+                    this.service.calculatedValues.set(
+                      {
+                        subTotal:0,
+                        couponDiscount:0,
+                        reedemPoints:0,
+                        deliveryCharges:0,
+                        subtotal:0,
+                        total:0,
+                        productCount:0
+                      }
+                    )
                     this.router.navigateByUrl('/order-success')
                   }
                 })
