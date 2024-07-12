@@ -26,7 +26,8 @@ export class GlobalService {
     reedemPoints:0,
     deliveryCharges:0,
     subtotal:0,
-    total:0
+    total:0,
+    productCount:0
   })
 
   setSearchProduct(data: any) {
@@ -229,8 +230,12 @@ export class GlobalService {
     this.couponService.getCalculations(transformedObject).subscribe((res:any)=>{
      
       if(res.status){
-        this.calculatedValues.set(res.data)
-        console.log("get S",this.calculatedValues());
+        let resData:any={
+          ...res.data,
+          productCount:data.c_items.length
+        }
+        this.calculatedValues.set(resData)
+        console.log("get S",resData,this.calculatedValues());
         
       }else{
         this.toastrService.warning(res.msg)
