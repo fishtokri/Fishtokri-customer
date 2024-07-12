@@ -87,4 +87,8 @@ export class CouponService {
     return this.http.get(this.baseURL + `/api/app/coupon-master`)
   }
 
+  getCalculations(data:any):Observable<any>{
+    return this.http.post(this.baseURL + `/api/app/order/calculate`, data)
+  }
+
 }

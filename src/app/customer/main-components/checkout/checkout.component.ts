@@ -106,6 +106,8 @@ export class CheckoutComponent implements OnInit {
   //04-07-2024 call once address warning 
   warningDisplayed:boolean = false;
 
+  calculatedValue:any;
+
   constructor(
     private formBuilder: FormBuilder,
     private addressService: AddressService,
@@ -144,6 +146,17 @@ export class CheckoutComponent implements OnInit {
     this.systemTimeFormat = formattedTime.includes('AM') || formattedTime.includes('PM')
       ? '12-hour'
       : '24-hour';
+
+    
+    
+    effect(() => {
+      if (this.service.calculatedValues()) {
+          // console.log("inside show wm");
+          this.calculatedValue = this.service.calculatedValues();
+          console.log("get calculatedValue",this.calculatedValue); 
+        }
+    })
+
   }
 
   defaultState: string = "Maharashtra";
@@ -1209,7 +1222,7 @@ export class CheckoutComponent implements OnInit {
         // amount: (parseInt(this.remainingValue + this.storeShippingCharge + '') + (decimalPart.length == 1 ? decimalPart + '0' : decimalPart)),
         amount: remainingValuestoreShippingCharge * 100,
         name: 'Fish Tokri',             //rzp_live_VZOKepcq84XMtj
-        key: 'rzp_live_VZOKepcq84XMtj', // rzp_test_TcDmj2K2X6hdqG
+        key: 'rzp_test_TcDmj2K2X6hdqG', // rzp_test_TcDmj2K2X6hdqG
         image: './assets/images/logo/favicon.png',
         handler: (respon: any) => {
           console.log("inside handler",respon,obj);

@@ -1,17 +1,17 @@
 import { HttpClient, HttpEvent, HttpHandler, HttpHeaders, HttpInterceptor, HttpRequest } from '@angular/common/http';
 import { Injectable, signal } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Observable, single } from 'rxjs';
 import { ProductCartService } from './product-cart.service';
 import { environment } from 'src/environments/environment';
-
-
+import { CouponService } from './coupon.service';
+import { ToastrService } from 'ngx-toastr';
 @Injectable({
   providedIn: 'root'
 })
 export class GlobalService {
   baseURL = environment.apiUrl
 
-  constructor(private http: HttpClient, private cartService: ProductCartService) { }
+  constructor(private http: HttpClient, private cartService: ProductCartService,private couponService:CouponService,private toastrService:ToastrService) { }
 
   category = new BehaviorSubject<any>(localStorage.getItem("category"));
 
@@ -19,6 +19,15 @@ export class GlobalService {
   loginUserData = signal("")
   searchProduct = signal("")
   productCartArray = signal("")
+
+  calculatedValues = signal({
+    subTotal:0,
+    couponDiscount:0,
+    reedemPoints:0,
+    deliveryCharges:0,
+    subtotal:0,
+    total:0
+  })
 
   setSearchProduct(data: any) {
     this.searchProduct.set(data)
@@ -207,8 +216,29 @@ export class GlobalService {
 
   //12-07-2024
   getCalculationAPI(data:any){
-    console.log("calculation API Call",data);
-    
+    const transformedObject = {
+      items: data.c_items.map((item:any) => ({
+        productId: item.productId,
+        quantity: item.count
+      })),
+      couponCode: data.c_couponApply,
+      userId: data.c_userId,
+      storeId: data.c_storeId,
+      reedemPoints: data.c_redeemPoint
+    };
+    this.couponService.getCalculations(transformedObject).subscribe((res:any)=>{
+     
+      if(res.status){
+        this.calculatedValues.set(res.data)
+        console.log("get S",this.calculatedValues());
+        
+      }else{
+        this.toastrService.warning(res.msg)
+        console.log("get W",this.calculatedValues());
+        
+      }
+    })
+   
   }
 
 }
