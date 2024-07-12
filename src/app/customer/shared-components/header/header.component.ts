@@ -238,6 +238,8 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
 
       this.service.setProductCart()
 
+      this.callMainFunction()
+
     }
 
 
