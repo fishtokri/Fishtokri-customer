@@ -4,7 +4,7 @@ import { ToastrService } from 'ngx-toastr';
 import { GlobalService } from '../../services/global.service';
 import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
-
+import { ProductCartService } from '../../services/product-cart.service';
 @Component({
   selector: 'app-contact-us',
   templateUrl: './contact-us.component.html',
@@ -14,7 +14,9 @@ export class ContactUsComponent implements OnInit{
   contactUsForm!: FormGroup;
 
 
-  constructor(private formBuilder: FormBuilder,private toastr: ToastrService,private globalservice:GlobalService,private meta: Meta, private readonly titleService: Title){
+  constructor(private formBuilder: FormBuilder,private toastr: ToastrService,private globalservice:GlobalService,private meta: Meta, private readonly titleService: Title
+    ,private cartService:ProductCartService
+  ){
 
   }
 
@@ -36,7 +38,7 @@ export class ContactUsComponent implements OnInit{
     if (this.contactUsForm.valid) {
       // console.log("get form value",this.contactUsForm.value);
       const data={
-        UserId:localStorage.getItem("userId"),
+        UserId:this.cartService.decryptUserIdLocalStorage(),
         firstName:this.contactUsForm.value.firstname,
         lastName:this.contactUsForm.value.lastname,
         message:this.contactUsForm.value.message,

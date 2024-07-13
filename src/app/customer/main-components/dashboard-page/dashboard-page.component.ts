@@ -8,6 +8,7 @@ import { CouponService } from '../../services/coupon.service';
 import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
 import { environment } from 'src/environments/environment.development';
+import { ProductCartService } from '../../services/product-cart.service';
 declare var $: any;
 
 @Component({
@@ -66,7 +67,9 @@ export class DashboardPageComponent implements OnInit {
     private toastr: ToastrService,
     private datePipe: DatePipe,
     private meta: Meta,
-    private readonly titleService: Title) {
+    private readonly titleService: Title,
+    private cartService:ProductCartService
+  ) {
 
     this.hidePen = true;
     this.addressTypeArray = [
@@ -187,7 +190,7 @@ export class DashboardPageComponent implements OnInit {
       pinCode: new FormControl('', [Validators.required, Validators.minLength(6)]),
       // email: new FormControl('', [Validators.required, Validators.email]),
       isDefault: true,
-      userId: localStorage.getItem("userId")
+      userId: this.cartService.decryptUserIdLocalStorage()
     });
 
     this.orderHistoryCall()
@@ -306,7 +309,7 @@ export class DashboardPageComponent implements OnInit {
           phoneNo: String(this.userinfo.value.phoneNo),
           pinCode: this.userinfo.value.pinCode,
           state: this.userinfo.value.state ? this.userinfo.value.state : 'Maharashtra',
-          userId: this.userinfo.value.userId || localStorage.getItem("userId"),
+          userId: this.userinfo.value.userId || this.cartService.decryptUserIdLocalStorage(),
         }
                 
                 this.service.addAddress(data).subscribe((res: any) => {
@@ -348,7 +351,7 @@ export class DashboardPageComponent implements OnInit {
     if (this.selectedFile) {
       const formData = new FormData();
       formData.append('FormFile', this.selectedFile)
-      formData.append('WebAppCustomerId', localStorage.getItem("userId") || 'some')
+      formData.append('WebAppCustomerId', this.cartService.decryptUserIdLocalStorage() || 'some')
       formData.append('ImageName', this.selectedFile.name)
 
       this.service.setProfileImage(formData).subscribe((res: any) => {
@@ -371,7 +374,7 @@ export class DashboardPageComponent implements OnInit {
     if (this.editProfileForm.valid) {
       // console.log("get valid form");
       const data = {
-        "userId": localStorage.getItem("userId"),
+        "userId": this.cartService.decryptUserIdLocalStorage(),
         ...this.editProfileForm.value
       }
       this.service.profileData(data).subscribe((res: any) => {
@@ -452,7 +455,7 @@ export class DashboardPageComponent implements OnInit {
       comments: comment.value,
       adminApprove: true,
       productSKU: elem,
-      userId: localStorage.getItem("userId")
+      userId: this.cartService.decryptUserIdLocalStorage()
     }
 
     this.service.addRating(data).subscribe((res: any) => {
@@ -621,7 +624,7 @@ export class DashboardPageComponent implements OnInit {
     this.ratingProductSKU = elem.productSKU
     // console.log("get SK",this.ratingProductSKU);
 
-    this.service.checkRating(localStorage.getItem("userId"), this.ratingProductSKU).subscribe((res: any) => {
+    this.service.checkRating(this.cartService.decryptUserIdLocalStorage(), this.ratingProductSKU).subscribe((res: any) => {
       // console.log("get res vishaaaal",res,typeof(res),res.status);
 
       if (res.status) {
@@ -642,7 +645,7 @@ export class DashboardPageComponent implements OnInit {
       comments: this.ratingCommentForm.value.comments,
       adminApprove: true,
       productSKU: this.ratingProductSKU,
-      userId: localStorage.getItem("userId")
+      userId: this.cartService.decryptUserIdLocalStorage()
     }
 
     // console.log("get data )000000",this.ratingProductSKU,data);

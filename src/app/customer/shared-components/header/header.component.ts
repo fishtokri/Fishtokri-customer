@@ -663,7 +663,8 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
                     let logicObj = JSON.parse(res)
                     if (logicObj.status == true) {
                         localStorage.setItem('loginUser', JSON.stringify(logicObj.data))
-                        localStorage.setItem("userId", logicObj.data.id)
+                        // localStorage.setItem("userId", logicObj.data.id)
+                        this.cartService.encryptUserIdLocalStorage(logicObj.data.id)
                         this.service.setLoginUserData()
                     } else {
                         this.toastr.warning("Please try later, server issue occurs!")
@@ -700,7 +701,8 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
                     if (logicObj.status == true) {
 
                         localStorage.setItem('loginUser', JSON.stringify(logicObj.data))
-                        localStorage.setItem("userId", logicObj.data.id)
+                        // localStorage.setItem("userId", logicObj.data.id)
+                        this.cartService.encryptUserIdLocalStorage(logicObj.data.id)
                         if (this.cartService.decryptLocalStorage().length != 0) {
                             this.router.navigateByUrl('/checkout')
                         } else {
@@ -947,7 +949,7 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
             c_items:this.service.productCartArray(),
             c_redeemPoint:localStorage.getItem("redeemPointChecked") ? localStorage.getItem("redeemPointChecked") : false,
             c_couponApply:localStorage.getItem("appliedCouponCode") ? localStorage.getItem("appliedCouponCode") : null,
-            c_userId:localStorage.getItem("userId"),
+            c_userId:this.cartService.decryptUserIdLocalStorage(),
             c_storeId:localStorage.getItem('storId')
           }
           this.service.getCalculationAPI(calculationObject)

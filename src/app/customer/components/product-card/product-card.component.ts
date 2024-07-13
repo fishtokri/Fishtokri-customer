@@ -123,7 +123,7 @@ export class ProductCardComponent implements OnInit {
         c_items:this.service.productCartArray(),
         c_redeemPoint:localStorage.getItem("redeemPointChecked") ? localStorage.getItem("redeemPointChecked") : false,
         c_couponApply:localStorage.getItem("appliedCouponCode") ? localStorage.getItem("appliedCouponCode") : null,
-        c_userId:localStorage.getItem("userId"),
+        c_userId:this.cartService.decryptUserIdLocalStorage(),
         c_storeId:localStorage.getItem('storId')
       }
       this.service.getCalculationAPI(calculationObject)

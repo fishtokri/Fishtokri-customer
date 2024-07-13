@@ -359,7 +359,7 @@ export class ProductPageComponent implements OnInit, AfterViewInit {
         c_items:this.globalService.productCartArray(),
         c_redeemPoint:localStorage.getItem("redeemPointChecked") ? localStorage.getItem("redeemPointChecked") : false,
         c_couponApply:localStorage.getItem("appliedCouponCode") ? localStorage.getItem("appliedCouponCode") : null,
-        c_userId:localStorage.getItem("userId"),
+        c_userId:this.cartService.decryptUserIdLocalStorage(),
         c_storeId:localStorage.getItem('storId')
       }  
       this.globalService.getCalculationAPI(calculationObject)

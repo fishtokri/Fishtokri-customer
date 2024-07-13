@@ -542,7 +542,7 @@ export class CheckoutComponent implements OnInit {
         phoneNo: this.addressForm.value.phoneNo,
         addressType: this.addressForm.value.addressType,
         isDefault: false,
-        userId: localStorage.getItem("userId")
+        userId: this.cartService.decryptUserIdLocalStorage()
       }
       
       this.addressService.addAddress(data).subscribe((res: any) => {
@@ -1045,7 +1045,7 @@ export class CheckoutComponent implements OnInit {
     let obj = {
       "customerName": this.getAddressValue.customerName,
       "timeSlot": this.selectedSlot, // this.selectedSlot,
-      "userId": localStorage.getItem("userId"),
+      "userId": this.cartService.decryptUserIdLocalStorage(),
       "deliveryDate": this.datepipe.transform(this.selectedDate, 'yyyy-MM-dd'),
       "paymentMode": this.paymentModeType == "COD" ? "POD" : "Online",
       "deliveryType": "Home Delivery",
@@ -1117,7 +1117,7 @@ export class CheckoutComponent implements OnInit {
                 let rewardPoints = Number(this.cartTotal.total / resValue.items[0].cartValue) * resValue.items[0].rewardPoints
                
                 let data = {
-                  "customerId": localStorage.getItem("userId"),
+                  "customerId":this.cartService.decryptUserIdLocalStorage(),
                   "redeemPoint": 0, //cart value is not minimum for reem points so we add zero
                   "redeemPointsUsed": this.redeemPointUser,
                   "redeemedPoints": this.redeemPointUser ? this.usedRedeemPoints : 0
@@ -1147,7 +1147,7 @@ export class CheckoutComponent implements OnInit {
                 // console.log("COD check else value", this.redeemPointUser, this.usedRedeemPoints, this.cartTotal.redeemPoints);
 
                 let data = {
-                  "customerId": localStorage.getItem("userId"),
+                  "customerId": this.cartService.decryptUserIdLocalStorage(),
                   "redeemPoint": 0, //cart value is not minimum for reem points so we add zero
                   "redeemPointsUsed": this.redeemPointUser,
                   "redeemedPoints": this.redeemPointUser ? this.usedRedeemPoints : 0
@@ -1193,7 +1193,7 @@ export class CheckoutComponent implements OnInit {
 
           })
           this.updateCoupon({
-            "customerId": localStorage.getItem("userId"),
+            "customerId": this.cartService.decryptUserIdLocalStorage(),
             "couponCode": this.isCouponApplied
           })
 
@@ -1262,7 +1262,7 @@ export class CheckoutComponent implements OnInit {
                       let rewardPoints = Number(this.cartTotal.total / resValue.items[0].cartValue) * resValue.items[0].rewardPoints
                     
                       let data = {
-                        "customerId": localStorage.getItem("userId"),
+                        "customerId": this.cartService.decryptUserIdLocalStorage(),
                         "redeemPoint": 0, //cart value is not minimum for reem points so we add zero
                         "redeemPointsUsed": this.redeemPointUser,
                         "redeemedPoints": this.redeemPointUser ? this.usedRedeemPoints : 0
@@ -1290,7 +1290,7 @@ export class CheckoutComponent implements OnInit {
                       // console.log("Online check else value", this.redeemPointUser, this.usedRedeemPoints, this.cartTotal.redeemPoints);
   
                       let data = {
-                        "customerId": localStorage.getItem("userId"),
+                        "customerId": this.cartService.decryptUserIdLocalStorage(),
                         "redeemPoint": 0, //cart value is not minimum for reem points so we add zero
                         "redeemPointsUsed": this.redeemPointUser,
                         "redeemedPoints": this.redeemPointUser ? this.usedRedeemPoints : 0
@@ -1337,7 +1337,7 @@ export class CheckoutComponent implements OnInit {
                 })
   
                 this.updateCoupon({
-                  "customerId": localStorage.getItem("userId"),
+                  "customerId": this.cartService.decryptUserIdLocalStorage(),
                   "couponCode": this.isCouponApplied
                 })
   
@@ -1834,7 +1834,7 @@ export class CheckoutComponent implements OnInit {
         c_items:this.service.productCartArray(),
         c_redeemPoint:localStorage.getItem("redeemPointChecked") ? localStorage.getItem("redeemPointChecked") : false,
         c_couponApply:localStorage.getItem("appliedCouponCode") ? localStorage.getItem("appliedCouponCode") : null,
-        c_userId:localStorage.getItem("userId"),
+        c_userId:this.cartService.decryptUserIdLocalStorage(),
         c_storeId:localStorage.getItem('storId')
       }
       this.service.getCalculationAPI(calculationObject)

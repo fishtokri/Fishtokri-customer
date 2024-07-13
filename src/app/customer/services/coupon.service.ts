@@ -2,7 +2,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
-
+import { ProductCartService } from './product-cart.service';
 
 @Injectable({
   providedIn: 'root'
@@ -12,10 +12,10 @@ export class CouponService {
 
   couponCode = new BehaviorSubject<any>('');
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient,private cardService:ProductCartService) { }
 
   validateCoupon(coupon: any): Observable<any> {
-    return this.http.post(this.baseURL + `/api/app/coupon-master/validate-coupon?couponName=${coupon}&userid=${localStorage.getItem("userId")}`, '')
+    return this.http.post(this.baseURL + `/api/app/coupon-master/validate-coupon?couponName=${coupon}&userid=${this.cardService.decryptUserIdLocalStorage()}`, '')
   }
 
   redeemToken(token: any): Observable<any> {
@@ -45,7 +45,7 @@ export class CouponService {
   }
 
   getTokens(): Observable<any> {
-    let id = localStorage.getItem("userId")
+    let id = this.cardService.decryptUserIdLocalStorage()
     return this.http.get(this.baseURL + `/api/app/redeem-transaction/redeem-value/${id}`)
   }
 

@@ -57,7 +57,7 @@ export class GlobalService {
   }
 
   orderHistory(): Observable<any> {
-    return this.http.get(this.baseURL + `/api/app/order/order-history-by-user/${localStorage.getItem("userId")}`)
+    return this.http.get(this.baseURL + `/api/app/order/order-history-by-user/${this.cartService.decryptUserIdLocalStorage()}`)
   }
 
 
@@ -89,11 +89,11 @@ export class GlobalService {
   }
 
   getProfileImage(): Observable<any> {
-    return this.http.get(this.baseURL + `/api/app/web-customer-app-image-mapping-master/customer-image/${localStorage.getItem("userId")}`)
+    return this.http.get(this.baseURL + `/api/app/web-customer-app-image-mapping-master/customer-image/${this.cartService.decryptUserIdLocalStorage()}`)
   }
 
   getProfileData(): Observable<any> {
-    return this.http.get(this.baseURL + `/api/app/web-app-customer/record-of-user-to-edit/${localStorage.getItem("userId")}`)
+    return this.http.get(this.baseURL + `/api/app/web-app-customer/record-of-user-to-edit/${this.cartService.decryptUserIdLocalStorage()}`)
   }
 
   getProductSearch(item: any): Observable<any> {
@@ -106,7 +106,7 @@ export class GlobalService {
   }
 
   getDashboardData() {
-    return this.http.get(this.baseURL + `/api/app/web-app-customer/customer-order-records/${localStorage.getItem("userId")}`)
+    return this.http.get(this.baseURL + `/api/app/web-app-customer/customer-order-records/${this.cartService.decryptUserIdLocalStorage()}`)
   }
 
   addAddress(data: any): Observable<any> {
@@ -114,7 +114,7 @@ export class GlobalService {
   }
 
   getAddressById(): Observable<any> {
-    return this.http.get(this.baseURL + `/api/app/address/address-details-by-user/${localStorage.getItem("userId")}`)
+    return this.http.get(this.baseURL + `/api/app/address/address-details-by-user/${this.cartService.decryptUserIdLocalStorage()}`)
   }
 
   removeAddressById(id: any): Observable<any> {
