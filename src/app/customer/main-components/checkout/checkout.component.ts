@@ -1018,7 +1018,7 @@ export class CheckoutComponent implements OnInit {
   productNameAndCount: any[] = []
 
   placeOrder() {
-
+    this.callMainFunction()
     console.log("insert order call 1", this.redeemPoints);
 
     this.cartItems.map((res: any) => {
@@ -1041,7 +1041,7 @@ export class CheckoutComponent implements OnInit {
       }
     })
 
-    this.callMainFunction()
+   
 
     let obj = {
       "customerName": this.getAddressValue.customerName,
