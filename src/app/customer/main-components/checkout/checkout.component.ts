@@ -1337,7 +1337,7 @@ export class CheckoutComponent implements OnInit {
 
   getUserTokens(event: any) {
     //12-07-2024 for userchecked redeemPoint
-    console.log("get value", event.target.checked);
+    // console.log("get value", event.target.checked);
     
     localStorage.setItem("redeemPointChecked", event.target.checked)
     this.redeemPoint=event.target.checked
@@ -1678,7 +1678,7 @@ export class CheckoutComponent implements OnInit {
     // console.log("converted break line get object-->",obj);
     this.service.sendTemplate(obj).subscribe({
       next: (res: any) => {
-        console.log(res)
+        // console.log(res)
       },
       error: (err: any) => {
         console.log(err)

@@ -253,7 +253,7 @@ export class GlobalService {
         
       }else{
         if(res.msg === "Invalid input. Please provide at least one item.!"){
-          console.log("inside product card empty");
+          // console.log("inside product card empty");
           // this.toastrService.warning(res.msg)
         }else{
           this.toastrService.warning(res.msg)

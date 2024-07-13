@@ -876,15 +876,15 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
 
 
     goToCheckout() {
-        console.log("butto click",localStorage.getItem("productCart"));
+        // console.log("butto click",localStorage.getItem("productCart"));
 
         // let checkProductCount = JSON.parse(localStorage.getItem("productCart") || '')
         if (localStorage.getItem("productCart")) {
             let checkProductCount = this.cartService.decryptLocalStorage()
-            console.log("get length",checkProductCount.length);
+            // console.log("get length",checkProductCount.length);
 
             if (checkProductCount.length > 0) {
-                console.log("go to checkout page",);
+                // console.log("go to checkout page",);
 
                 this.router.navigateByUrl("/checkout")
             } else {
