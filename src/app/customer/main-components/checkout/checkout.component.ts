@@ -21,7 +21,7 @@ export class CheckoutComponent implements OnInit {
 
   addressForm!: FormGroup;
   thegrossValue: any;
-  getAddressValue: any = { customerName: 'NA', phoneNo: 'NA', addressLine1: 'NA', };
+  getAddressValue: any = { customerName: 'NA', phoneNo: 'NA', addressLine1: 'NA', id:null };
   todayDM: any;
   todayDMY: any;
   tommorowDM: any;
@@ -1092,13 +1092,19 @@ export class CheckoutComponent implements OnInit {
     localStorage.setItem("cartTotal", JSON.stringify(this.cartTotal))
 
     //11-04-2024 if user try to place order without address that time we show toaster and stop user to make order    
-    if(this.getAddressValue.customerName == "NA" || this.getAddressValue.customerName == "" || this.getAddressValue.customerName == undefined || this.getAddressValue.customerName == null ){
+    if(this.getAddressValue.customerName == "NA" || this.getAddressValue.customerName == "" || this.getAddressValue.customerName == undefined || this.getAddressValue.customerName == null
+    ){
       this.toastr.warning("Address not found, Please click on Add Address button to add or select address!")
       return
     }
 
-
     if (this.paymentModeType == "COD") {
+
+      if(obj.addressId == null || obj.addressId == undefined || obj.addressId == ""){
+        this.toastr.warning("Address not found, Please select address again!")
+        return
+      }
+      
       this.couponService.insertOrder(obj).subscribe((res: any) => {
         if (res.status == true) {
           //22-02-2024 check point allocation  COD
@@ -1246,6 +1252,17 @@ export class CheckoutComponent implements OnInit {
           obj.paymentId =respon.razorpay_payment_id;
           // console.log("get payment id",obj,typeof(respon.razorpay_payment_id),respon.razorpay_payment_id);
           if(respon.razorpay_payment_id && respon.razorpay_payment_id !=null && respon.razorpay_payment_id !=undefined && respon.razorpay_payment_id.length != 0){
+           if(obj.addressId == null || obj.addressId == undefined || obj.addressId == "" ){
+            alert("Address not found, Please select address again!")
+            this.toastr.warning("Address not found, Please select address again!")
+            return
+           }
+           else if(obj.paymentId == null || obj.paymentId == undefined || obj.paymentId == ""){
+            alert("Payment Unsuccessful, Payment Id not found, Please try later!")
+            this.toastr.warning("Payment Unsuccessful, Payment Id not found, Please try later!")
+            return
+           }
+           else{
             this.couponService.insertOrder(obj).subscribe((res: any) => {
               if (res.status == true) {
                 // console.log("get check flag ONLINE PALYMENT", this.cartTotal.redeemPoints);
@@ -1371,6 +1388,7 @@ export class CheckoutComponent implements OnInit {
                 this.toastr.warning("Please try later, server issue occurs!")
               }
             })
+           }
           }else{
             alert('Payment Id not created, Please try again or Make order on POD!')
             this.toastr.warning("Payment Id not created, Please try again or Make order on POD!")
