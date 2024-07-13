@@ -228,6 +228,19 @@ export class GlobalService {
       storeId: data.c_storeId,
       reedemPoints: data.c_redeemPoint
     };
+    
+    if(transformedObject.items.length == 0){
+      this.calculatedValues.set({
+        subTotal:0,
+        couponDiscount:0,
+        reedemPoints:0,
+        deliveryCharges:0,
+        subtotal:0,
+        total:0,
+        productCount:0
+      })
+    }
+
     this.couponService.getCalculations(transformedObject).subscribe((res:any)=>{
      
       if(res.status){
@@ -239,7 +252,12 @@ export class GlobalService {
         console.log("get S",this.calculatedValues());
         
       }else{
-        this.toastrService.warning(res.msg)
+        if(res.msg === "Invalid input. Please provide at least one item.!"){
+          console.log("inside product card empty");
+          // this.toastrService.warning(res.msg)
+        }else{
+          this.toastrService.warning(res.msg)
+        }
         console.log("get W",this.calculatedValues());
         
       }

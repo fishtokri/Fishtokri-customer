@@ -823,6 +823,9 @@ export class CheckoutComponent implements OnInit {
       }
     }
 
+    //check product cart 25-08-2023
+    this.service.setProductCart()
+
     if (this.totalPrice < this.logic.minimumCartValue) {
       this.removeRedeemPoints()
     }
