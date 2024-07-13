@@ -1073,6 +1073,7 @@ export class CheckoutComponent implements OnInit {
       // "totalAmount": Math.ceil(this.remainingValue + Number(this.storeShippingCharge)),
       "totalAmount":  this.service.calculatedValues().total,
       "paymentId":null,
+      "ConsumeRedeemPoints": this.service.calculatedValues().reedemPoints
     }
 
     // console.log("get insert order object------>",obj);
@@ -1111,38 +1112,40 @@ export class CheckoutComponent implements OnInit {
           if (this.logic) {
             // console.log("insert order call 4", this.redeemPoints);
             // old code
-            this.couponService.getPointAllocation().subscribe((resValue: any) => {
+            // this.couponService.getPointAllocation().subscribe((resValue: any) => {
              
-              if (this.cartTotal.redeemPoints > 0) {
-                this.redeemPointUser = true;
-              } else {
-                this.redeemPointUser = false;
-              }
+              // if (this.cartTotal.redeemPoints > 0) {
+              //   this.redeemPointUser = true;
+              // } else {
+              //   this.redeemPointUser = false;
+              // }
               // console.log("after get flag", this.redeemPointUser);
 
 
-              if (resValue.items.length > 0) {
-                let cartValue = resValue.items[0].cartValue
-                let rewardPoints = Number(this.cartTotal.total / resValue.items[0].cartValue) * resValue.items[0].rewardPoints
+              // if (resValue.items.length > 0) {
+                console.log("COD inside if");
+                
+                // let cartValue = resValue.items[0].cartValue
+                // let rewardPoints = Number(this.cartTotal.total / resValue.items[0].cartValue) * resValue.items[0].rewardPoints
                
-                let data = {
-                  "customerId": localStorage.getItem("userId"),
-                  "redeemPoint": 0, //cart value is not minimum for reem points so we add zero
-                  "redeemPointsUsed": this.redeemPointUser,
-                  "redeemedPoints": this.redeemPointUser ? this.usedRedeemPoints : 0
-                }
-                this.couponService.CheckredeemPoints(data).subscribe((elem: any) => {
-                })
+                // let data = {
+                //   "customerId": localStorage.getItem("userId"),
+                //   "redeemPoint": 0, //cart value is not minimum for reem points so we add zero
+                //   "redeemPointsUsed": this.redeemPointUser,
+                //   "redeemedPoints": this.redeemPointUser ? this.usedRedeemPoints : 0
+                // }
+                // this.couponService.CheckredeemPoints(data).subscribe((elem: any) => {
+                // })
 
                 //newcode 23-02-2024
                 let getLocalUserId = localStorage.getItem('userId')
                 this.couponService.getUserRedeemPoint(getLocalUserId).subscribe((resUST: any) => {
-                  // console.log("get subtotal", resUST, resValue);
+                  console.log("get subtotal", resUST);
                   if (resUST.status) {
-                    let addRedeemPointsUser = Number(resUST.totalAmount / resValue.items[0].cartValue) * resValue.items[0].rewardPoints
-                    // console.log("get addRedeemPointsUser", getLocalUserId, addRedeemPointsUser);
+                    let addRedeemPointsUser = resUST.userFinalRedeemPoint
+                    console.log("get addRedeemPointsUser", getLocalUserId, addRedeemPointsUser);
                     this.couponService.putUserRedeemPoint(getLocalUserId, addRedeemPointsUser).subscribe((resARP: any) => {
-                      // console.log("get add redeem points of user", resARP);
+                      console.log("get add redeem points of user", resARP);
                     })
                   } else {
                     // console.log("not get substotal of user");
@@ -1152,36 +1155,36 @@ export class CheckoutComponent implements OnInit {
 
 
 
-              } else {
-                // console.log("COD check else value", this.redeemPointUser, this.usedRedeemPoints, this.cartTotal.redeemPoints);
+              // } else {
+              //   console.log("COD check else value", this.redeemPointUser, this.usedRedeemPoints, this.cartTotal.redeemPoints);
 
-                let data = {
-                  "customerId": localStorage.getItem("userId"),
-                  "redeemPoint": 0, //cart value is not minimum for reem points so we add zero
-                  "redeemPointsUsed": this.redeemPointUser,
-                  "redeemedPoints": this.redeemPointUser ? this.usedRedeemPoints : 0
-                }
-                this.couponService.CheckredeemPoints(data).subscribe((elem: any) => {
-                })
+              //   // let data = {
+              //   //   "customerId": localStorage.getItem("userId"),
+              //   //   "redeemPoint": 0, //cart value is not minimum for reem points so we add zero
+              //   //   "redeemPointsUsed": this.redeemPointUser,
+              //   //   "redeemedPoints": this.redeemPointUser ? this.usedRedeemPoints : 0
+              //   // }
+              //   // this.couponService.CheckredeemPoints(data).subscribe((elem: any) => {
+              //   // })
 
-                //newcode 23-02-2024
-                let getLocalUserId = localStorage.getItem('userId')
-                this.couponService.getUserRedeemPoint(getLocalUserId).subscribe((resUST: any) => {
-                  // console.log("get subtotal", resUST, resValue);
-                  if (resUST.status) {
-                    let addRedeemPointsUser = Number(resUST.totalAmount / resValue.items[0].cartValue) * resValue.items[0].rewardPoints
-                    // console.log("get addRedeemPointsUser", getLocalUserId, addRedeemPointsUser);
-                    this.couponService.putUserRedeemPoint(getLocalUserId, addRedeemPointsUser).subscribe((resARP: any) => {
-                      // console.log("get add redeem points of user", resARP);
-                    })
-                  } else {
-                    // console.log("not get substotal of user");
-                  }
-                })
-                //end
+              //   //newcode 23-02-2024
+              //   let getLocalUserId = localStorage.getItem('userId')
+              //   this.couponService.getUserRedeemPoint(getLocalUserId).subscribe((resUST: any) => {
+              //     // console.log("get subtotal", resUST, resValue);
+              //     if (resUST.status) {
+              //       let addRedeemPointsUser =resUST.userFinalRedeemPoint
+              //       // console.log("get addRedeemPointsUser", getLocalUserId, addRedeemPointsUser);
+              //       this.couponService.putUserRedeemPoint(getLocalUserId, addRedeemPointsUser).subscribe((resARP: any) => {
+              //         // console.log("get add redeem points of user", resARP);
+              //       })
+              //     } else {
+              //       // console.log("not get substotal of user");
+              //     }
+              //   })
+              //   //end
 
-              }
-            })
+              // }
+            // })
           }
           //end
           this.couponService.updateProductQuantity(localStorage.getItem("storId"), this.productInventory).subscribe((elem: any) => {
@@ -1266,36 +1269,36 @@ export class CheckoutComponent implements OnInit {
             this.couponService.insertOrder(obj).subscribe((res: any) => {
               if (res.status == true) {
                 // console.log("get check flag ONLINE PALYMENT", this.cartTotal.redeemPoints);
-                if (this.cartTotal.redeemPoints > 0) {
-                  this.redeemPointUser = true;
-                } else {
-                  this.redeemPointUser = false;
-                }
+                // if (this.cartTotal.redeemPoints > 0) {
+                //   this.redeemPointUser = true;
+                // } else {
+                //   this.redeemPointUser = false;
+                // }
                 // console.log("after get flag ONLINE PALYMENT", this.redeemPointUser);
   
                 //22-02-2024 check point allocation  Online
                 if (this.logic) {
-                  this.couponService.getPointAllocation().subscribe((resValue: any) => {
+                  // this.couponService.getPointAllocation().subscribe((resValue: any) => {
                     // console.log("get value of point of sales", resValue);
-                    if (resValue.items.length > 0) {
-                      let cartValue = resValue.items[0].cartValue
-                      let rewardPoints = Number(this.cartTotal.total / resValue.items[0].cartValue) * resValue.items[0].rewardPoints
+                    // if (resValue.items.length > 0) {
+                      // let cartValue = resValue.items[0].cartValue
+                      // let rewardPoints = Number(this.cartTotal.total / resValue.items[0].cartValue) * resValue.items[0].rewardPoints
                     
-                      let data = {
-                        "customerId": localStorage.getItem("userId"),
-                        "redeemPoint": 0, //cart value is not minimum for reem points so we add zero
-                        "redeemPointsUsed": this.redeemPointUser,
-                        "redeemedPoints": this.redeemPointUser ? this.usedRedeemPoints : 0
-                      }
-                      this.couponService.CheckredeemPoints(data).subscribe((elem: any) => {
-                      })
+                      // let data = {
+                      //   "customerId": localStorage.getItem("userId"),
+                      //   "redeemPoint": 0, //cart value is not minimum for reem points so we add zero
+                      //   "redeemPointsUsed": this.redeemPointUser,
+                      //   "redeemedPoints": this.redeemPointUser ? this.usedRedeemPoints : 0
+                      // }
+                      // this.couponService.CheckredeemPoints(data).subscribe((elem: any) => {
+                      // })
   
                       //newcode 23-02-2024
                       let getLocalUserId = localStorage.getItem('userId')
                       this.couponService.getUserRedeemPoint(getLocalUserId).subscribe((resUST: any) => {
                         // console.log("get subtotal", resUST, resValue);
                         if (resUST.status) {
-                          let addRedeemPointsUser = Number(resUST.totalAmount / resValue.items[0].cartValue) * resValue.items[0].rewardPoints
+                          let addRedeemPointsUser =resUST.userFinalRedeemPoint
                           // console.log("get addRedeemPointsUser", getLocalUserId, addRedeemPointsUser);
                           this.couponService.putUserRedeemPoint(getLocalUserId, addRedeemPointsUser).subscribe((resARP: any) => {
                             // console.log("get add redeem points of user", resARP);
@@ -1306,36 +1309,36 @@ export class CheckoutComponent implements OnInit {
                       })
                       //end
   
-                    } else {
-                      // console.log("Online check else value", this.redeemPointUser, this.usedRedeemPoints, this.cartTotal.redeemPoints);
+                    // } else {
+                    //   // console.log("Online check else value", this.redeemPointUser, this.usedRedeemPoints, this.cartTotal.redeemPoints);
   
-                      let data = {
-                        "customerId": localStorage.getItem("userId"),
-                        "redeemPoint": 0, //cart value is not minimum for reem points so we add zero
-                        "redeemPointsUsed": this.redeemPointUser,
-                        "redeemedPoints": this.redeemPointUser ? this.usedRedeemPoints : 0
-                      }
-                      this.couponService.CheckredeemPoints(data).subscribe((elem: any) => {
-                      })
+                    //   let data = {
+                    //     "customerId": localStorage.getItem("userId"),
+                    //     "redeemPoint": 0, //cart value is not minimum for reem points so we add zero
+                    //     "redeemPointsUsed": this.redeemPointUser,
+                    //     "redeemedPoints": this.redeemPointUser ? this.usedRedeemPoints : 0
+                    //   }
+                    //   this.couponService.CheckredeemPoints(data).subscribe((elem: any) => {
+                    //   })
   
-                      //newcode 23-02-2024
-                      let getLocalUserId = localStorage.getItem('userId')
-                      this.couponService.getUserRedeemPoint(getLocalUserId).subscribe((resUST: any) => {
-                        // console.log("get subtotal", resUST, resValue);
-                        if (resUST.status) {
-                          let addRedeemPointsUser = Number(resUST.totalAmount / resValue.items[0].cartValue) * resValue.items[0].rewardPoints
-                          // console.log("get addRedeemPointsUser", getLocalUserId, addRedeemPointsUser);
-                          this.couponService.putUserRedeemPoint(getLocalUserId, addRedeemPointsUser).subscribe((resARP: any) => {
-                            // console.log("get add redeem points of user", resARP);
-                          })
-                        } else {
-                          // console.log("not get substotal of user");
-                        }
-                      })
-                      //end
+                    //   //newcode 23-02-2024
+                    //   let getLocalUserId = localStorage.getItem('userId')
+                    //   this.couponService.getUserRedeemPoint(getLocalUserId).subscribe((resUST: any) => {
+                    //     // console.log("get subtotal", resUST, resValue);
+                    //     if (resUST.status) {
+                    //       let addRedeemPointsUser = Number(resUST.totalAmount / resValue.items[0].cartValue) * resValue.items[0].rewardPoints
+                    //       // console.log("get addRedeemPointsUser", getLocalUserId, addRedeemPointsUser);
+                    //       this.couponService.putUserRedeemPoint(getLocalUserId, addRedeemPointsUser).subscribe((resARP: any) => {
+                    //         // console.log("get add redeem points of user", resARP);
+                    //       })
+                    //     } else {
+                    //       // console.log("not get substotal of user");
+                    //     }
+                    //   })
+                    //   //end
   
-                    }
-                  })
+                    // }
+                  // })
                 }
                 //end
   
@@ -1444,97 +1447,99 @@ export class CheckoutComponent implements OnInit {
 
   getUserTokens(event: any) {
     //12-07-2024 for userchecked redeemPoint
+    console.log("get value", event.target.checked);
+    
     localStorage.setItem("redeemPointChecked", event.target.checked)
+    this.redeemPoint=event.target.checked
+    // if (event.target.checked) {
+    //   this.redeemPointUser = true
+    //   this.couponService.getTokens().subscribe({
+    //     next: (res: any) => {
+    //       if (res.isDeleted && res.isExpired) {
+    //         this.toastr.error("tokens are expired or deleted")
+    //       } else if (this.logic) {
+    //         console.log("get res", res);
 
-    if (event.target.checked) {
-      this.redeemPointUser = true
-      this.couponService.getTokens().subscribe({
-        next: (res: any) => {
-          if (res.isDeleted && res.isExpired) {
-            this.toastr.error("tokens are expired or deleted")
-          } else if (this.logic) {
-            console.log("get res", res);
+    //         console.log("get data totalPrice", this.totalPrice, "2 this.logic.minimumCartValue", this.logic.minimumCartValue, "3 res[0].redeemPoint", res[0].redeemPoint, "4 this.logic.rewardPoints", this.logic.rewardPoints, "5 this.logic.minRedeemPoints", this.logic.minRedeemPoints);
 
-            console.log("get data totalPrice", this.totalPrice, "2 this.logic.minimumCartValue", this.logic.minimumCartValue, "3 res[0].redeemPoint", res[0].redeemPoint, "4 this.logic.rewardPoints", this.logic.rewardPoints, "5 this.logic.minRedeemPoints", this.logic.minRedeemPoints);
+    //         if (this.totalPrice > this.logic.minimumCartValue && res[0].redeemPoint > this.logic.rewardPoints) {
+    //           this.redeemPoints = parseInt((res[0].redeemPoint / this.logic.rewardPoints) + '') * this.logic.pointValue;
 
-            if (this.totalPrice > this.logic.minimumCartValue && res[0].redeemPoint > this.logic.rewardPoints) {
-              this.redeemPoints = parseInt((res[0].redeemPoint / this.logic.rewardPoints) + '') * this.logic.pointValue;
+    //           if (this.redeemPoints > this.remainingValue) {
+    //             this.toastr.warning("the points are going in puls")
+    //             this.redeemPoints = this.remainingValue
+    //             this.remainingValue = 0
+    //             this.redeemPointsUsedCheck = this.redeemPoints
+    //             this.usedRedeemPoints = this.redeemPoints
 
-              if (this.redeemPoints > this.remainingValue) {
-                this.toastr.warning("the points are going in puls")
-                this.redeemPoints = this.remainingValue
-                this.remainingValue = 0
-                this.redeemPointsUsedCheck = this.redeemPoints
-                this.usedRedeemPoints = this.redeemPoints
+    //             console.log("get user redeem points", this.usedRedeemPoints);
 
-                console.log("get user redeem points", this.usedRedeemPoints);
+    //           } else {
+    //             // Calculate remaining points after applying the discount
+    //             const remainingPoints = res[0].redeemPoint % this.logic.rewardPoints;
 
-              } else {
-                // Calculate remaining points after applying the discount
-                const remainingPoints = res[0].redeemPoint % this.logic.rewardPoints;
+    //             // Calculate the actual discount, ensuring it doesn't exceed the total price
+    //             const actualDiscount = Math.min(this.redeemPoints, this.totalPrice);
 
-                // Calculate the actual discount, ensuring it doesn't exceed the total price
-                const actualDiscount = Math.min(this.redeemPoints, this.totalPrice);
+    //             // Calculate used points based on the logic
+    //             const usedPoints = Math.min(Math.floor(res[0].redeemPoint / this.logic.rewardPoints), this.totalPrice / this.logic.pointValue);
 
-                // Calculate used points based on the logic
-                const usedPoints = Math.min(Math.floor(res[0].redeemPoint / this.logic.rewardPoints), this.totalPrice / this.logic.pointValue);
+    //             // Calculate used redeem points
+    //             const usedRedeemPoints = usedPoints * this.logic.rewardPoints;
 
-                // Calculate used redeem points
-                const usedRedeemPoints = usedPoints * this.logic.rewardPoints;
+    //             // Calculate remaining value after applying the actual discount
+    //             const remainingValue = Math.max(0, this.remainingValue - actualDiscount);
 
-                // Calculate remaining value after applying the actual discount
-                const remainingValue = Math.max(0, this.remainingValue - actualDiscount);
+    //             // Update the redeemPointsUsedCheck based on the remainingValue
+    //             this.redeemPointsUsedCheck = Math.min(this.redeemPoints, this.remainingValue);
 
-                // Update the redeemPointsUsedCheck based on the remainingValue
-                this.redeemPointsUsedCheck = Math.min(this.redeemPoints, this.remainingValue);
+    //             this.remainingValue = remainingValue
+    //             this.redeemPointsUsedCheck = this.redeemPoints
+    //             this.usedRedeemPoints = usedRedeemPoints
 
-                this.remainingValue = remainingValue
-                this.redeemPointsUsedCheck = this.redeemPoints
-                this.usedRedeemPoints = usedRedeemPoints
+    //             // console.log("get user redeem points", this.usedRedeemPoints);
 
-                // console.log("get user redeem points", this.usedRedeemPoints);
+    //             console.table({
+    //               "logicPoints": this.logic.rewardPoints,
+    //               "logicValue": this.logic.pointValue,
+    //               "totalAmount": this.totalPrice,
+    //               "totalPoints": res[0].redeemPoint,
+    //               "discountAmount": this.redeemPoints,
+    //               "remainingAmount": remainingValue,
+    //               "usedredeempoints": usedRedeemPoints,
+    //               "remainingPoints": remainingPoints,
+    //             });
 
-                console.table({
-                  "logicPoints": this.logic.rewardPoints,
-                  "logicValue": this.logic.pointValue,
-                  "totalAmount": this.totalPrice,
-                  "totalPoints": res[0].redeemPoint,
-                  "discountAmount": this.redeemPoints,
-                  "remainingAmount": remainingValue,
-                  "usedredeempoints": usedRedeemPoints,
-                  "remainingPoints": remainingPoints,
-                });
+    //             // console.log("get redeem points", this.redeemPoints);
+    //             this.toastr.success("Tokens applied successfully");
+    //           }
+    //         }
 
-                // console.log("get redeem points", this.redeemPoints);
-                this.toastr.success("Tokens applied successfully");
-              }
-            }
-
-            else if (this.totalPrice < this.logic.minimumCartValue) {
-              this.toastr.warning("minimum cart value should be greater then ₹ " + this.logic.minimumCartValue)
-              event.target.checked = false
-            } else if (res[0].redeemPoint < this.logic.rewardPoints) {
-              //22-02-2024
-              // this.toastr.warning("minimum points should be " + this.logic.minRedeemPoints)
-              this.toastr.warning("minimum redeem points should be " + this.logic.rewardPoints)
-            } else {
-              this.toastr.error("something went wrong")
-            }
-          } else {
-            this.toastr.warning("You don't have redeem points or Functionality must be not activated. ")
-            event.target.checked = false
-          }
-        },
-        error: (err: any) => {
-          this.toastr.error("Server Error")
-        }
-      })
-    } else {
-      this.redeemPointUser = false
-      this.remainingValue = this.totalPrice - this.couponDiscount
-      this.redeemPoints = 0
-      this.redeemPointsUsedCheck = 0
-    }
+    //         else if (this.totalPrice < this.logic.minimumCartValue) {
+    //           // this.toastr.warning("minimum cart value should be greater then ₹ " + this.logic.minimumCartValue)
+    //           event.target.checked = false
+    //         } else if (res[0].redeemPoint < this.logic.rewardPoints) {
+    //           //22-02-2024
+    //           // this.toastr.warning("minimum points should be " + this.logic.minRedeemPoints)
+    //           this.toastr.warning("minimum redeem points should be " + this.logic.rewardPoints)
+    //         } else {
+    //           this.toastr.error("something went wrong")
+    //         }
+    //       } else {
+    //         this.toastr.warning("You don't have redeem points or Functionality must be not activated. ")
+    //         event.target.checked = false
+    //       }
+    //     },
+    //     error: (err: any) => {
+    //       this.toastr.error("Server Error")
+    //     }
+    //   })
+    // } else {
+    //   this.redeemPointUser = false
+    //   this.remainingValue = this.totalPrice - this.couponDiscount
+    //   this.redeemPoints = 0
+    //   this.redeemPointsUsedCheck = 0
+    // }
   }
 
 
