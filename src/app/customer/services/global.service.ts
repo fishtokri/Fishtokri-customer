@@ -236,14 +236,19 @@ export class GlobalService {
           productCount:data.c_items.length
         }
         this.calculatedValues.set(resData)
-        console.log("get S",resData,this.calculatedValues());
+        console.log("get S",this.calculatedValues());
         
       }else{
         this.toastrService.warning(res.msg)
         console.log("get W",this.calculatedValues());
         
       }
-    })
+    },
+    (error:any)=>{
+      console.log("get E",error);
+      this.toastrService.warning('Please login before adding products in to cart')
+    }
+  )
    
   }
 

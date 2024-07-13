@@ -301,6 +301,15 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
         this.userlocation = localStorage.getItem('pinCode')
 
         //12-07-2024 empty productcart if user change pincode
+        this.service.calculatedValues.set({
+            subTotal:0,
+            couponDiscount:0,
+            reedemPoints:0,
+            deliveryCharges:0,
+            subtotal:0,
+            total:0,
+            productCount:0
+        })
         this.cartService.encryptLocalStorage([])
         window.location.reload()
     }
@@ -634,6 +643,7 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
     checkoutFlag: boolean = true
 
     confimOTP() {
+        this.callMainFunction()
         this.authService.verifyOtp('91' + this.phoneNumber, this.otpNumber).subscribe((res: any) => {
             if (res.message == 'OTP verified success') {
                 this.toastr.success('OTP verified successfully')
@@ -669,6 +679,7 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
     }
 
     confimOTPCheckout() {
+        this.callMainFunction()
         this.authService.verifyOtp('91' + this.phoneNumber, this.otpNumber).subscribe((res: any) => {
             if (res.message == 'OTP verified success') {
                 this.toastr.success('OTP verified Successfully')
@@ -802,6 +813,15 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
 
 
     removeLocalStorage() {
+        this.service.calculatedValues.set({
+            subTotal:0,
+            couponDiscount:0,
+            reedemPoints:0,
+            deliveryCharges:0,
+            subtotal:0,
+            total:0,
+            productCount:0
+        })
 
         localStorage.clear()
 
