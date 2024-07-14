@@ -336,7 +336,8 @@
                           <div class="col-lg-3 col-sm-6">
                             <h4 class="mx-sm-4 total">
                               Total :
-                              {{ item[0].totalAmount | roundUp | currency : "INR" }}
+                              <!--14-07-2024 {{ item[0].totalAmount | roundUp | currency : "INR" }} -->
+                              {{ item[0].subTotal | roundUp | currency : "INR" }}
                             </h4>
                           </div>
                           <div class="col-lg-3 col-sm-6">
@@ -1899,8 +1900,12 @@
                     orderDetails?.totalAmount + couponDiscount - shippingCharge
                       | number : "1.2-2"
                   }} -->
-                  {{
+                  <!-- {{
                     orderDetails?.subTotal
+                      | number : "1.2-2"
+                  }} -->
+                  {{
+                    orderDetails?.totalAmount
                       | number : "1.2-2"
                   }}
                 </h4>
@@ -1926,7 +1931,8 @@
               <h4>Total</h4>
               <h4 class="price dark-pink">
                 <!-- ₹ {{ orderDetails?.totalAmount | number : "1.2-2" }} -->
-                ₹ {{ orderDetails?.totalAmount | roundUp }}
+                <!-- ₹ {{ orderDetails?.totalAmount | roundUp }} -->
+                ₹ {{ orderDetails?.subTotal | roundUp }}
               </h4>
             </li>
           </ul>

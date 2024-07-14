@@ -1068,12 +1068,14 @@ export class CheckoutComponent implements OnInit {
       "address": this.getAddressValue.addressLine1 + ' ' + this.getAddressValue.addressLine2 + ' ' + this.getAddressValue.area + ' ' + this.getAddressValue.city + ' ' + this.getAddressValue.pinCode,
       "addressId":this.getAddressValue.id,
       "phoneNo": this.getAddressValue.phoneNo,
-      "subTotal": this.service.calculatedValues().subtotal,
+      // "subTotal": this.service.calculatedValues().subtotal,
+      "subTotal": this.service.calculatedValues().total,
       "shippingCharge":this.service.calculatedValues().deliveryCharges.toString(),
       "discountAmount":  this.service.calculatedValues().couponDiscount + this.service.calculatedValues().reedemPoints,
       "storeId": localStorage.getItem('storId'),
       "orderAttributes": this.productArray,
-      "totalAmount":  this.service.calculatedValues().total,
+      // "totalAmount":  this.service.calculatedValues().total,
+      "totalAmount":  this.service.calculatedValues().subtotal,
       "paymentId":null,
       "ConsumeRedeemPoints": this.service.calculatedValues().reedemPoints
     }
