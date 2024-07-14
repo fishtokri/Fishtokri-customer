@@ -590,126 +590,140 @@ export class CheckoutComponent implements OnInit {
 
 
   applyCoupon(coupon: any, toastr: boolean) {
-    if (coupon.value == '') {
-      this.isCouponApplied = ""
-      if (toastr) {
-        this.toastr.error("Please Enter Coupon Code")
+
+    if(coupon.value != null && coupon.value != "" && coupon.value != undefined){
+      localStorage.setItem("appliedCouponCode",coupon.value)
+      this.coupenInput.nativeElement.value = localStorage.getItem("appliedCouponCode")
+      this.isCouponApplied=localStorage.getItem("appliedCouponCode")
+      if(this.service.calculatedValues().couponDiscount != 0){
+          this.toastr.warning("Coupon has already been applied.")
       }
-      this.couponDiscount = 0
-      this.discountedPrice = 0
-      this.redeemPointsUsedCheck ? this.remainingValue = this.totalPrice - this.redeemPointsUsedCheck : this.remainingValue = this.totalPrice
+    }else{
+      this.coupenInput.nativeElement.value = null
+      this.isCouponApplied=null
       localStorage.removeItem("appliedCouponCode")
-      return;
     }
 
-    if (this.isCouponApplied === coupon.value) {
-      if (toastr) {
-        this.toastr.warning("Coupon has already been applied.")
-      }
-      return;
-    } else {
-      this.couponService.validateCoupon(coupon.value).subscribe(
-        {
-          next: (res: any) => {
-            if (res.msg == "Sorry! You've Already Availed This Coupon !") {
-              this.toastr.error(res.msg)
-              return;
-            }
-            if (!res.status || res.data.isExpired || res.data.isDeleted || res.error) {
-              this.isCouponApplied = ""
-              if (toastr) {
-                this.toastr.error("coupons is not valid")
-              }
-              this.couponDiscount = 0
-              this.discountedPrice = 0
-              this.redeemPointsUsedCheck ? this.remainingValue = this.totalPrice - this.redeemPointsUsedCheck : this.remainingValue = this.totalPrice
-            } else {
-              if (res.data.isPercentage) {
-                if (this.totalPrice >= res.data.minimumCartAmount) {
-                  this.couponDiscount = (res.data.couponValue / 100) * this.totalPrice
-                  // this.remainingValue = this.totalPrice - this.couponDiscount
-                  // this.isCouponApplied = coupon.value;
-                  // this.doubleCoupons = true
-                  if (this.couponDiscount >= res.data.maximumDiscount) {
-                    // this.remainingValue = this.totalPrice - res.data.maximumDiscount - this.redeemPointsUsedCheck
-                    this.redeemPointsUsedCheck ? this.remainingValue = this.totalPrice - res.data.maximumDiscount - this.redeemPointsUsedCheck : this.remainingValue = this.totalPrice - res.data.maximumDiscount
+    // if (coupon.value == '') {
+    //   this.isCouponApplied = ""
+    //   if (toastr) {
+    //     this.toastr.error("Please Enter Coupon Code")
+    //   }
+    //   this.couponDiscount = 0
+    //   this.discountedPrice = 0
+    //   this.redeemPointsUsedCheck ? this.remainingValue = this.totalPrice - this.redeemPointsUsedCheck : this.remainingValue = this.totalPrice
+    //   localStorage.removeItem("appliedCouponCode")
+    //   return;
+    // }
 
-                    this.isCouponApplied = coupon.value;
-                    this.couponDiscount = res.data.maximumDiscount
-                    this.doubleCoupons = true
-                  } else {
-                    // this.remainingValue = this.totalPrice - this.couponDiscount - this.redeemPointsUsedCheck
-                    this.redeemPointsUsedCheck ? this.remainingValue = this.totalPrice - this.couponDiscount - this.redeemPointsUsedCheck : this.remainingValue = this.totalPrice - this.couponDiscount
+    // if (this.isCouponApplied === coupon.value) {
+    //   if (toastr) {
+    //     this.toastr.warning("Coupon has already been applied.")
+    //   }
+    //   return;
+    // } else {
+    //   this.couponService.validateCoupon(coupon.value).subscribe(
+    //     {
+    //       next: (res: any) => {
+    //         if (res.msg == "Sorry! You've Already Availed This Coupon !") {
+    //           this.toastr.error(res.msg)
+    //           return;
+    //         }
+    //         if (!res.status || res.data.isExpired || res.data.isDeleted || res.error) {
+    //           this.isCouponApplied = ""
+    //           if (toastr) {
+    //             this.toastr.error("coupons is not valid")
+    //           }
+    //           this.couponDiscount = 0
+    //           this.discountedPrice = 0
+    //           this.redeemPointsUsedCheck ? this.remainingValue = this.totalPrice - this.redeemPointsUsedCheck : this.remainingValue = this.totalPrice
+    //         } else {
+    //           if (res.data.isPercentage) {
+    //             if (this.totalPrice >= res.data.minimumCartAmount) {
+    //               this.couponDiscount = (res.data.couponValue / 100) * this.totalPrice
+    //               // this.remainingValue = this.totalPrice - this.couponDiscount
+    //               // this.isCouponApplied = coupon.value;
+    //               // this.doubleCoupons = true
+    //               if (this.couponDiscount >= res.data.maximumDiscount) {
+    //                 // this.remainingValue = this.totalPrice - res.data.maximumDiscount - this.redeemPointsUsedCheck
+    //                 this.redeemPointsUsedCheck ? this.remainingValue = this.totalPrice - res.data.maximumDiscount - this.redeemPointsUsedCheck : this.remainingValue = this.totalPrice - res.data.maximumDiscount
 
-                    this.isCouponApplied = coupon.value;
-                    this.doubleCoupons = true
-                  }
-                  if (localStorage.getItem('appliedCouponCode')) {
-                    // console.log("alread exists")
-                  } else {
-                    if (toastr) {
-                      this.toastr.success("Coupon Applied successfully")
-                    }
-                    localStorage.setItem("appliedCouponCode", coupon.value)
-                  }
-                } else {
-                  if (toastr) {
-                    this.toastr.warning(`Amount should be greater than ${res.data.minimumCartAmount}`)
-                  }
-                }
-              } else {
-                if (this.totalPrice >= res.data.minimumCartAmount) {
-                  if (this.redeemPointsUsedCheck <= 0) {
-                    this.couponDiscount = res.data.couponValue
-                    this.redeemPointsUsedCheck ? this.remainingValue = this.totalPrice - res.data.couponValue - this.redeemPointsUsedCheck : this.remainingValue = this.totalPrice - res.data.couponValue
-                    this.isCouponApplied = coupon.value;
-                    this.doubleCoupons = true
-                    if (localStorage.getItem('appliedCouponCode')) {
-                    } else {
-                      if (toastr) {
-                        this.toastr.success("Coupon Applied successfully")
-                      }
-                      localStorage.setItem("appliedCouponCode", coupon.value)
-                    }
-                  } else {
-                    if (this.remainingValue >= res.data.couponValue) {
-                      this.couponDiscount = res.data.couponValue
-                      this.redeemPointsUsedCheck ? this.remainingValue = this.totalPrice - res.data.couponValue - this.redeemPointsUsedCheck : this.remainingValue = this.totalPrice - res.data.couponValue
-                      this.isCouponApplied = coupon.value;
-                      this.doubleCoupons = true
-                      if (localStorage.getItem('appliedCouponCode')) {
-                        // console.log("alread exists")
-                      } else {
-                        if (toastr) {
-                          this.toastr.success("Coupon Applied successfully")
-                        }
-                        localStorage.setItem("appliedCouponCode", coupon.value)
-                      }
-                    } else {
+    //                 this.isCouponApplied = coupon.value;
+    //                 this.couponDiscount = res.data.maximumDiscount
+    //                 this.doubleCoupons = true
+    //               } else {
+    //                 // this.remainingValue = this.totalPrice - this.couponDiscount - this.redeemPointsUsedCheck
+    //                 this.redeemPointsUsedCheck ? this.remainingValue = this.totalPrice - this.couponDiscount - this.redeemPointsUsedCheck : this.remainingValue = this.totalPrice - this.couponDiscount
 
-                      console.log(this.remainingValue, res.data.couponValue, "***********")
-                      this.toastr.warning("You are using maximum redeem point ", "Can not use coupon")
+    //                 this.isCouponApplied = coupon.value;
+    //                 this.doubleCoupons = true
+    //               }
+    //               if (localStorage.getItem('appliedCouponCode')) {
+    //                 // console.log("alread exists")
+    //               } else {
+    //                 if (toastr) {
+    //                   this.toastr.success("Coupon Applied successfully")
+    //                 }
+    //                 localStorage.setItem("appliedCouponCode", coupon.value)
+    //               }
+    //             } else {
+    //               if (toastr) {
+    //                 this.toastr.warning(`Amount should be greater than ${res.data.minimumCartAmount}`)
+    //               }
+    //             }
+    //           } else {
+    //             if (this.totalPrice >= res.data.minimumCartAmount) {
+    //               if (this.redeemPointsUsedCheck <= 0) {
+    //                 this.couponDiscount = res.data.couponValue
+    //                 this.redeemPointsUsedCheck ? this.remainingValue = this.totalPrice - res.data.couponValue - this.redeemPointsUsedCheck : this.remainingValue = this.totalPrice - res.data.couponValue
+    //                 this.isCouponApplied = coupon.value;
+    //                 this.doubleCoupons = true
+    //                 if (localStorage.getItem('appliedCouponCode')) {
+    //                 } else {
+    //                   if (toastr) {
+    //                     this.toastr.success("Coupon Applied successfully")
+    //                   }
+    //                   localStorage.setItem("appliedCouponCode", coupon.value)
+    //                 }
+    //               } else {
+    //                 if (this.remainingValue >= res.data.couponValue) {
+    //                   this.couponDiscount = res.data.couponValue
+    //                   this.redeemPointsUsedCheck ? this.remainingValue = this.totalPrice - res.data.couponValue - this.redeemPointsUsedCheck : this.remainingValue = this.totalPrice - res.data.couponValue
+    //                   this.isCouponApplied = coupon.value;
+    //                   this.doubleCoupons = true
+    //                   if (localStorage.getItem('appliedCouponCode')) {
+    //                     // console.log("alread exists")
+    //                   } else {
+    //                     if (toastr) {
+    //                       this.toastr.success("Coupon Applied successfully")
+    //                     }
+    //                     localStorage.setItem("appliedCouponCode", coupon.value)
+    //                   }
+    //                 } else {
 
-                    }
+    //                   console.log(this.remainingValue, res.data.couponValue, "***********")
+    //                   this.toastr.warning("You are using maximum redeem point ", "Can not use coupon")
+
+    //                 }
 
 
-                  }
+    //               }
 
 
 
-                } else {
-                  if (toastr) {
-                    this.toastr.warning(`Amount should be greater than ${res.data.minimumCartAmount}`)
-                  }
-                }
-              }
-            }
-          },
-          error: (error: any) => {
-            console.log("Coupon Validation error", error)
-          }
-        })
-    }
+    //             } else {
+    //               if (toastr) {
+    //                 this.toastr.warning(`Amount should be greater than ${res.data.minimumCartAmount}`)
+    //               }
+    //             }
+    //           }
+    //         }
+    //       },
+    //       error: (error: any) => {
+    //         console.log("Coupon Validation error", error)
+    //       }
+    //     })
+    // }
   }
 
   getItemValue(item: any) {
@@ -1083,6 +1097,13 @@ export class CheckoutComponent implements OnInit {
       this.toastr.warning("Address not found, Please click on Add Address button to add or select address!")
       return
     }
+    
+    //when user total is zero 
+    if(obj.totalAmount == 0 || obj.totalAmount == null || obj.totalAmount == undefined){
+      this.toastr.error("Something went wrong, Please try later! ")
+      return
+    }
+   
 
     if (this.paymentModeType == "COD") {
       if(obj.addressId == null || obj.addressId == undefined || obj.addressId == ""){
@@ -1169,6 +1190,10 @@ export class CheckoutComponent implements OnInit {
           localStorage.setItem("orderId", res['data'].id)
           this.cartService.setOrderData()
           this.cartService.orderSuccess()
+          
+          //after success remove apply coupon
+          localStorage.removeItem("appliedCouponCode")
+          localStorage.setItem("redeemPointChecked","false")
 
         } else if (res.status == false) {
           this.toastr.warning("Please add some product into cart!")
@@ -1275,6 +1300,11 @@ export class CheckoutComponent implements OnInit {
                 localStorage.setItem("orderId", res['data'].id)
                 this.cartService.setOrderData()
                 this.cartService.orderSuccess()
+
+                //after success remove apply coupon
+                localStorage.removeItem("appliedCouponCode")
+                localStorage.setItem("redeemPointChecked","false")
+
               } else if (res.status == false) {
                 this.toastr.warning("Please add some product into cart!")
               } else {

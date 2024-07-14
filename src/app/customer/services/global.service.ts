@@ -264,7 +264,16 @@ export class GlobalService {
     },
     (error:any)=>{
       console.log("get E",error);
-      this.toastrService.warning('Please login before adding products in to cart')
+      this.calculatedValues.set({
+        subTotal:0,
+        couponDiscount:0,
+        reedemPoints:0,
+        deliveryCharges:0,
+        subtotal:0,
+        total:0,
+        productCount:0
+      })
+      this.toastrService.warning('Something went wrong, Please try later!')
     }
   )
    
