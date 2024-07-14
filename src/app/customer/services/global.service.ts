@@ -251,15 +251,27 @@ export class GlobalService {
         this.calculatedValues.set(resData)
         console.log("get S",this.calculatedValues());
         
-      }else{
-        if(res.msg === "Invalid input. Please provide at least one item.!"){
-          // console.log("inside product card empty");
-          // this.toastrService.warning(res.msg)
-        }else{
-          this.toastrService.warning(res.msg)
+        if(res.warningMessage){
+          if(res.warningMessage.couponDiscount.status){
+            this.toastrService.success(res.warningMessage.couponDiscount.msg)
+          }else{
+            //not display message
+          }
+
+          if(res.warningMessage.redeemPoint.status){
+            if(res.warningMessage.redeemPoint.msg == "Please provide at least one item in cart."){
+              //not display message
+            }else{
+              this.toastrService.success(res.warningMessage.redeemPoint.msg)
+            }
+          }else{
+            //not display message
+          }
         }
+
+      }else{
         console.log("get W",this.calculatedValues());
-        
+        this.toastrService.warning('Something went wrong, Please try later!')
       }
     },
     (error:any)=>{
