@@ -596,7 +596,7 @@ export class CheckoutComponent implements OnInit {
       this.coupenInput.nativeElement.value = localStorage.getItem("appliedCouponCode")
       this.isCouponApplied=localStorage.getItem("appliedCouponCode")
       if(this.service.calculatedValues().couponDiscount != 0){
-          this.toastr.warning("Coupon has already been applied.")
+          // this.toastr.warning("Coupon has already been applied.")
       }
     }else{
       this.coupenInput.nativeElement.value = null

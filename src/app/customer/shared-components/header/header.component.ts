@@ -498,7 +498,7 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
             localStorage.setItem("appliedCouponCode",coupon.value)
             this.couponCodeValue = localStorage.getItem("appliedCouponCode")
             if(this.service.calculatedValues().couponDiscount != 0){
-                this.toastr.warning("Coupon has already been applied.")
+                // this.toastr.warning("Coupon has already been applied.")
             }
         }else{
             this.couponCodeValue = null
