@@ -291,4 +291,12 @@ export class GlobalService {
    
   }
 
+  //15-07-2024
+  razorpayOrder(data: any): Observable<any> {
+    return this.http.post(this.baseURL + `/api/app/razorpaycreateorder`, data)
+  }
+
+  razorpayVerifySignature(data: any): Observable<any> {
+    return this.http.post(this.baseURL + `/api/app/razorpayverifysignature`, data)
+  }
 }

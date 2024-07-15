@@ -1057,7 +1057,7 @@ export class CheckoutComponent implements OnInit {
     })
 
     //Insert order object
-    let obj = {
+    let objInsert = {
       "customerName": this.getAddressValue.customerName,
       "timeSlot": this.selectedSlot, 
       "userId": localStorage.getItem("userId"),
@@ -1077,6 +1077,7 @@ export class CheckoutComponent implements OnInit {
       // "totalAmount":  this.service.calculatedValues().total,
       "totalAmount":  this.service.calculatedValues().subtotal,
       "paymentId":null,
+      "razorpayOrderId":null,
       "ConsumeRedeemPoints": this.service.calculatedValues().reedemPoints
     }
 
@@ -1090,7 +1091,7 @@ export class CheckoutComponent implements OnInit {
     this.cartTotal.date = this.selectedDay;
     this.cartTotal.payMode = this.paymentModeType;
 
-    localStorage.setItem("orderItem", JSON.stringify(obj))
+    localStorage.setItem("orderItem", JSON.stringify(objInsert))
     localStorage.setItem("cartTotal", JSON.stringify(this.cartTotal))
 
     //11-04-2024 if user try to place order without address that time we show toaster and stop user to make order    
@@ -1101,18 +1102,18 @@ export class CheckoutComponent implements OnInit {
     }
     
     //when user total is zero 
-    if(obj.totalAmount == 0 || obj.totalAmount == null || obj.totalAmount == undefined){
+    if(objInsert.totalAmount == 0 || objInsert.totalAmount == null || objInsert.totalAmount == undefined){
       this.toastr.error("Something went wrong, Please try later! ")
       return
     }
    
 
     if (this.paymentModeType == "COD") {
-      if(obj.addressId == null || obj.addressId == undefined || obj.addressId == ""){
+      if(objInsert.addressId == null || objInsert.addressId == undefined || objInsert.addressId == ""){
         this.toastr.warning("Address not found, Please select address again!")
         return
       }
-      this.couponService.insertOrder(obj).subscribe((res: any) => {
+      this.couponService.insertOrder(objInsert).subscribe((res: any) => {
         if (res.status == true) {
           if (this.logic) {
                 let getLocalUserId = localStorage.getItem('userId')
@@ -1145,12 +1146,10 @@ export class CheckoutComponent implements OnInit {
                   }
                 })
           }
-
-
           
-          const resultString = this.productNameAndCount.map(obj => `${obj.name} x ${obj.count}`).join(', ');
+          const resultString = this.productNameAndCount.map(objWhatsapp => `${objWhatsapp.name} x ${objWhatsapp.count}`).join(', ');
 
-          let obj = {
+          let objSendWhatsappMsg = {
             phone: this.getAddressValue.phoneNo,
             name: this.getAddressValue.customerName,
             deliveryDate: this.datepipe.transform(this.selectedDate, 'yyyy-MM-dd'),
@@ -1164,7 +1163,7 @@ export class CheckoutComponent implements OnInit {
             orderNumber:res.data.number
           }
 
-          this.sendWhatsappTemplate(obj)
+          this.sendWhatsappTemplate(objSendWhatsappMsg)
 
 
           this.couponService.updateProductQuantity(localStorage.getItem("storId"), this.productInventory).subscribe((elem: any) => {
@@ -1204,145 +1203,171 @@ export class CheckoutComponent implements OnInit {
         }
       })
     } else if (this.paymentModeType == "Online") {
-      let remainingValuestoreShippingCharge=Math.ceil(this.service.calculatedValues().total)
-      const RozarpayOptions = {
-        description: 'Thank You For Ordering for FishTokri.',
-        currency: 'INR',
-        amount: remainingValuestoreShippingCharge * 100,
-        name: 'Fish Tokri',             //rzp_live_VZOKepcq84XMtj
-        key: 'rzp_test_TcDmj2K2X6hdqG', // rzp_test_TcDmj2K2X6hdqG
-        image: './assets/images/logo/favicon.png',
-        handler: (respon: any) => {
-          console.log("inside handler",respon,obj);
-          obj.paymentId =respon.razorpay_payment_id;
-          if(respon.razorpay_payment_id && respon.razorpay_payment_id !=null && respon.razorpay_payment_id !=undefined && respon.razorpay_payment_id.length != 0){
-           if(obj.addressId == null || obj.addressId == undefined || obj.addressId == "" ){
-            alert("Address not found, Please select address again!")
-            this.toastr.warning("Address not found, Please select address again!")
-            return
-           }
-           else if(obj.paymentId == null || obj.paymentId == undefined || obj.paymentId == ""){
-            alert("Payment Unsuccessful, Payment Id not found, Please try later!")
-            this.toastr.warning("Payment Unsuccessful, Payment Id not found, Please try later!")
-            return
-           }
-           else{
-            this.couponService.insertOrder(obj).subscribe((res: any) => {
-              if (res.status == true) {
-                if (this.logic) {
-                      let getLocalUserId = localStorage.getItem('userId')
-                      this.couponService.getUserRedeemPoint(getLocalUserId).subscribe((resUST: any) => {
-                        if (resUST.status) {
-                          let dataTable={
-                            "customerId":getLocalUserId,
-                            "redeemPoint":resUST.userFinalRedeemPoint
+      
+      let dataOrder={
+        amount:objInsert.subTotal * 100,
+        currency:"INR",
+        receipt:"Fishtokri",
+        notes:this.productArray
+      }
+      this.service.razorpayOrder(dataOrder).subscribe((resrazorpayOrder:any)=>{
+        console.log("get resrazorpayOrder",resrazorpayOrder);
+        
+        if(resrazorpayOrder.id != null && resrazorpayOrder.id != null && resrazorpayOrder.id != ""){
+          
+          const RozarpayOptions = {
+            description: 'Thank You For Ordering for FishTokri.',
+            currency: 'INR',
+            // amount: resrazorpayOrder.amount * 100,
+            name: 'Fish Tokri',             //fishtokri live key = rzp_live_VZOKepcq84XMtj
+            key: 'rzp_test_LhrG5rKNi8Pacs', //dummy key = rzp_test_TcDmj2K2X6hdqG, harshad sir key =  rzp_test_LhrG5rKNi8Pacs
+            image: './assets/images/logo/favicon.png',
+            order_id:resrazorpayOrder.id,
+            handler: (respon: any) => {
+              if(respon.razorpay_payment_id && respon.razorpay_payment_id !=null && respon.razorpay_payment_id !=undefined && respon.razorpay_payment_id.length != 0){
+                let dataSignature={
+                  orderId:resrazorpayOrder.id,
+                  paymentId:respon.razorpay_payment_id,
+                  signature:respon.razorpay_signature
+                }
+                objInsert.paymentId =respon.razorpay_payment_id;
+                this.service.razorpayVerifySignature(dataSignature).subscribe((resrazorpayVerifySignature)=>{
+                  if(resrazorpayVerifySignature.isValid){
+                    if(objInsert.addressId == null || objInsert.addressId == undefined || objInsert.addressId == "" ){
+                      alert("Address not found, Please select address again!")
+                      return
+                     }
+                     else if(objInsert.paymentId == null || objInsert.paymentId == undefined || objInsert.paymentId == ""){
+                      alert("Payment Unsuccessful, Payment Id not found, Please try later!")
+                      return
+                     }
+                     else{
+                    
+                      objInsert.razorpayOrderId=resrazorpayOrder.id;
+                      this.couponService.insertOrder(objInsert).subscribe((res: any) => {
+                        if (res.status == true) {
+                          if (this.logic) {
+                                let getLocalUserId = localStorage.getItem('userId')
+                                this.couponService.getUserRedeemPoint(getLocalUserId).subscribe((resUST: any) => {
+                                  if (resUST.status) {
+                                    let dataTable={
+                                      "customerId":getLocalUserId,
+                                      "redeemPoint":resUST.userFinalRedeemPoint
+                                    }
+                                    this.couponService.CheckredeemPoints(dataTable).subscribe((resCDP: any) => {
+                                      if(resCDP.status){
+                                        let addRedeemPointsUser =resUST.userFinalRedeemPoint
+                                        this.couponService.putUserRedeemPoint(getLocalUserId, addRedeemPointsUser).subscribe((resARP: any) => {
+                                          if(resARP.status){
+          
+                                          }else{
+                                            this.toastr.warning("User redeem points not added")
+                                          }
+                                        })
+                                      }else{
+                                        this.toastr.warning("Redeem points not added!")
+                                      }
+                                    })
+                                   
+                                  } else {
+                                    this.toastr.warning("User redeem points not get!")
+                                  }
+                                })
                           }
-                          this.couponService.CheckredeemPoints(dataTable).subscribe((resCDP: any) => {
-                            if(resCDP.status){
-                              let addRedeemPointsUser =resUST.userFinalRedeemPoint
-                              this.couponService.putUserRedeemPoint(getLocalUserId, addRedeemPointsUser).subscribe((resARP: any) => {
-                                if(resARP.status){
-
-                                }else{
-                                  this.toastr.warning("User redeem points not added")
+          
+          
+                          const resultString = this.productNameAndCount.map(objWhatsapp => `${objWhatsapp.name} x ${objWhatsapp.count}`).join(', ');
+            
+                          let objSendWhatsappMsg = {
+                            phone: this.getAddressValue.phoneNo,
+                            name: this.getAddressValue.customerName,
+                            deliveryDate: this.datepipe.transform(this.selectedDate, 'yyyy-MM-dd'),
+                            deliveryTime: this.selectedSlot,
+                            address: this.getAddressValue.addressLine1 + ' ' + this.getAddressValue.addressLine2 + ' ' + this.getAddressValue.area + ' ' + this.getAddressValue.city + ' ' + this.getAddressValue.pinCode,
+                            city: this.getAddressValue.city,
+                            products: resultString,
+                            //13-06-2024 roundup price value for whatsapp message
+                            price: Math.ceil(this.service.calculatedValues().total),
+                            paymentMethod: "Online Payment",
+                            orderNumber:res.data.number
+                          }
+                
+                          this.sendWhatsappTemplate(objSendWhatsappMsg)
+                          
+                          this.couponService.updateProductQuantity(localStorage.getItem("storId"), this.productInventory).subscribe((elem: any) => {
+                            if (elem.message == 'Success') {
+                              this.service.calculatedValues.set(
+                                {
+                                  subTotal:0,
+                                  couponDiscount:0,
+                                  reedemPoints:0,
+                                  deliveryCharges:0,
+                                  subtotal:0,
+                                  total:0,
+                                  productCount:0
                                 }
-                              })
-                            }else{
-                              this.toastr.warning("Redeem points not added!")
+                              )
+                              this.router.navigateByUrl('/order-success')
                             }
                           })
-                         
+            
+                          this.updateCoupon({
+                            "customerId": localStorage.getItem("userId"),
+                            "couponCode": this.isCouponApplied
+                          })
+            
+                          localStorage.setItem("orderId", res['data'].id)
+                          this.cartService.setOrderData()
+                          this.cartService.orderSuccess()
+          
+                          //after success remove apply coupon
+                          localStorage.removeItem("appliedCouponCode")
+                          localStorage.setItem("redeemPointChecked","false")
+          
+                        } else if (res.status == false) {
+                          this.toastr.warning("Please add some product into cart!")
                         } else {
-                          this.toastr.warning("User redeem points not get!")
+                          this.toastr.warning("Please try later, server issue occurs!")
                         }
                       })
-                }
-
-
-                const resultString = this.productNameAndCount.map(obj => `${obj.name} x ${obj.count}`).join(', ');
-  
-                let obj = {
-                  phone: this.getAddressValue.phoneNo,
-                  name: this.getAddressValue.customerName,
-                  deliveryDate: this.datepipe.transform(this.selectedDate, 'yyyy-MM-dd'),
-                  deliveryTime: this.selectedSlot,
-                  address: this.getAddressValue.addressLine1 + ' ' + this.getAddressValue.addressLine2 + ' ' + this.getAddressValue.area + ' ' + this.getAddressValue.city + ' ' + this.getAddressValue.pinCode,
-                  city: this.getAddressValue.city,
-                  products: resultString,
-                  //13-06-2024 roundup price value for whatsapp message
-                  price: Math.ceil(this.service.calculatedValues().total),
-                  paymentMethod: "Online Payment",
-                  orderNumber:res.data.number
-                }
-      
-                this.sendWhatsappTemplate(obj)
-                
-                this.couponService.updateProductQuantity(localStorage.getItem("storId"), this.productInventory).subscribe((elem: any) => {
-                  if (elem.message == 'Success') {
-                    this.service.calculatedValues.set(
-                      {
-                        subTotal:0,
-                        couponDiscount:0,
-                        reedemPoints:0,
-                        deliveryCharges:0,
-                        subtotal:0,
-                        total:0,
-                        productCount:0
-                      }
-                    )
-                    this.router.navigateByUrl('/order-success')
+                     }
+                  }else{
+                    alert("Singature not verified, Please try again or Make order on POD!")
                   }
                 })
-  
-                this.updateCoupon({
-                  "customerId": localStorage.getItem("userId"),
-                  "couponCode": this.isCouponApplied
-                })
-  
-                localStorage.setItem("orderId", res['data'].id)
-                this.cartService.setOrderData()
-                this.cartService.orderSuccess()
-
-                //after success remove apply coupon
-                localStorage.removeItem("appliedCouponCode")
-                localStorage.setItem("redeemPointChecked","false")
-
-              } else if (res.status == false) {
-                this.toastr.warning("Please add some product into cart!")
-              } else {
-                this.toastr.warning("Please try later, server issue occurs!")
+              }else{
+                alert("Payment Id not created, Please try again or Make order on POD!")
               }
-            })
-           }
-          }else{
-            alert('Payment Id not created, Please try again or Make order on POD!')
-            this.toastr.warning("Payment Id not created, Please try again or Make order on POD!")
+            },
+            prefill: {
+              name: this.getAddressValue.customerName,
+              email: this.getAddressValue.customerName + "@gmail.com",
+              phone: this.getAddressValue.phoneNo
+            },
+            theme: {
+              color: '#6466e3'
+            },
+            modal: {
+              ondismiss: () => {
+                console.log('dismissed')
+              }
+            }
           }
-        },
-        prefill: {
-          name: this.getAddressValue.customerName,
-          email: this.getAddressValue.customerName + "@gmail.com",
-          phone: this.getAddressValue.phoneNo
-        },
-        theme: {
-          color: '#6466e3'
-        },
-        modal: {
-          ondismiss: () => {
-            console.log('dismissed')
+    
+          const successCallback = (paymentid: any) => {
+            // console.log("payment successfully happended ********************", paymentid);
           }
+    
+          const failureCallback = (e: any) => {
+            // console.log("payment failed happended ********************", e)
+          }
+    
+          Razorpay.open(RozarpayOptions, successCallback, failureCallback)
+
         }
-      }
+      })
 
-      const successCallback = (paymentid: any) => {
-        // console.log("payment successfully happended ********************", paymentid);
-      }
-
-      const failureCallback = (e: any) => {
-        // console.log("payment failed happended ********************", e)
-      }
-
-      Razorpay.open(RozarpayOptions, successCallback, failureCallback)
+   
     }
 
 
@@ -1695,7 +1720,7 @@ export class CheckoutComponent implements OnInit {
     //29-04-2024 view product on separate line for whatsapp
     let dataProducts:any = data.products.split(", ")
     let newdataProducts =dataProducts.join('\\n');
-    let obj = {
+    let objWhatsappSendTemplate = {
       phone: data.phone,
       name: data.name,
       deliveryDate: data.deliveryDate,
@@ -1707,8 +1732,7 @@ export class CheckoutComponent implements OnInit {
       paymentMethod: data.paymentMethod,
       orderNumber: data.orderNumber 
     }
-    // console.log("converted break line get object-->",obj);
-    this.service.sendTemplate(obj).subscribe({
+    this.service.sendTemplate(objWhatsappSendTemplate).subscribe({
       next: (res: any) => {
         // console.log(res)
       },
