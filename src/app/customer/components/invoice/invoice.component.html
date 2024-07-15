@@ -92,7 +92,7 @@
                                 </tr>
                                 <tr>
                                     <td colspan="3" class="text-start border-bottom-0"><strong>Payment Method :</strong><strong *ngIf="invoiceData?.OrderDetails.paymentId"> Payment Id :</strong><strong *ngIf="invoiceData?.OrderDetails.razorpayOrderId"> Razorpay Order Id</strong>
-                                        <br> {{invoiceData?.OrderDetails.paymentType}} <span *ngIf="invoiceData?.OrderDetails.paymentId">: {{invoiceData?.OrderDetails.paymentId ? invoiceData?.OrderDetails.paymentId : 'NA'}}</span> : <span *ngIf="invoiceData?.OrderDetails.razorpayOrderId">: {{invoiceData?.OrderDetails.razorpayOrderId ? invoiceData?.OrderDetails.razorpayOrderId : 'NA'}}</span></td>
+                                        <br> {{invoiceData?.OrderDetails.paymentType}} <span *ngIf="invoiceData?.OrderDetails.paymentId">: {{invoiceData?.OrderDetails.paymentId ? invoiceData?.OrderDetails.paymentId : 'NA'}}</span> : <span *ngIf="invoiceData?.OrderDetails.razorpayOrderId"> {{invoiceData?.OrderDetails.razorpayOrderId ? invoiceData?.OrderDetails.razorpayOrderId : 'NA'}}</span></td>
                                     <td colspan="4" class="text-end border-bottom-0"><strong>Total:</strong></td>
                                     <!-- <td colspan="3" class="text-end border-bottom-0 h-txt">₹{{invoiceData?.OrderDetails.totalAmount | roundUp}} <br> -->
                                         <td colspan="3" class="text-end border-bottom-0 h-txt">₹{{invoiceData?.OrderDetails.subTotal | roundUp}} <br>
