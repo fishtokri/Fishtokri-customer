@@ -96,6 +96,7 @@ export class CheckoutComponent implements OnInit {
   systemTimeFormat: string;
 
   baseUrl=environment.apiUrl;
+  razorpayKey=environment.razorpaykey;
   //11-04-2024 create flag for default set time slot data only once 
   defaultSelectionTimeSlot:boolean=true;
 
@@ -1219,8 +1220,8 @@ export class CheckoutComponent implements OnInit {
             description: 'Thank You For Ordering for FishTokri.',
             currency: 'INR',
             // amount: resrazorpayOrder.amount * 100,
-            name: 'Fish Tokri',             //fishtokri live key = rzp_live_VZOKepcq84XMtj
-            key: 'rzp_test_LhrG5rKNi8Pacs', //dummy key = rzp_test_TcDmj2K2X6hdqG, harshad sir key =  rzp_test_LhrG5rKNi8Pacs
+            name: 'Fish Tokri',             
+            key: this.razorpayKey,
             image: './assets/images/logo/favicon.png',
             order_id:resrazorpayOrder.id,
             handler: (respon: any) => {
