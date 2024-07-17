@@ -137,7 +137,8 @@
               "src/assets/css/bulk-style.css",
               "src/assets/css/owl.carousel.min.css",
               "src/assets/css/owl.theme.default.min.css",
-              "src/assets/css/slick.css"
+              "src/assets/css/slick.css",
+               "https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.min.css"
             ],
             "scripts": [
               "src/assets/js/checkout.js",
