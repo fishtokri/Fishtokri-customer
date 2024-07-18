@@ -967,6 +967,17 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
     }
 
 
+    navigateToCategory(){
+        if(this.categoryList != null || this.categoryList != undefined ){
+            this.service.category.next(this.categoryList[0].id) 
+            localStorage.setItem("category", this.categoryList[0].id)
+            this.router.navigateByUrl("/category")
+        }else{
+            this.router.navigateByUrl("/")
+        }
+    }
+
+
 }
 
 
