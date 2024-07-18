@@ -195,7 +195,7 @@ export class GlobalService {
 
     let obj = {
       "apiKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY1OWQ0YWM1NGU2Yjk3NDViMGE3N2E1ZiIsIm5hbWUiOiJhdGhhIGZvb2RzICIsImFwcE5hbWUiOiJBaVNlbnN5IiwiY2xpZW50SWQiOiI2NTlkNGFjNTRlNmI5NzQ1YjBhNzdhNWEiLCJhY3RpdmVQbGFuIjoiQkFTSUNfTU9OVEhMWSIsImlhdCI6MTcwNDgwNzEwOX0.A0HukgeJNBWIMeUfmaXIKamlrZ5IhyVivfL5qVlXIoY",
-      "campaignName": "whatsapp_order_details",
+      "campaignName": "whatsapp_order_details_send",
       "destination": "+91" + data.phone,
       "userName": data.name,
       "templateParams": [
