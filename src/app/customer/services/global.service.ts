@@ -195,7 +195,7 @@ export class GlobalService {
 
     let obj = {
       "apiKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY1OWQ0YWM1NGU2Yjk3NDViMGE3N2E1ZiIsIm5hbWUiOiJhdGhhIGZvb2RzICIsImFwcE5hbWUiOiJBaVNlbnN5IiwiY2xpZW50SWQiOiI2NTlkNGFjNTRlNmI5NzQ1YjBhNzdhNWEiLCJhY3RpdmVQbGFuIjoiQkFTSUNfTU9OVEhMWSIsImlhdCI6MTcwNDgwNzEwOX0.A0HukgeJNBWIMeUfmaXIKamlrZ5IhyVivfL5qVlXIoY",
-      "campaignName": "whatsapp_order_details",
+      "campaignName": "whatsapp_order_details_send",
       "destination": "+91" + data.phone,
       "userName": data.name,
       "templateParams": [
@@ -228,6 +228,19 @@ export class GlobalService {
       storeId: data.c_storeId,
       reedemPoints: data.c_redeemPoint
     };
+    
+    if(transformedObject.items.length == 0){
+      this.calculatedValues.set({
+        subTotal:0,
+        couponDiscount:0,
+        reedemPoints:0,
+        deliveryCharges:0,
+        subtotal:0,
+        total:0,
+        productCount:0
+      })
+    }
+
     this.couponService.getCalculations(transformedObject).subscribe((res:any)=>{
      
       if(res.status){
@@ -238,18 +251,52 @@ export class GlobalService {
         this.calculatedValues.set(resData)
         console.log("get S",this.calculatedValues());
         
+        if(res.warningMessage){
+          if(res.warningMessage.couponDiscount.status){
+            this.toastrService.success(res.warningMessage.couponDiscount.msg)
+          }else{
+            //not display message
+          }
+
+          if(res.warningMessage.redeemPoint.status){
+            if(res.warningMessage.redeemPoint.msg == "Please provide at least one item in cart."){
+              //not display message
+            }else{
+              this.toastrService.success(res.warningMessage.redeemPoint.msg)
+            }
+          }else{
+            //not display message
+          }
+        }
+
       }else{
-        this.toastrService.warning(res.msg)
         console.log("get W",this.calculatedValues());
-        
+        this.toastrService.warning('Something went wrong, Please try later!')
       }
     },
     (error:any)=>{
       console.log("get E",error);
-      this.toastrService.warning('Please login before adding products in to cart')
+      this.calculatedValues.set({
+        subTotal:0,
+        couponDiscount:0,
+        reedemPoints:0,
+        deliveryCharges:0,
+        subtotal:0,
+        total:0,
+        productCount:0
+      })
+      this.toastrService.warning('Something went wrong, Please try later!')
     }
   )
    
   }
 
+  //15-07-2024
+  razorpayOrder(data: any): Observable<any> {
+    return this.http.post(this.baseURL + `/api/app/razorpaycreateorder`, data)
+  }
+
+  razorpayVerifySignature(data: any): Observable<any> {
+    return this.http.post(this.baseURL + `/api/app/razorpayverifysignature`, data)
+  }
 }

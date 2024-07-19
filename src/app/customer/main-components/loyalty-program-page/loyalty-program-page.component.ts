@@ -5,6 +5,7 @@ import { GlobalService } from '../../services/global.service';
 import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
 import { environment } from 'src/environments/environment.development';
+import { ProductCartService } from '../../services/product-cart.service';
 @Component({
   selector: 'app-loyalty-program-page',
   templateUrl: './loyalty-program-page.component.html',
@@ -76,7 +77,9 @@ export class LoyaltyProgramPageComponent implements OnInit {
     nav: false
   }
 
-  constructor(private service: AuthService, private categoryService: GlobalService, private meta: Meta, private readonly titleService: Title) { }
+  constructor(private service: AuthService, private categoryService: GlobalService, private meta: Meta, private readonly titleService: Title,
+    private cartService: ProductCartService,
+  ) { }
   ngOnInit(): void {
     this.updateMetaTags();
     this.loadHomeData();
@@ -92,8 +95,7 @@ export class LoyaltyProgramPageComponent implements OnInit {
       } else {
         setTimeout(() => {
           this.service.storeProduct(res).subscribe((res: any) => {
-            localStorage.setItem("storId", res.data)
-
+            this.cartService.encryptStoreIdLocalStorage(res.data)
             this.service.getBestSellers(res.data).subscribe((item: any) => {
               this.bestSellers = item.data.map((elem: any) => {
                 return { ...elem, imagePath: elem.image }

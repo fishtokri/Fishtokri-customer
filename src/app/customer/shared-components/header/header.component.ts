@@ -289,7 +289,7 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
         document.getElementById("closeButn")?.click()
 
         this.authService.storeProduct(event.value).subscribe((res: any) => {
-            localStorage.setItem("storId", res.data)
+            this.cartService.encryptStoreIdLocalStorage(res.data)
         })
 
         //15-04-2024 change session storage to local storage
@@ -493,75 +493,87 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
 
 
     applyCoupon(coupon: any, toastr: boolean) {
-        if (this.isCouponApplied === coupon.value) {
-            if (toastr) {
-                this.toastr.warning("Coupon has already been applied.")
+        // console.log("get coupon",coupon.value,typeof(coupon.value));
+        if(coupon.value != null && coupon.value != "" && coupon.value != undefined){
+            localStorage.setItem("appliedCouponCode",coupon.value)
+            this.couponCodeValue = localStorage.getItem("appliedCouponCode")
+            if(this.service.calculatedValues().couponDiscount != 0){
+                // this.toastr.warning("Coupon has already been applied.")
             }
-            return;
-        } else {
-            this.couponService.validateCoupon(coupon.value).subscribe((res: any) => {
-                if (res.msg == "Sorry! You've Already Availed This Coupon !") {
-                    this.toastr.error(res.msg)
-                    return;
-                }
-                if (!res.status || res.data.isExpired || res.data.isDeleted || res.error) {
-                    this.isCouponApplied = ""
-                    localStorage.removeItem("appliedCouponCode")
-                    if (toastr) {
-                        this.toastr.error("Coupons is not valid")
-                    }
-                    this.couponDiscount = 0
-                    this.remainingValue = this.totalPrice
-                } else {
-                    if (res.data.isPercentage) {
-                        if (this.totalPrice >= res.data.minimumCartAmount) {
-                            this.couponDiscount = (res.data.couponValue / 100) * this.totalPrice
-                            if (this.couponDiscount >= res.data.maximumDiscount) {
-                                this.remainingValue = this.totalPrice - res.data.maximumDiscount
-                                this.isCouponApplied = coupon.value;
-                                this.couponDiscount = res.data.maximumDiscount
-                                this.doubleCoupons = true
-                            } else {
-                                this.remainingValue = this.totalPrice - this.couponDiscount
-                                this.isCouponApplied = coupon.value;
-                                this.doubleCoupons = true
-                            }
-                            if (toastr) {
-                                this.toastr.success("Coupon Applied successfully")
-                            }
-                            localStorage.setItem("appliedCouponCode", coupon.value)
-                            this.couponService.updateCoupon(coupon.value)
-                        } else if (this.totalPrice == 0) {
-                            //ajay 24-08-2023
-                            // this.toastr.warning(`Amount should be greater than ${res.data.minimumCartAmount}`)
-                        } else {
-                            if (toastr) {
-                                this.toastr.warning(`Amount should be greater than ${res.data.minimumCartAmount}`)
-                            }
-                        }
-                    } else {
-                        if (this.totalPrice >= res.data.minimumCartAmount) {
-                            this.couponDiscount = res.data.couponValue
-                            this.remainingValue = this.totalPrice - res.data.couponValue
-                            this.isCouponApplied = coupon.value;
-                            this.doubleCoupons = true
-                            if (toastr) {
-                                this.toastr.success("Coupon Applied successfully")
-                            }
-                            localStorage.setItem("appliedCouponCode", coupon.value)
-                            this.couponService.updateCoupon(coupon.value)
-                        } else {
-                            if (toastr) {
-                                this.toastr.warning(`Amount should be greater than ${res.data.minimumCartAmount}`)
-                            }
-                        }
-                    }
-                }
-            },
-                (error: any) => {
-                    localStorage.removeItem("appliedCouponCode")
-                })
+        }else{
+            this.couponCodeValue = null
+            localStorage.removeItem("appliedCouponCode")
         }
+
+        // if (this.isCouponApplied === coupon.value) {
+        //     if (toastr) {
+        //         this.toastr.warning("Coupon has already been applied.")
+        //     }
+        //     return;
+        // } else {
+        //     this.couponService.validateCoupon(coupon.value).subscribe((res: any) => {
+        //         if (res.msg == "Sorry! You've Already Availed This Coupon !") {
+        //             this.toastr.error(res.msg)
+        //             return;
+        //         }
+        //         if (!res.status || res.data.isExpired || res.data.isDeleted || res.error) {
+        //             this.isCouponApplied = ""
+        //             localStorage.removeItem("appliedCouponCode")
+        //             if (toastr) {
+        //                 this.toastr.error("Coupons is not valid")
+        //             }
+        //             this.couponDiscount = 0
+        //             this.remainingValue = this.totalPrice
+        //         } else {
+        //             if (res.data.isPercentage) {
+        //                 if (this.totalPrice >= res.data.minimumCartAmount) {
+        //                     this.couponDiscount = (res.data.couponValue / 100) * this.totalPrice
+        //                     if (this.couponDiscount >= res.data.maximumDiscount) {
+        //                         this.remainingValue = this.totalPrice - res.data.maximumDiscount
+        //                         this.isCouponApplied = coupon.value;
+        //                         this.couponDiscount = res.data.maximumDiscount
+        //                         this.doubleCoupons = true
+        //                     } else {
+        //                         this.remainingValue = this.totalPrice - this.couponDiscount
+        //                         this.isCouponApplied = coupon.value;
+        //                         this.doubleCoupons = true
+        //                     }
+        //                     if (toastr) {
+        //                         this.toastr.success("Coupon Applied successfully")
+        //                     }
+        //                     localStorage.setItem("appliedCouponCode", coupon.value)
+        //                     this.couponService.updateCoupon(coupon.value)
+        //                 } else if (this.totalPrice == 0) {
+        //                     //ajay 24-08-2023
+        //                     // this.toastr.warning(`Amount should be greater than ${res.data.minimumCartAmount}`)
+        //                 } else {
+        //                     if (toastr) {
+        //                         this.toastr.warning(`Amount should be greater than ${res.data.minimumCartAmount}`)
+        //                     }
+        //                 }
+        //             } else {
+        //                 if (this.totalPrice >= res.data.minimumCartAmount) {
+        //                     this.couponDiscount = res.data.couponValue
+        //                     this.remainingValue = this.totalPrice - res.data.couponValue
+        //                     this.isCouponApplied = coupon.value;
+        //                     this.doubleCoupons = true
+        //                     if (toastr) {
+        //                         this.toastr.success("Coupon Applied successfully")
+        //                     }
+        //                     localStorage.setItem("appliedCouponCode", coupon.value)
+        //                     this.couponService.updateCoupon(coupon.value)
+        //                 } else {
+        //                     if (toastr) {
+        //                         this.toastr.warning(`Amount should be greater than ${res.data.minimumCartAmount}`)
+        //                     }
+        //                 }
+        //             }
+        //         }
+        //     },
+        //         (error: any) => {
+        //             localStorage.removeItem("appliedCouponCode")
+        //         })
+        // }
     }
 
 
@@ -663,7 +675,6 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
                     let logicObj = JSON.parse(res)
                     if (logicObj.status == true) {
                         localStorage.setItem('loginUser', JSON.stringify(logicObj.data))
-                        // localStorage.setItem("userId", logicObj.data.id)
                         this.cartService.encryptUserIdLocalStorage(logicObj.data.id)
                         this.service.setLoginUserData()
                     } else {
@@ -701,7 +712,6 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
                     if (logicObj.status == true) {
 
                         localStorage.setItem('loginUser', JSON.stringify(logicObj.data))
-                        // localStorage.setItem("userId", logicObj.data.id)
                         this.cartService.encryptUserIdLocalStorage(logicObj.data.id)
                         if (this.cartService.decryptLocalStorage().length != 0) {
                             this.router.navigateByUrl('/checkout')
@@ -878,15 +888,15 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
 
 
     goToCheckout() {
-        console.log("butto click",localStorage.getItem("productCart"));
+        // console.log("butto click",localStorage.getItem("productCart"));
 
         // let checkProductCount = JSON.parse(localStorage.getItem("productCart") || '')
         if (localStorage.getItem("productCart")) {
             let checkProductCount = this.cartService.decryptLocalStorage()
-            console.log("get length",checkProductCount.length);
+            // console.log("get length",checkProductCount.length);
 
             if (checkProductCount.length > 0) {
-                console.log("go to checkout page",);
+                // console.log("go to checkout page",);
 
                 this.router.navigateByUrl("/checkout")
             } else {
@@ -950,10 +960,21 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
             c_redeemPoint:localStorage.getItem("redeemPointChecked") ? localStorage.getItem("redeemPointChecked") : false,
             c_couponApply:localStorage.getItem("appliedCouponCode") ? localStorage.getItem("appliedCouponCode") : null,
             c_userId:this.cartService.decryptUserIdLocalStorage(),
-            c_storeId:localStorage.getItem('storId')
+            c_storeId:this.cartService.decryptStoreIdLocalStorage()
           }
           this.service.getCalculationAPI(calculationObject)
         },500)
+    }
+
+
+    navigateToCategory(){
+        if(this.categoryList != null || this.categoryList != undefined ){
+            this.service.category.next(this.categoryList[0].id) 
+            localStorage.setItem("category", this.categoryList[0].id)
+            this.router.navigateByUrl("/category")
+        }else{
+            this.router.navigateByUrl("/")
+        }
     }
 
 

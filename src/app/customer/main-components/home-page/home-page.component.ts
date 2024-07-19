@@ -7,6 +7,8 @@ import { ToastrService } from 'ngx-toastr';
 import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
 import { environment } from 'src/environments/environment.development';
+import { ProductCartService } from '../../services/product-cart.service';
+
 declare var $: any;
 
 @Component({
@@ -143,7 +145,9 @@ export class HomePageComponent {
   }
 
   constructor(private service: AuthService, private router: Router, private toastr: ToastrService, private categoryService: GlobalService,
-    private meta: Meta, private readonly titleService: Title) { }
+    private meta: Meta, private readonly titleService: Title,
+    private cartService: ProductCartService,
+  ) { }
 
   textToCopy: string = "AUG10";
 
@@ -176,8 +180,7 @@ export class HomePageComponent {
       } else {
         setTimeout(() => {
           this.service.storeProduct(res).subscribe((res: any) => {
-            localStorage.setItem("storId", res.data)
-
+            this.cartService.encryptStoreIdLocalStorage(res.data)
             this.service.getComboOffer(res.data).subscribe((item: any) => {
               this.comboOffers = item.data2.map((elem: any) => {
                 return {

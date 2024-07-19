@@ -124,7 +124,7 @@ export class ProductCardComponent implements OnInit {
         c_redeemPoint:localStorage.getItem("redeemPointChecked") ? localStorage.getItem("redeemPointChecked") : false,
         c_couponApply:localStorage.getItem("appliedCouponCode") ? localStorage.getItem("appliedCouponCode") : null,
         c_userId:this.cartService.decryptUserIdLocalStorage(),
-        c_storeId:localStorage.getItem('storId')
+        c_storeId:this.cartService.decryptStoreIdLocalStorage()
       }
       this.service.getCalculationAPI(calculationObject)
     },500)

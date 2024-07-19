@@ -447,7 +447,7 @@
     </li>
 
     <li class="mobile-category">
-      <a href="javascript:void(0)">
+      <a (click)="navigateToCategory()">
         <i class="iconly-Category icli js-link"></i>
         <span>Category</span>
       </a>
@@ -455,8 +455,10 @@
 
     <li>
       <a data-bs-toggle="modal" data-bs-target="#changelocation">
-        <!-- <i class="iconly-Category icli js-link"></i> -->
-        <span class="material-symbols-outlined"> location_on </span>
+         
+          
+        <i class="iconly-Location icli js-link"></i>
+        
         <span>Location</span>
       </a>
     </li>
@@ -525,7 +527,7 @@
                           [src]="
                             item.image
                               ? item.image
-                              : 'https://api.fishtokri.in/ProductImage/ProductImages/DefaultImage.png'
+                              : 'https://api.fishtokri.com/ProductImage/ProductImages/DefaultImage.png'
                           "
                           class="img-fluid blur-up lazyload checkout-image"
                           alt="dimg"
