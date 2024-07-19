@@ -2102,7 +2102,11 @@ input[type=number]::-webkit-outer-spin-button {
         margin-top: 0
     }
 }
-
+@media only screen and (min-width: 320px) and (max-width: 1081px)  {
+    .theme-modal .modal-dialog .modal-content .modal-header .modal-title {
+        height: 48px !important; 
+    }
+}
 .theme-modal .modal-dialog .modal-content .modal-header .btn-close {
     position: absolute;
     top: -15px;
@@ -2344,7 +2348,7 @@ input[type=number]::-webkit-outer-spin-button {
     margin-bottom: 0;
     line-height: 1.6
 }
-@media screen and (min-device-width: 320px) and (max-device-width: 768px) { 
+@media screen and (min-device-width: 320px) and (max-device-width: 1081px) { 
     .location-modal .modal-dialog .modal-content .modal-header p{
         height: 48px;
     }
@@ -4006,13 +4010,16 @@ input[type=number]::-webkit-outer-spin-button {
     width: calc(30px + (40 - 30) * ((100vw - 320px) / (1920 - 320)));
     height: calc(30px + (40 - 30) * ((100vw - 320px) / (1920 - 320)));
 }
-@media screen and (max-width: 767px) {
+
+@media only screen and (min-width: 320px) and (max-width: 1081px)  {
     .theme-option .back-to-top a {
-    width: calc(48px + (40 - 30) * ((100vw - 320px) / (1920 - 320)));
-    height: calc(48px + (40 - 30) * ((100vw - 320px) / (1920 - 320)));
-    filter: contrast(4.51);
-    }
+        width: calc(48px + (40 - 30) * ((100vw - 320px) / (1920 - 320)));
+        height: calc(48px + (40 - 30) * ((100vw - 320px) / (1920 - 320)));
+        filter: contrast(4.51);
+        }
 }
+
+
 .theme-option .back-to-top a i {
     color: #fff
 }
@@ -10134,7 +10141,7 @@ header .location-box button i {
 
 .mobile-menu ul li a span {
     display: block;
-    color: #fff
+    color: #b5b5b5;
 }
 @media only screen and (max-width: 767px) {
     .mobile-menu ul li a span {
