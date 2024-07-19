@@ -63,10 +63,8 @@ export class GlobalService {
 
   setLoginUserData() {
     // console.log("get call setLoginUserData");
-    if (localStorage.getItem("loginUser")) {
-      // let data = JSON.parse(localStorage.getItem("loginUser") || "")
-      let data = (localStorage.getItem("loginUser") || "")
-      // console.log("get data global service",data,"dsads",localStorage.getItem("loginUser"));
+    if (this.cartService.decryptLoginUserLocalStorage()) {
+      let data = (this.cartService.decryptLoginUserLocalStorage() || "")
       this.loginUserData.set(data)
       this.setProductCart()
     }

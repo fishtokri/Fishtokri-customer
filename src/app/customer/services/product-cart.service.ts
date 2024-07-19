@@ -257,5 +257,23 @@ export class ProductCartService {
     return data
   }
 
+  encryptLoginUserLocalStorage(id:any){
+    if (typeof id == typeof 'String') {
+      let encryptedData = CryptoJS.AES.encrypt(id, "Password@12345#").toString();
+      localStorage.setItem("loginUser", encryptedData)
+    } else {
+      let data = JSON.stringify(id)
+      let encryptedData = CryptoJS.AES.encrypt(data, "Password@12345#").toString();
+      localStorage.setItem("loginUser", encryptedData)
+    }
+  }
+
+  decryptLoginUserLocalStorage() {
+    let localData = localStorage.getItem("loginUser") || '';
+    const decryptedBytes = CryptoJS.AES.decrypt(localData, "Password@12345#")
+    let data = decryptedBytes.toString(CryptoJS.enc.Utf8);
+    return data
+  }
+
 
 }

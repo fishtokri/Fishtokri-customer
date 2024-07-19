@@ -674,7 +674,7 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
                 this.authService.userRegister(String(this.phoneNO), enterOTP).subscribe((res: any) => {
                     let logicObj = JSON.parse(res)
                     if (logicObj.status == true) {
-                        localStorage.setItem('loginUser', JSON.stringify(logicObj.data))
+                        this.cartService.encryptLoginUserLocalStorage(JSON.stringify(logicObj.data))
                         this.cartService.encryptUserIdLocalStorage(logicObj.data.id)
                         this.service.setLoginUserData()
                     } else {
@@ -711,7 +711,8 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
                     let logicObj = JSON.parse(res)
                     if (logicObj.status == true) {
 
-                        localStorage.setItem('loginUser', JSON.stringify(logicObj.data))
+                       
+                        this.cartService.encryptLoginUserLocalStorage(JSON.stringify(logicObj.data))
                         this.cartService.encryptUserIdLocalStorage(logicObj.data.id)
                         if (this.cartService.decryptLocalStorage().length != 0) {
                             this.router.navigateByUrl('/checkout')
