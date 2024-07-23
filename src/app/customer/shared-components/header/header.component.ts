@@ -947,7 +947,18 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
     }
 
     logoutUser() {
+        this.service.calculatedValues.set({
+            subTotal:0,
+            couponDiscount:0,
+            reedemPoints:0,
+            deliveryCharges:0,
+            subtotal:0,
+            total:0,
+            productCount:0
+        })
         localStorage.clear()
+        this.authService.updatePinCode(localStorage.getItem("pinCode"))
+        this.checkoutFlag = true
         this.router.navigateByUrl("/")
         location.reload()
     }
