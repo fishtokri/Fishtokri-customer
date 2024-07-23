@@ -222,7 +222,7 @@ export class GlobalService {
         quantity: item.count
       })),
       couponCode: data.c_couponApply,
-      userId: data.c_userId,
+      userId: data.c_userId ? data.c_userId : null,
       storeId: data.c_storeId,
       reedemPoints: data.c_redeemPoint
     };
