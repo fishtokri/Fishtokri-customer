@@ -1046,11 +1046,11 @@ export class CheckoutComponent implements OnInit {
           this.productArray.push({ productAndProdMappId: promap, productQuantity: res.count, ComboMasterId: res.ComboMasterId })
         })
         res.productSKU.map((sku: any) => {
-          this.productInventory.push({ "quantity": res.count, "skuCode": sku, "batchNumber":res.batchNumber })
+          this.productInventory.push({ "quantity": res.count, "skuCode": sku, "batchNumber":res.batchNumber ? res.batchNumber:null })
         })
       } else {
         this.productArray.push({ productAndProdMappId: res.productAndProMapp, productQuantity: res.count })
-        this.productInventory.push({ "quantity": res.count, "skuCode": res.skuCode, "batchNumber":res.batchNumber })
+        this.productInventory.push({ "quantity": res.count, "skuCode": res.skuCode, "batchNumber":res.batchNumber ? res.batchNumber:null })
       }
       if (res.comboId) {
         this.comboId
