@@ -1733,14 +1733,14 @@ export class CheckoutComponent implements OnInit {
       paymentMethod: data.paymentMethod,
       orderNumber: data.orderNumber 
     }
-    this.service.sendTemplate(objWhatsappSendTemplate).subscribe({
-      next: (res: any) => {
-        // console.log(res)
-      },
-      error: (err: any) => {
-        console.log(err)
-      }
-    })
+    // this.service.sendTemplate(objWhatsappSendTemplate).subscribe({
+    //   next: (res: any) => {
+    //     // console.log(res)
+    //   },
+    //   error: (err: any) => {
+    //     console.log(err)
+    //   }
+    // })
   }
 
   //30-04-2024 added dyanamic state list
