@@ -1,16 +1,24 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { OwlOptions } from 'ngx-owl-carousel-o';
 import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
+import { Router } from '@angular/router';
 @Component({
   selector: 'app-about-us',
   templateUrl: './about-us.component.html',
   styleUrls: ['./about-us.component.scss']
 })
-export class AboutUsComponent implements OnInit{
+export class AboutUsComponent implements OnInit,OnDestroy{
 
-  constructor(private meta: Meta, private readonly titleService: Title){
+  constructor(private meta: Meta, private readonly titleService: Title,private router:Router){
 
+  }
+  ngOnDestroy(): void {
+    let getPincode=localStorage.getItem('pinCode')
+    if(getPincode == null || getPincode === "" || getPincode === undefined){
+      this.router.navigateByUrl("/")
+      location.reload()
+    }
   }
 
   ngOnInit(): void {

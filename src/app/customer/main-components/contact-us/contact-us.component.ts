@@ -1,23 +1,31 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl,FormBuilder, FormControl, FormGroup,Validators } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { GlobalService } from '../../services/global.service';
 import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
 import { ProductCartService } from '../../services/product-cart.service';
+import { Router } from '@angular/router';
 @Component({
   selector: 'app-contact-us',
   templateUrl: './contact-us.component.html',
   styleUrls: ['./contact-us.component.scss']
 })
-export class ContactUsComponent implements OnInit{
+export class ContactUsComponent implements OnInit,OnDestroy{
   contactUsForm!: FormGroup;
 
 
   constructor(private formBuilder: FormBuilder,private toastr: ToastrService,private globalservice:GlobalService,private meta: Meta, private readonly titleService: Title
-    ,private cartService:ProductCartService
+    ,private cartService:ProductCartService,private router:Router
   ){
 
+  }
+  ngOnDestroy(): void {
+    let getPincode=localStorage.getItem('pinCode')
+    if(getPincode == null || getPincode === "" || getPincode === undefined){
+      this.router.navigateByUrl("/")
+      location.reload()
+    }
   }
 
   ngOnInit(): void {

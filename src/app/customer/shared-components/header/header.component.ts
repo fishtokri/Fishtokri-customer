@@ -146,8 +146,18 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
           }
         })
       } else {
-        this.userlocation = ""
-        document.getElementById("locationBtn")?.click()
+        let infoUrls=['privacy-policy','blog','faq','about-us','why-fishtokri','contact-us','terms-and-conditions','fssai-certificate']
+        const currentRoute:any = this.router.url.split('/').pop();
+        const navigateToUser = infoUrls.includes(currentRoute);
+        if(navigateToUser){
+            //navigate to user to link without pincode
+        }else{
+            this.userlocation = ""
+            document.getElementById("locationBtn")?.click()
+        }
+
+        
+      
       }
 
 
