@@ -1046,19 +1046,18 @@ export class CheckoutComponent implements OnInit {
           this.productArray.push({ productAndProdMappId: promap, productQuantity: res.count, ComboMasterId: res.ComboMasterId })
         })
         res.productSKU.map((sku: any) => {
-          // this.productInventory.push({ "quantity": res.count, "skuCode": sku, "batchNumber":res.batchNumber ? res.batchNumber:null })
-          this.productInventory.push({ "quantity": res.count, "skuCode": sku })
+          this.productInventory.push({ "quantity": res.count, "skuCode": sku, "batchNumber":res.batchNumber ? res.batchNumber:null })
+          // this.productInventory.push({ "quantity": res.count, "skuCode": sku })
         })
       } else {
         this.productArray.push({ productAndProdMappId: res.productAndProMapp, productQuantity: res.count })
-        // this.productInventory.push({ "quantity": res.count, "skuCode": res.skuCode, "batchNumber":res.batchNumber ? res.batchNumber:null })
-        this.productInventory.push({ "quantity": res.count, "skuCode": res.skuCode })
+        this.productInventory.push({ "quantity": res.count, "skuCode": res.skuCode, "batchNumber":res.batchNumber ? res.batchNumber:null })
+        // this.productInventory.push({ "quantity": res.count, "skuCode": res.skuCode })
       }
       if (res.comboId) {
         this.comboId
       }
     })
-
     //Insert order object
     let objInsert = {
       "customerName": this.getAddressValue.customerName,
@@ -1735,14 +1734,14 @@ export class CheckoutComponent implements OnInit {
       paymentMethod: data.paymentMethod,
       orderNumber: data.orderNumber 
     }
-    this.service.sendTemplate(objWhatsappSendTemplate).subscribe({
-      next: (res: any) => {
-        // console.log(res)
-      },
-      error: (err: any) => {
-        console.log(err)
-      }
-    })
+    // this.service.sendTemplate(objWhatsappSendTemplate).subscribe({
+    //   next: (res: any) => {
+    //     // console.log(res)
+    //   },
+    //   error: (err: any) => {
+    //     console.log(err)
+    //   }
+    // })
   }
 
   //30-04-2024 added dyanamic state list
