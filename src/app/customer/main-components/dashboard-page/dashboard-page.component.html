@@ -1838,7 +1838,7 @@
               <div class="">
                 <div class="price">
                   <h4 class="table-title text-content">
-                    {{ opl?.productName }}
+                    {{ opl?.productName }} <span *ngIf="opl?.comboMasterId"><b>*Combo Product</b></span>
                   </h4>
                   <span class="itemPrice">
                     {{ opl?.quantity }} X ₹{{ opl?.price }}
