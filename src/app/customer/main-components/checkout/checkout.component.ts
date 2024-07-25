@@ -1205,6 +1205,11 @@ export class CheckoutComponent implements OnInit {
         }
       })
     } else if (this.paymentModeType == "Online") {
+     
+      if(objInsert.addressId == null || objInsert.addressId == undefined || objInsert.addressId == "" ){
+        alert("Address not found, Please select address again or add new address for order delivery!")
+        return
+      }
       
       let dataOrder={
         amount:objInsert.subTotal * 100,
@@ -1213,7 +1218,7 @@ export class CheckoutComponent implements OnInit {
         notes:this.productArray
       }
       this.service.razorpayOrder(dataOrder).subscribe((resrazorpayOrder:any)=>{
-        console.log("get resrazorpayOrder",resrazorpayOrder);
+        // console.log("get resrazorpayOrder",resrazorpayOrder);
         
         if(resrazorpayOrder.id != null && resrazorpayOrder.id != null && resrazorpayOrder.id != ""){
           
@@ -1232,20 +1237,19 @@ export class CheckoutComponent implements OnInit {
                   paymentId:respon.razorpay_payment_id,
                   signature:respon.razorpay_signature
                 }
+                objInsert.razorpayOrderId=resrazorpayOrder.id;
                 objInsert.paymentId =respon.razorpay_payment_id;
                 this.service.razorpayVerifySignature(dataSignature).subscribe((resrazorpayVerifySignature)=>{
                   if(resrazorpayVerifySignature.isValid){
-                    if(objInsert.addressId == null || objInsert.addressId == undefined || objInsert.addressId == "" ){
-                      alert("Address not found, Please select address again!")
-                      return
-                     }
-                     else if(objInsert.paymentId == null || objInsert.paymentId == undefined || objInsert.paymentId == ""){
+                     if(objInsert.paymentId == null || objInsert.paymentId == undefined || objInsert.paymentId == ""){
                       alert("Payment Unsuccessful, Payment Id not found, Please try later!")
                       return
                      }
+                     else if(objInsert.razorpayOrderId == null || objInsert.razorpayOrderId == undefined || objInsert.razorpayOrderId == ""){
+                      alert("Payment Unsuccessful, Order Id not found, Please try later!")
+                      return
+                     }
                      else{
-                    
-                      objInsert.razorpayOrderId=resrazorpayOrder.id;
                       this.couponService.insertOrder(objInsert).subscribe((res: any) => {
                         if (res.status == true) {
                           if (this.logic) {
