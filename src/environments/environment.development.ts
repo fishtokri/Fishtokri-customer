@@ -1,8 +1,8 @@
 export const environment = {
     production : true,
-     apiUrl : 'https://api.fishtokri.com',
-    // apiUrl : 'https://fishapi.antllp.com',
-    razorpaykey:'rzp_live_VZOKepcq84XMtj'
+    //  apiUrl : 'https://api.fishtokri.com',
+    apiUrl : 'https://fishapi.antllp.com',
+    razorpaykey:'rzp_test_LhrG5rKNi8Pacs'
 
     
     //fishtokri live key = rzp_live_VZOKepcq84XMtj
