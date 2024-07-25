@@ -10144,9 +10144,10 @@ header .location-box button i {
     color: #b5b5b5;
 }
 @media only screen and (max-width: 767px) {
-    .mobile-menu ul li a span {
+    .mobile-menu ul li a span , .mobile-menu ul li a .icli {
         filter: contrast(4.51);
     }
+    
 }
 
 .header-2 .navbar-top {
