@@ -346,7 +346,9 @@ export class CheckoutComponent implements OnInit {
               }
     
               this.addressService.getAddressZipCode(this.getAddressValue.id).subscribe((id: any) => {
-                this.storeId = id.data
+                //26-07-2024 get timeslot from store picode that user enter on pop
+                // this.storeId = id.data
+                this.storeId =  this.cartService.decryptStoreIdLocalStorage()
                 this.addressService.getTimeSlot(this.storeId).subscribe((res: any) => {
                   this.timeSlot = res.data;
                   // console.log("the res data of the gettimeslot", res, this.checkAddressValid)
@@ -825,8 +827,10 @@ export class CheckoutComponent implements OnInit {
 
             //show message if store not avaible to deliver to selected address pincode 18-08-2023
             if (id.data) {
-              this.storeId = id
-              this.addressService.getTimeSlot(this.storeId.data).subscribe((res: any) => {
+               //26-07-2024 get timeslot from store picode that user enter on pop
+              // this.storeId = id
+              this.storeId =this.cartService.decryptStoreIdLocalStorage()
+              this.addressService.getTimeSlot(this.storeId).subscribe((res: any) => {
                 this.timeSlot = res.data
                 //11-04-2024 we remove above message from bellow toaster message, please select timeslot!
                 this.toastr.success("Delivery area is selected!")
