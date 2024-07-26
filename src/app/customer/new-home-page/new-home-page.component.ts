@@ -183,6 +183,7 @@ export class NewHomePageComponent implements OnInit{
               this.service.getComboOffer(res.data).subscribe((item: any) => {
                 this.comboOffers = item.data2?.map((elem: any) => {
                   return {
+                    comboId:elem[0].comboId,
                     productId: elem[0].comboId,
                     productName: elem[0].comboName,
                     productDescription: elem[0].comboDescription,
