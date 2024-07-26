@@ -198,6 +198,10 @@ export class NewHomePageComponent implements OnInit{
                     productSKU: elem.map((sku: any) => {
                       return sku['sku'].sku
                     }),
+                    //Batch Number 26-07-2024
+                    productBatchNumber: elem.map((sku: any) => {
+                      return sku['sku'].batchNumber
+                    }),
                     // quantity : elem[0].quantity
                     quantity: Math.min.apply(Math, elem.map(function (event: any) {
                       return event.quantity;

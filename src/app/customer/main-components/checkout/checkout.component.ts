@@ -604,127 +604,6 @@ export class CheckoutComponent implements OnInit {
       this.isCouponApplied=null
       localStorage.removeItem("appliedCouponCode")
     }
-
-    // if (coupon.value == '') {
-    //   this.isCouponApplied = ""
-    //   if (toastr) {
-    //     this.toastr.error("Please Enter Coupon Code")
-    //   }
-    //   this.couponDiscount = 0
-    //   this.discountedPrice = 0
-    //   this.redeemPointsUsedCheck ? this.remainingValue = this.totalPrice - this.redeemPointsUsedCheck : this.remainingValue = this.totalPrice
-    //   localStorage.removeItem("appliedCouponCode")
-    //   return;
-    // }
-
-    // if (this.isCouponApplied === coupon.value) {
-    //   if (toastr) {
-    //     this.toastr.warning("Coupon has already been applied.")
-    //   }
-    //   return;
-    // } else {
-    //   this.couponService.validateCoupon(coupon.value).subscribe(
-    //     {
-    //       next: (res: any) => {
-    //         if (res.msg == "Sorry! You've Already Availed This Coupon !") {
-    //           this.toastr.error(res.msg)
-    //           return;
-    //         }
-    //         if (!res.status || res.data.isExpired || res.data.isDeleted || res.error) {
-    //           this.isCouponApplied = ""
-    //           if (toastr) {
-    //             this.toastr.error("coupons is not valid")
-    //           }
-    //           this.couponDiscount = 0
-    //           this.discountedPrice = 0
-    //           this.redeemPointsUsedCheck ? this.remainingValue = this.totalPrice - this.redeemPointsUsedCheck : this.remainingValue = this.totalPrice
-    //         } else {
-    //           if (res.data.isPercentage) {
-    //             if (this.totalPrice >= res.data.minimumCartAmount) {
-    //               this.couponDiscount = (res.data.couponValue / 100) * this.totalPrice
-    //               // this.remainingValue = this.totalPrice - this.couponDiscount
-    //               // this.isCouponApplied = coupon.value;
-    //               // this.doubleCoupons = true
-    //               if (this.couponDiscount >= res.data.maximumDiscount) {
-    //                 // this.remainingValue = this.totalPrice - res.data.maximumDiscount - this.redeemPointsUsedCheck
-    //                 this.redeemPointsUsedCheck ? this.remainingValue = this.totalPrice - res.data.maximumDiscount - this.redeemPointsUsedCheck : this.remainingValue = this.totalPrice - res.data.maximumDiscount
-
-    //                 this.isCouponApplied = coupon.value;
-    //                 this.couponDiscount = res.data.maximumDiscount
-    //                 this.doubleCoupons = true
-    //               } else {
-    //                 // this.remainingValue = this.totalPrice - this.couponDiscount - this.redeemPointsUsedCheck
-    //                 this.redeemPointsUsedCheck ? this.remainingValue = this.totalPrice - this.couponDiscount - this.redeemPointsUsedCheck : this.remainingValue = this.totalPrice - this.couponDiscount
-
-    //                 this.isCouponApplied = coupon.value;
-    //                 this.doubleCoupons = true
-    //               }
-    //               if (localStorage.getItem('appliedCouponCode')) {
-    //                 // console.log("alread exists")
-    //               } else {
-    //                 if (toastr) {
-    //                   this.toastr.success("Coupon Applied successfully")
-    //                 }
-    //                 localStorage.setItem("appliedCouponCode", coupon.value)
-    //               }
-    //             } else {
-    //               if (toastr) {
-    //                 this.toastr.warning(`Amount should be greater than ${res.data.minimumCartAmount}`)
-    //               }
-    //             }
-    //           } else {
-    //             if (this.totalPrice >= res.data.minimumCartAmount) {
-    //               if (this.redeemPointsUsedCheck <= 0) {
-    //                 this.couponDiscount = res.data.couponValue
-    //                 this.redeemPointsUsedCheck ? this.remainingValue = this.totalPrice - res.data.couponValue - this.redeemPointsUsedCheck : this.remainingValue = this.totalPrice - res.data.couponValue
-    //                 this.isCouponApplied = coupon.value;
-    //                 this.doubleCoupons = true
-    //                 if (localStorage.getItem('appliedCouponCode')) {
-    //                 } else {
-    //                   if (toastr) {
-    //                     this.toastr.success("Coupon Applied successfully")
-    //                   }
-    //                   localStorage.setItem("appliedCouponCode", coupon.value)
-    //                 }
-    //               } else {
-    //                 if (this.remainingValue >= res.data.couponValue) {
-    //                   this.couponDiscount = res.data.couponValue
-    //                   this.redeemPointsUsedCheck ? this.remainingValue = this.totalPrice - res.data.couponValue - this.redeemPointsUsedCheck : this.remainingValue = this.totalPrice - res.data.couponValue
-    //                   this.isCouponApplied = coupon.value;
-    //                   this.doubleCoupons = true
-    //                   if (localStorage.getItem('appliedCouponCode')) {
-    //                     // console.log("alread exists")
-    //                   } else {
-    //                     if (toastr) {
-    //                       this.toastr.success("Coupon Applied successfully")
-    //                     }
-    //                     localStorage.setItem("appliedCouponCode", coupon.value)
-    //                   }
-    //                 } else {
-
-    //                   console.log(this.remainingValue, res.data.couponValue, "***********")
-    //                   this.toastr.warning("You are using maximum redeem point ", "Can not use coupon")
-
-    //                 }
-
-
-    //               }
-
-
-
-    //             } else {
-    //               if (toastr) {
-    //                 this.toastr.warning(`Amount should be greater than ${res.data.minimumCartAmount}`)
-    //               }
-    //             }
-    //           }
-    //         }
-    //       },
-    //       error: (error: any) => {
-    //         console.log("Coupon Validation error", error)
-    //       }
-    //     })
-    // }
   }
 
   getItemValue(item: any) {
@@ -1031,9 +910,12 @@ export class CheckoutComponent implements OnInit {
   productArray: any[] = []
   storeTimeSlot: any;
   productInventory: any[] = [];
-  comboId: any;
-
   productNameAndCount: any[] = []
+
+  emptyProductArrayAndProductInventory(){
+    this.productArray=[]
+    this.productInventory=[]
+  }
 
   placeOrder() {
 
@@ -1042,22 +924,28 @@ export class CheckoutComponent implements OnInit {
       this.productNameAndCount.push({ name: res.productName, count: res.count })
 
       if (typeof res.productAndProMapp === typeof ['some', 'some']) {
-        res.productAndProMapp.map((promap: any) => {
-          this.productArray.push({ productAndProdMappId: promap, productQuantity: res.count, ComboMasterId: res.ComboMasterId })
+        res.productAndProMapp.map((promap: any,index:any) => {
+          this.productArray.push({ productAndProdMappId: promap, productQuantity: res.count, ComboMasterId: res.ComboMasterId,batchNumber:res.productBatchNumber[index] || null, productPrice:res.price ? res.price: null, productName: res.productName ? res.productName: null, ignoreQ: res.quantity ? res.quantity: null })
         })
-        res.productSKU.map((sku: any) => {
-          this.productInventory.push({ "quantity": res.count, "skuCode": sku, "batchNumber":res.batchNumber ? res.batchNumber:null })
-          // this.productInventory.push({ "quantity": res.count, "skuCode": sku })
-        })
+      
+        res.productSKU.forEach((sku: string, index: number) => {
+          this.productInventory.push({
+            quantity: res.count,
+            skuCode: sku,
+            batchNumber: res.productBatchNumber[index] || null
+          });
+        });
+        
       } else {
-        this.productArray.push({ productAndProdMappId: res.productAndProMapp, productQuantity: res.count })
+        this.productArray.push({ productAndProdMappId: res.productAndProMapp, productQuantity: res.count, batchNumber:res.batchNumber ? res.batchNumber: null, productPrice:res.price ? res.price: null, productName: res.productName ? res.productName: null, ignoreQ: res.quantity ? res.quantity: null})
         this.productInventory.push({ "quantity": res.count, "skuCode": res.skuCode, "batchNumber":res.batchNumber ? res.batchNumber:null })
-        // this.productInventory.push({ "quantity": res.count, "skuCode": res.skuCode })
       }
-      if (res.comboId) {
-        this.comboId
-      }
+    
     })
+
+    // console.log("insert product array",this.productArray);
+    // console.log("stock product array",this.productInventory);
+    
     //Insert order object
     let objInsert = {
       "customerName": this.getAddressValue.customerName,
@@ -1100,19 +988,22 @@ export class CheckoutComponent implements OnInit {
     if(this.getAddressValue.customerName == "NA" || this.getAddressValue.customerName == "" || this.getAddressValue.customerName == undefined || this.getAddressValue.customerName == null
     ){
       this.toastr.warning("Address not found, Please click on Add Address button to add or select address!")
+      this.emptyProductArrayAndProductInventory()
       return
     }
     
     //when user total is zero 
     if(objInsert.totalAmount == 0 || objInsert.totalAmount == null || objInsert.totalAmount == undefined){
       this.toastr.error("Something went wrong, Please try later! ")
+      this.emptyProductArrayAndProductInventory()
       return
     }
    
-
+   
     if (this.paymentModeType == "COD") {
       if(objInsert.addressId == null || objInsert.addressId == undefined || objInsert.addressId == ""){
         this.toastr.warning("Address not found, Please select address again!")
+        this.emptyProductArrayAndProductInventory()
         return
       }
       this.couponService.insertOrder(objInsert).subscribe((res: any) => {
@@ -1200,14 +1091,19 @@ export class CheckoutComponent implements OnInit {
 
         } else if (res.status == false) {
           this.toastr.warning("Please add some product into cart!")
+          this.emptyProductArrayAndProductInventory()
+          return
         } else {
           this.toastr.warning("Please try later, server issue occurs!")
+          this.emptyProductArrayAndProductInventory()
+          return
         }
       })
     } else if (this.paymentModeType == "Online") {
      
       if(objInsert.addressId == null || objInsert.addressId == undefined || objInsert.addressId == "" ){
         alert("Address not found, Please select address again or add new address for order delivery!")
+        this.emptyProductArrayAndProductInventory()
         return
       }
       
@@ -1243,10 +1139,12 @@ export class CheckoutComponent implements OnInit {
                   if(resrazorpayVerifySignature.isValid){
                      if(objInsert.paymentId == null || objInsert.paymentId == undefined || objInsert.paymentId == ""){
                       alert("Payment Unsuccessful, Payment Id not found, Please try later!")
+                      this.emptyProductArrayAndProductInventory()
                       return
                      }
                      else if(objInsert.razorpayOrderId == null || objInsert.razorpayOrderId == undefined || objInsert.razorpayOrderId == ""){
                       alert("Payment Unsuccessful, Order Id not found, Please try later!")
+                      this.emptyProductArrayAndProductInventory()
                       return
                      }
                      else{
@@ -1332,17 +1230,25 @@ export class CheckoutComponent implements OnInit {
           
                         } else if (res.status == false) {
                           this.toastr.warning("Please add some product into cart!")
+                          this.emptyProductArrayAndProductInventory()
+                          return
                         } else {
                           this.toastr.warning("Please try later, server issue occurs!")
+                          this.emptyProductArrayAndProductInventory()
+                          return
                         }
                       })
                      }
                   }else{
                     alert("Singature not verified, Please try again or Make order on POD!")
+                    this.emptyProductArrayAndProductInventory()
+                    return
                   }
                 })
               }else{
                 alert("Payment Id not created, Please try again or Make order on POD!")
+                this.emptyProductArrayAndProductInventory()
+                return
               }
             },
             prefill: {
@@ -1370,6 +1276,10 @@ export class CheckoutComponent implements OnInit {
     
           Razorpay.open(RozarpayOptions, successCallback, failureCallback)
 
+        }else{
+          alert("Order Id not created, Please try again or Make order on POD!")
+          this.emptyProductArrayAndProductInventory()
+          return
         }
       })
 
