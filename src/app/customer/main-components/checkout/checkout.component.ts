@@ -947,8 +947,6 @@ export class CheckoutComponent implements OnInit {
     
     })
 
-    // console.log("insert product array",this.productArray);
-    // console.log("stock product array",this.productInventory);
     
     //Insert order object
     let objInsert = {
@@ -1003,7 +1001,12 @@ export class CheckoutComponent implements OnInit {
       return
     }
    
-   
+    
+    // console.log("insert product array",this.productArray);
+    // console.log("stock product array",this.productInventory);
+    // console.log("get data",objInsert);
+
+    
     if (this.paymentModeType == "COD") {
       if(objInsert.addressId == null || objInsert.addressId == undefined || objInsert.addressId == ""){
         this.toastr.warning("Address not found, Please select address again!")
