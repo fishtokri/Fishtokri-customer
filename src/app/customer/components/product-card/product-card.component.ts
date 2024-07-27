@@ -50,6 +50,8 @@ export class ProductCardComponent implements OnInit {
 
   addProduct() {
     if (localStorage.getItem("productCart")) {
+      //27-03-2024 update only for combo offers quantiry we add quantity variable for user can order multiple combo product
+      this.quantity = this.data.quantity?this.data.quantity:0
       this.count++
       let array = this.cartService.decryptLocalStorage()
       array.push({ ...this.data, count: this.count })
@@ -61,6 +63,8 @@ export class ProductCardComponent implements OnInit {
 
       this.callMainFunction()
     } else {
+      //27-03-2024 update only for combo offers quantiry we add quantity variable for user can order multiple combo product
+      this.quantity = this.data.quantity?this.data.quantity:0
       this.count++
       let array = [{ ...this.data, count: this.count }]
       // localStorage.setItem("productCart", JSON.stringify(array))
