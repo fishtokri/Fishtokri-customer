@@ -192,7 +192,8 @@ export class ProductPageComponent implements OnInit, AfterViewInit {
                   "productGrossWeight": elem.productGrossWeight,
                   "noOfPieces": elem.productStorage,
                   "serve": elem.productServings,
-                  "quantity": elem.quantity
+                  "quantity": elem.quantity,
+                  "batchNumber": elem.batchNumber
                 }
               })
             })

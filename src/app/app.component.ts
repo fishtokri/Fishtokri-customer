@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { InacinactivityService } from './customer/services/inacinactivity.service';
+// import { InacinactivityService } from './customer/services/inacinactivity.service';
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
@@ -7,7 +7,8 @@ import { InacinactivityService } from './customer/services/inacinactivity.servic
 })
 export class AppComponent implements OnInit{
 
-  constructor(private inactivityService: InacinactivityService){
+  //private inactivityService: InacinactivityService
+  constructor(){
 
   }
 

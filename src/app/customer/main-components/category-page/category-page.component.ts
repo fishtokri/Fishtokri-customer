@@ -56,7 +56,8 @@ export class CategoryPageComponent {
                   productNetWeight: elem.productNetWeight,
                   serve: elem.serve,
                   skuCode: elem.productSKU,
-                  quantity: elem.quantity
+                  quantity: elem.quantity,
+                  batchNumber:elem.batchNumber,
                 };
               });
 
