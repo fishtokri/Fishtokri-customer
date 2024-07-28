@@ -921,7 +921,31 @@ export class CheckoutComponent implements OnInit {
     this.productInventory=[]
   }
 
-  placeOrder() {
+  async checkUserCartProduct(objInsert: any) {
+    if (
+      objInsert.storeId != null && objInsert.storeId != undefined && objInsert.storeId != "" &&
+      objInsert.orderAttributes != null && objInsert.orderAttributes != undefined && objInsert.orderAttributes != ""
+    ) {
+      let userCartValidation = {
+        storeId: objInsert.storeId,
+        orderAttributes: objInsert.orderAttributes
+      };
+      try {
+        const res: any = await this.couponService.checkUserCartProductValidation(userCartValidation).toPromise();
+        if (res.status) {
+          return res; 
+        } else {
+          return res; 
+        }
+      } catch (error) {
+        return false; 
+      }
+    } else {
+      return false;
+    }
+  }
+
+  async placeOrder() {
 
     this.cartItems.map((res: any) => {
 
@@ -1007,6 +1031,17 @@ export class CheckoutComponent implements OnInit {
       return
     }
    
+    const userCartStatus:any = await this.checkUserCartProduct(objInsert); 
+    if (userCartStatus.status) {
+ 
+    } else if(userCartStatus.status == false) {
+      this.toastr.error(userCartStatus.product,userCartStatus.msg)
+      return
+    }else{
+      this.toastr.error("Cart products details not found, Please try again!")
+      return
+    }
+    
     
     // console.log("insert product array",this.productArray);
     // console.log("stock product array",this.productInventory);

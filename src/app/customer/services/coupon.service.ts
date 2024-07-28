@@ -40,6 +40,15 @@ export class CouponService {
     return this.http.post(this.baseURL + `/api/app/order/InsertOrder`, data, { headers });
   }
 
+  checkUserCartProductValidation(data: any): Observable<any> {
+    const accessToken = localStorage.getItem("token"); // Replace this with your actual access token
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${accessToken}`
+    });
+    return this.http.post(this.baseURL + `/api/app/order/UserCartProductValidation`, data, { headers });
+  }
+
   updateProductQuantity(StoreId: any, data: any): Observable<any> {
     return this.http.put(this.baseURL + `/api/app/new-inventory-master/inventory-stock/${StoreId}`, data)
   }
