@@ -1000,6 +1000,12 @@ export class CheckoutComponent implements OnInit {
       this.emptyProductArrayAndProductInventory()
       return
     }
+
+    if(objInsert.addressId == null || objInsert.addressId == undefined || objInsert.addressId == ""){
+      this.toastr.warning("Address not found, Please select address again!")
+      this.emptyProductArrayAndProductInventory()
+      return
+    }
    
     
     // console.log("insert product array",this.productArray);
@@ -1008,11 +1014,7 @@ export class CheckoutComponent implements OnInit {
 
     
     if (this.paymentModeType == "COD") {
-      if(objInsert.addressId == null || objInsert.addressId == undefined || objInsert.addressId == ""){
-        this.toastr.warning("Address not found, Please select address again!")
-        this.emptyProductArrayAndProductInventory()
-        return
-      }
+   
       this.couponService.insertOrder(objInsert).subscribe((res: any) => {
         if (res.status == true) {
           if (this.logic) {
@@ -1107,12 +1109,6 @@ export class CheckoutComponent implements OnInit {
         }
       })
     } else if (this.paymentModeType == "Online") {
-     
-      if(objInsert.addressId == null || objInsert.addressId == undefined || objInsert.addressId == "" ){
-        alert("Address not found, Please select address again or add new address for order delivery!")
-        this.emptyProductArrayAndProductInventory()
-        return
-      }
       
       let dataOrder={
         amount:objInsert.subTotal * 100,
