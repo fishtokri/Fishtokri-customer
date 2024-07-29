@@ -27,7 +27,8 @@ export class GlobalService {
     deliveryCharges:0,
     subtotal:0,
     total:0,
-    productCount:0
+    productCount:0,
+    couponApplied:false
   })
 
   setSearchProduct(data: any) {
@@ -235,17 +236,23 @@ export class GlobalService {
         deliveryCharges:0,
         subtotal:0,
         total:0,
-        productCount:0
+        productCount:0,
+        couponApplied:false
       })
     }
 
     this.couponService.getCalculations(transformedObject).subscribe((res:any)=>{
      
       if(res.status){
+        console.log("get data start",res.warningMessage);
+        let couponDiscountIsApply=res.warningMessage.couponDiscount.couponDiscountIsApply
+        
         let resData:any={
           ...res.data,
-          productCount:data.c_items.length
+          productCount:data.c_items.length,
+          couponApplied:couponDiscountIsApply ? couponDiscountIsApply : false
         }
+
         this.calculatedValues.set(resData)
         console.log("get S",this.calculatedValues());
         
@@ -281,7 +288,8 @@ export class GlobalService {
         deliveryCharges:0,
         subtotal:0,
         total:0,
-        productCount:0
+        productCount:0,
+        couponApplied:false
       })
       this.toastrService.warning('Something went wrong, Please try later!')
     }

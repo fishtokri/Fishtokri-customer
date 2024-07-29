@@ -107,6 +107,7 @@ export class CheckoutComponent implements OnInit {
   //04-07-2024 call once address warning 
   warningDisplayed:boolean = false;
   cTotalAmount:number=0;
+  checkedPresentDate:boolean=true;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -157,7 +158,7 @@ export class CheckoutComponent implements OnInit {
             this.remainingValue=this.service.calculatedValues().total
             this.storeShippingCharge=this.service.calculatedValues().deliveryCharges
             this.redeemPoints=this.service.calculatedValues().reedemPoints
-            this.cTotalAmount=this.service.calculatedValues().total
+            this.cTotalAmount=this.service.calculatedValues().total            
         }
     })
 
@@ -732,11 +733,13 @@ export class CheckoutComponent implements OnInit {
   getTodayD() {
     this.selectedDay = this.todayDMY
     this.selectedDate = this.todaydate
+    this.checkedPresentDate=true;
   }
 
   getTomorrowD() {
     this.selectedDay = this.tommorowDMY
     this.selectedDate = this.tomorrodate
+    this.checkedPresentDate=false;
   }
 
   getDayAfterTomorrowD() {
@@ -927,6 +930,8 @@ export class CheckoutComponent implements OnInit {
       objInsert.orderAttributes != null && objInsert.orderAttributes != undefined && objInsert.orderAttributes != ""
     ) {
       let userCartValidation = {
+        timeSlot: this.selectedSlot,
+        presentDate:this.checkedPresentDate,
         storeId: objInsert.storeId,
         orderAttributes: objInsert.orderAttributes
       };
@@ -980,7 +985,7 @@ export class CheckoutComponent implements OnInit {
       "deliveryDate": this.datepipe.transform(this.selectedDate, 'yyyy-MM-dd'),
       "paymentMode": this.paymentModeType == "COD" ? "POD" : "Online",
       "deliveryType": "Home Delivery",
-      "isPaid": this.paymentModeType == "COD" ? false : true,
+      "isPaid": this.paymentModeType == "COD" ? false : false,
       "address": this.getAddressValue.addressLine1 + ' ' + this.getAddressValue.addressLine2 + ' ' + this.getAddressValue.area + ' ' + this.getAddressValue.city + ' ' + this.getAddressValue.pinCode,
       "addressId":this.getAddressValue.id,
       "phoneNo": this.getAddressValue.phoneNo,
@@ -994,7 +999,9 @@ export class CheckoutComponent implements OnInit {
       "totalAmount":  this.service.calculatedValues().subtotal,
       "paymentId":null,
       "razorpayOrderId":null,
-      "ConsumeRedeemPoints": this.service.calculatedValues().reedemPoints
+      "couponName":this.coupenInput.nativeElement.value,
+      "couponStatus":this.service.calculatedValues().couponApplied,
+      "ConsumeRedeemPoints": this.service.calculatedValues().reedemPoints,
     }
 
     this.cartTotal.subtotal = this.totalPrice;
@@ -1113,7 +1120,8 @@ export class CheckoutComponent implements OnInit {
                   deliveryCharges:0,
                   subtotal:0,
                   total:0,
-                  productCount:0
+                  productCount:0,
+                  couponApplied:false
                 }
               )
               this.router.navigateByUrl('/order-success')
@@ -1144,182 +1152,79 @@ export class CheckoutComponent implements OnInit {
         }
       })
     } else if (this.paymentModeType == "Online") {
-      
-      let dataOrder={
-        amount:objInsert.subTotal * 100,
-        currency:"INR",
-        receipt:"Fishtokri",
-        notes:this.productArray
-      }
-      this.service.razorpayOrder(dataOrder).subscribe((resrazorpayOrder:any)=>{
-        // console.log("get resrazorpayOrder",resrazorpayOrder);
-        
-        if(resrazorpayOrder.id != null && resrazorpayOrder.id != null && resrazorpayOrder.id != ""){
-          
-          const RozarpayOptions = {
-            description: 'Thank You For Ordering for FishTokri.',
-            currency: 'INR',
-            // amount: resrazorpayOrder.amount * 100,
-            name: 'Fish Tokri',             
-            key: this.razorpayKey,
-            image: './assets/images/logo/favicon.png',
-            order_id:resrazorpayOrder.id,
-            handler: (respon: any) => {
-              if(respon.razorpay_payment_id && respon.razorpay_payment_id !=null && respon.razorpay_payment_id !=undefined && respon.razorpay_payment_id.length != 0){
-                let dataSignature={
-                  orderId:resrazorpayOrder.id,
-                  paymentId:respon.razorpay_payment_id,
-                  signature:respon.razorpay_signature
-                }
-                objInsert.razorpayOrderId=resrazorpayOrder.id;
-                objInsert.paymentId =respon.razorpay_payment_id;
-                this.service.razorpayVerifySignature(dataSignature).subscribe((resrazorpayVerifySignature)=>{
-                  if(resrazorpayVerifySignature.isValid){
-                     if(objInsert.paymentId == null || objInsert.paymentId == undefined || objInsert.paymentId == ""){
-                      alert("Payment Unsuccessful, Payment Id not found, Please try later!")
-                      this.emptyProductArrayAndProductInventory()
-                      return
-                     }
-                     else if(objInsert.razorpayOrderId == null || objInsert.razorpayOrderId == undefined || objInsert.razorpayOrderId == ""){
-                      alert("Payment Unsuccessful, Order Id not found, Please try later!")
-                      this.emptyProductArrayAndProductInventory()
-                      return
-                     }
-                     else{
-                      this.couponService.insertOrder(objInsert).subscribe((res: any) => {
-                        if (res.status == true) {
-                          if (this.logic) {
-                                let getLocalUserId = this.cartService.decryptUserIdLocalStorage()
-                                this.couponService.getUserRedeemPoint(getLocalUserId).subscribe((resUST: any) => {
-                                  if (resUST.status) {
-                                    let dataTable={
-                                      "customerId":getLocalUserId,
-                                      "redeemPoint":resUST.userFinalRedeemPoint
-                                    }
-                                    this.couponService.CheckredeemPoints(dataTable).subscribe((resCDP: any) => {
-                                      if(resCDP.status){
-                                        let addRedeemPointsUser =resUST.userFinalRedeemPoint
-                                        this.couponService.putUserRedeemPoint(getLocalUserId, addRedeemPointsUser).subscribe((resARP: any) => {
-                                          if(resARP.status){
-          
-                                          }else{
-                                            this.toastr.warning("User redeem points not added")
-                                          }
-                                        })
-                                      }else{
-                                        this.toastr.warning("Redeem points not added!")
-                                      }
-                                    })
-                                   
-                                  } else {
-                                    this.toastr.warning("User redeem points not get!")
-                                  }
-                                })
+
+      this.couponService.insertOrder(objInsert).subscribe(async (res: any) => {
+        if (res.status == true) {
+          if (this.logic) {
+                let getLocalUserId = this.cartService.decryptUserIdLocalStorage()
+                this.couponService.getUserRedeemPoint(getLocalUserId).subscribe((resUST: any) => {
+                  if (resUST.status) {
+                    let dataTable={
+                      "customerId":getLocalUserId,
+                      "redeemPoint":resUST.userFinalRedeemPoint
+                    }
+                    this.couponService.CheckredeemPoints(dataTable).subscribe((resCDP: any) => {
+                      if(resCDP.status){
+                        let addRedeemPointsUser =resUST.userFinalRedeemPoint
+                        this.couponService.putUserRedeemPoint(getLocalUserId, addRedeemPointsUser).subscribe((resARP: any) => {
+                          if(resARP.status){
+
+                          }else{
+                            this.toastr.warning("User redeem points not added")
                           }
-          
-          
-                          const resultString = this.productNameAndCount.map(objWhatsapp => `${objWhatsapp.name} x ${objWhatsapp.count}`).join(', ');
-            
-                          let objSendWhatsappMsg = {
-                            phone: this.getAddressValue.phoneNo,
-                            name: this.getAddressValue.customerName,
-                            deliveryDate: this.datepipe.transform(this.selectedDate, 'yyyy-MM-dd'),
-                            deliveryTime: this.selectedSlot,
-                            address: this.getAddressValue.addressLine1 + ' ' + this.getAddressValue.addressLine2 + ' ' + this.getAddressValue.area + ' ' + this.getAddressValue.city + ' ' + this.getAddressValue.pinCode,
-                            city: this.getAddressValue.city,
-                            products: resultString,
-                            //13-06-2024 roundup price value for whatsapp message
-                            price: Math.ceil(this.service.calculatedValues().total),
-                            paymentMethod: "Online Payment",
-                            orderNumber:res.data.number
-                          }
-                
-                          this.sendWhatsappTemplate(objSendWhatsappMsg)
-                          
-                          this.couponService.updateProductQuantity(this.cartService.decryptStoreIdLocalStorage(), this.productInventory).subscribe((elem: any) => {
-                            if (elem.message == 'Success') {
-                              this.service.calculatedValues.set(
-                                {
-                                  subTotal:0,
-                                  couponDiscount:0,
-                                  reedemPoints:0,
-                                  deliveryCharges:0,
-                                  subtotal:0,
-                                  total:0,
-                                  productCount:0
-                                }
-                              )
-                              this.router.navigateByUrl('/order-success')
-                            }
-                          })
-            
-                          this.updateCoupon({
-                            "customerId": this.cartService.decryptUserIdLocalStorage(),
-                            "couponCode": this.isCouponApplied
-                          })
-            
-                          localStorage.setItem("orderId", res['data'].id)
-                          this.cartService.setOrderData()
-                          this.cartService.orderSuccess()
-          
-                          //after success remove apply coupon
-                          localStorage.removeItem("appliedCouponCode")
-                          localStorage.setItem("redeemPointChecked","false")
-          
-                        } else if (res.status == false) {
-                          this.toastr.warning("Please add some product into cart!")
-                          this.emptyProductArrayAndProductInventory()
-                          return
-                        } else {
-                          this.toastr.warning("Please try later, server issue occurs!")
-                          this.emptyProductArrayAndProductInventory()
-                          return
-                        }
-                      })
-                     }
-                  }else{
-                    alert("Singature not verified, Please try again or Make order on POD!")
-                    this.emptyProductArrayAndProductInventory()
-                    return
+                        })
+                      }else{
+                        this.toastr.warning("Redeem points not added!")
+                      }
+                    })
+                   
+                  } else {
+                    this.toastr.warning("User redeem points not get!")
                   }
                 })
-              }else{
-                alert("Payment Id not created, Please try again or Make order on POD!")
-                this.emptyProductArrayAndProductInventory()
-                return
-              }
-            },
-            prefill: {
-              name: this.getAddressValue.customerName,
-              email: this.getAddressValue.customerName + "@gmail.com",
-              phone: this.getAddressValue.phoneNo
-            },
-            theme: {
-              color: '#6466e3'
-            },
-            modal: {
-              ondismiss: () => {
-                console.log('dismissed')
-              }
-            }
           }
-    
-          const successCallback = (paymentid: any) => {
-            // console.log("payment successfully happended ********************", paymentid);
-          }
-    
-          const failureCallback = (e: any) => {
-            // console.log("payment failed happended ********************", e)
-          }
-    
-          Razorpay.open(RozarpayOptions, successCallback, failureCallback)
 
-        }else{
-          alert("Order Id not created, Please try again or Make order on POD!")
+
+          const resultString = this.productNameAndCount.map(objWhatsapp => `${objWhatsapp.name} x ${objWhatsapp.count}`).join(', ');
+
+          let objSendWhatsappMsg = {
+            phone: this.getAddressValue.phoneNo,
+            name: this.getAddressValue.customerName,
+            deliveryDate: this.datepipe.transform(this.selectedDate, 'yyyy-MM-dd'),
+            deliveryTime: this.selectedSlot,
+            address: this.getAddressValue.addressLine1 + ' ' + this.getAddressValue.addressLine2 + ' ' + this.getAddressValue.area + ' ' + this.getAddressValue.city + ' ' + this.getAddressValue.pinCode,
+            city: this.getAddressValue.city,
+            products: resultString,
+            //13-06-2024 roundup price value for whatsapp message
+            price: Math.ceil(this.service.calculatedValues().total),
+            paymentMethod: "Online Payment",
+            orderNumber:res.data.number
+          }
+
+          this.sendWhatsappTemplate(objSendWhatsappMsg)
+
+          //add razor pay validation
+          console.log("get order insert response",res);
+          
+          const getRazorPayValidationStatus:any =await this.razorPayValidationFunction(res)
+          console.log("get value",getRazorPayValidationStatus);
+         
+
+          
+ 
+
+        } else if (res.status == false) {
+          this.toastr.warning("Please add some product into cart!")
+          this.emptyProductArrayAndProductInventory()
+          return
+        } else {
+          this.toastr.warning("Please try later, server issue occurs!")
           this.emptyProductArrayAndProductInventory()
           return
         }
       })
+      
+ 
 
    
     }
@@ -1328,6 +1233,181 @@ export class CheckoutComponent implements OnInit {
     localStorage.removeItem("appliedCouponCode")
     this.productArray = []
   }
+
+
+  async razorPayValidationFunction(objInsert: any): Promise<{ msg: string, status: boolean }> {
+    console.log("get object", objInsert);
+
+
+    let dataOrder = {
+      amount: objInsert.data.subTotal * 100,
+      currency: "INR",
+      receipt: "Fishtokri",
+      notes: [{"orderNumber":objInsert.data.number}],
+    };
+    console.log("create razor pay order send data 1",dataOrder);
+    
+    try {
+      const resrazorpayOrder = await this.service.razorpayOrder(dataOrder).toPromise();
+
+      console.log("get razor pay order id 2",resrazorpayOrder);
+      
+      if (resrazorpayOrder.id) {
+        const RozarpayOptions = {
+          description: 'Thank You For Ordering for FishTokri.',
+          currency: 'INR',
+          name: 'Fish Tokri',
+          key: this.razorpayKey,
+          image: './assets/images/logo/favicon.png',
+          order_id: resrazorpayOrder.id,
+          handler: (respon: any) => {
+            this.handleRazorpayResponse(respon, resrazorpayOrder.id, objInsert)
+              .then((result) => {
+                // Handle success
+               
+                let getOrderRes:any=result.msg
+                console.log('get order res 6',getOrderRes);
+                if(getOrderRes.status || getOrderRes.data.paymentId != null || getOrderRes.data.razorpayOrderId != null){
+                  let updateOnlinePaymentObject={
+                    id:getOrderRes.data.id,
+                    razorpayOrderId:getOrderRes.data.paymentId,
+                    paymentId:getOrderRes.data.razorpayOrderId,
+                    isPaid:true
+                  }
+                  
+                  console.log("update online payment status, with order and payment id");
+                  this.couponService.checkUserOnlinePaymentValidation(updateOnlinePaymentObject).subscribe((res:any)=>{
+                    console.log("get online payment status update",res);
+                  })
+                }else{
+                  return
+                }
+
+                this.couponService.updateProductQuantity(this.cartService.decryptStoreIdLocalStorage(), this.productInventory).subscribe((elem: any) => {
+                  if (elem.message == 'Success') {
+                    this.service.calculatedValues.set(
+                      {
+                        subTotal:0,
+                        couponDiscount:0,
+                        reedemPoints:0,
+                        deliveryCharges:0,
+                        subtotal:0,
+                        total:0,
+                        productCount:0,
+                        couponApplied:false
+                      }
+                    )
+                    this.router.navigateByUrl('/order-success')
+                  }
+                })
+      
+                this.updateCoupon({
+                  "customerId": this.cartService.decryptUserIdLocalStorage(),
+                  "couponCode": this.isCouponApplied
+                })
+      
+                localStorage.setItem("orderId", objInsert['data'].id)
+                this.cartService.setOrderData()
+                this.cartService.orderSuccess()
+      
+                //after success remove apply coupon
+                localStorage.removeItem("appliedCouponCode")
+                localStorage.setItem("redeemPointChecked","false")
+                return {msg:result.msg, status:true}
+              })
+              .catch((error) => {
+                // Handle error
+                console.error(error.msg);
+                return {msg:error.msg, status:false}
+              });
+          },
+          prefill: {
+            name: this.getAddressValue.customerName,
+            email: `${this.getAddressValue.customerName}@gmail.com`,
+            phone: this.getAddressValue.phoneNo,
+          },
+          theme: {
+            color: '#6466e3',
+          },
+          modal: {
+            ondismiss: () => {
+              console.log('dismissed');
+            },
+          },
+        };
+  
+        const successCallback = (paymentid: any) => {
+          console.log("Payment successfully happened", paymentid);
+        };
+  
+        const failureCallback = (e: any) => {
+          console.log("Payment failed", e);
+        };
+  
+        Razorpay.open(RozarpayOptions, successCallback, failureCallback);
+  
+        // Return a promise that resolves when Razorpay completes the payment flow
+        return new Promise((resolve, reject) => {
+          RozarpayOptions.handler = async (respon: any) => {
+            try {
+              const result = await this.handleRazorpayResponse(respon, resrazorpayOrder.id, objInsert);
+              resolve(result);
+            } catch (error) {
+              reject(error);
+            }
+          };
+        });
+      } else {
+        this.emptyProductArrayAndProductInventory();
+        return { msg: "Order Id not created, Please try again or Make order on POD!", status: false };
+      }
+    } catch (error) {
+      console.error("Error during Razorpay process", error);
+      this.emptyProductArrayAndProductInventory();
+      return { msg: "Error during Razorpay process, Please try again later!", status: false };
+    }
+  }
+  
+
+
+  async handleRazorpayResponse(respon: any, orderId: string, objInsert: any): Promise<{ msg: string, status: boolean }> {
+    console.log("get check order payment id 3",respon);
+    
+    if (respon.razorpay_payment_id) {
+      let dataSignature = {
+        orderId: orderId,
+        paymentId: respon.razorpay_payment_id,
+        signature: respon.razorpay_signature,
+      };
+      objInsert.data.razorpayOrderId = orderId;
+      objInsert.data.paymentId = respon.razorpay_payment_id;
+      console.log("get order payment id 4",objInsert);
+      
+      try {
+        const resrazorpayVerifySignature = await this.service.razorpayVerifySignature(dataSignature).toPromise();
+        if (resrazorpayVerifySignature.isValid) {
+          if (!objInsert.data.paymentId) {
+            this.emptyProductArrayAndProductInventory();
+            return { msg: "Payment Unsuccessful, Payment Id not found, Please try later!", status: false };
+          } else if (!objInsert.data.razorpayOrderId) {
+            this.emptyProductArrayAndProductInventory();
+            return { msg: "Payment Unsuccessful, Order Id not found, Please try later!", status: false };
+          } else {
+            return { msg:objInsert, status: true };
+          }
+        } else {
+          this.emptyProductArrayAndProductInventory();
+          return { msg: "Signature not verified, Please try again or Make order on POD!", status: false };
+        }
+      } catch (error) {
+        return { msg: "Error verifying signature, Please try again later!", status: false };
+      }
+    } else {
+      this.emptyProductArrayAndProductInventory();
+      return { msg: "Payment Id not created, Please try again or Make order on POD!", status: false };
+    }
+  }
+  
 
 
   removeRedeemPoints() {

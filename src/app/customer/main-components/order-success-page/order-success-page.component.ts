@@ -55,7 +55,8 @@ export class OrderSuccessPageComponent implements OnInit {
       deliveryCharges:0,
       subtotal:0,
       total:0,
-      productCount:0
+      productCount:0,
+      couponApplied:false
     })
     this.router.navigateByUrl("/")
   }

@@ -318,7 +318,8 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
             deliveryCharges:0,
             subtotal:0,
             total:0,
-            productCount:0
+            productCount:0,
+            couponApplied:false
         })
         this.cartService.encryptLocalStorage([])
         window.location.reload()
@@ -843,7 +844,8 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
             deliveryCharges:0,
             subtotal:0,
             total:0,
-            productCount:0
+            productCount:0,
+            couponApplied:false
         })
 
         localStorage.clear()
@@ -964,7 +966,8 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
             deliveryCharges:0,
             subtotal:0,
             total:0,
-            productCount:0
+            productCount:0,
+            couponApplied:false
         })
         localStorage.clear()
         this.authService.updatePinCode(localStorage.getItem("pinCode"))
