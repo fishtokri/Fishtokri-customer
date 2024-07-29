@@ -1243,7 +1243,7 @@ export class CheckoutComponent implements OnInit {
       amount: objInsert.data.subTotal * 100,
       currency: "INR",
       receipt: "Fishtokri",
-      notes: [{"orderNumber":objInsert.data.number}],
+      notes: {"orderNumber":objInsert.data.number},
     };
     console.log("create razor pay order send data 1",dataOrder);
     
