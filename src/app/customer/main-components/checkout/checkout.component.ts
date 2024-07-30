@@ -1042,9 +1042,11 @@ export class CheckoutComponent implements OnInit {
     if (userCartStatus.status) {
  
     } else if(userCartStatus.status == false) {
+      this.emptyProductArrayAndProductInventory()
       this.toastr.error(userCartStatus.product,userCartStatus.msg)
       return
     }else{
+      this.emptyProductArrayAndProductInventory()
       this.toastr.error("Cart products details not found, Please try again!")
       return
     }
@@ -1204,10 +1206,10 @@ export class CheckoutComponent implements OnInit {
           this.sendWhatsappTemplate(objSendWhatsappMsg)
 
           //add razor pay validation
-          console.log("get order insert response",res);
+        
           
           const getRazorPayValidationStatus:any =await this.razorPayValidationFunction(res)
-          console.log("get value",getRazorPayValidationStatus);
+          // console.log("get value",getRazorPayValidationStatus);
          
 
           
@@ -1236,7 +1238,6 @@ export class CheckoutComponent implements OnInit {
 
 
   async razorPayValidationFunction(objInsert: any): Promise<{ msg: string, status: boolean }> {
-    console.log("get object", objInsert);
 
 
     let dataOrder = {
@@ -1250,7 +1251,7 @@ export class CheckoutComponent implements OnInit {
     try {
       const resrazorpayOrder = await this.service.razorpayOrder(dataOrder).toPromise();
 
-      console.log("get razor pay order id 2",resrazorpayOrder);
+      
       
       if (resrazorpayOrder.id) {
         const RozarpayOptions = {
@@ -1266,7 +1267,7 @@ export class CheckoutComponent implements OnInit {
                 // Handle success
                
                 let getOrderRes:any=result.msg
-                console.log('get order res 6',getOrderRes);
+               
                 if(getOrderRes.status || getOrderRes.data.paymentId != null || getOrderRes.data.razorpayOrderId != null){
                   let updateOnlinePaymentObject={
                     id:getOrderRes.data.id,
@@ -1275,11 +1276,12 @@ export class CheckoutComponent implements OnInit {
                     isPaid:true
                   }
                   
-                  console.log("update online payment status, with order and payment id");
+                 
                   this.couponService.checkUserOnlinePaymentValidation(updateOnlinePaymentObject).subscribe((res:any)=>{
-                    console.log("get online payment status update",res);
+                    
                   })
                 }else{
+                  this.toastr.warning('Please try later, server issue occurs!')
                   return
                 }
 
