@@ -1275,13 +1275,15 @@ export class CheckoutComponent implements OnInit {
                     paymentId:getOrderRes.data.razorpayOrderId,
                     isPaid:true
                   }
-                  
-                 
                   this.couponService.checkUserOnlinePaymentValidation(updateOnlinePaymentObject).subscribe((res:any)=>{
                     
                   })
                 }else{
-                  this.toastr.warning('Please try later, server issue occurs!')
+                  this.toastr.warning('Payment not verifyed, server issue occurs!')
+                  setTimeout(()=>{
+                    this.router.navigateByUrl("/checkout")
+                    location.reload()
+                  },1000)
                   return
                 }
 
