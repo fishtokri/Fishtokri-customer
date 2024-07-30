@@ -291,7 +291,7 @@ export class GlobalService {
         productCount:0,
         couponApplied:false
       })
-      this.toastrService.warning('Something went wrong, Please try later!')
+      this.toastrService.warning('Products not found, Please add products into the cart!')
     }
   )
    

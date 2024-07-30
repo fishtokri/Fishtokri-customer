@@ -1027,7 +1027,7 @@ export class CheckoutComponent implements OnInit {
     
     //when user total is zero 
     if(objInsert.totalAmount == 0 || objInsert.totalAmount == null || objInsert.totalAmount == undefined){
-      this.toastr.error("Something went wrong, Please try later! ")
+      this.toastr.error("Products not found, Please add products into the cart!")
       this.emptyProductArrayAndProductInventory()
       return
     }
