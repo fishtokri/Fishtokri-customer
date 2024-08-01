@@ -1187,6 +1187,10 @@ export class CheckoutComponent implements OnInit {
           }
 
 
+          this.couponService.updateProductQuantity(this.cartService.decryptStoreIdLocalStorage(), this.productInventory).subscribe((elem: any) => {
+          
+          })
+
           const resultString = this.productNameAndCount.map(objWhatsapp => `${objWhatsapp.name} x ${objWhatsapp.count}`).join(', ');
 
           let objSendWhatsappMsg = {
@@ -1210,10 +1214,6 @@ export class CheckoutComponent implements OnInit {
           
           const getRazorPayValidationStatus:any =await this.razorPayValidationFunction(res)
           // console.log("get value",getRazorPayValidationStatus);
-         
-
-          
- 
 
         } else if (res.status == false) {
           this.toastr.warning("Please add some product into cart!")
@@ -1246,7 +1246,7 @@ export class CheckoutComponent implements OnInit {
       receipt: "Fishtokri",
       notes: {"orderNumber":objInsert.data.number},
     };
-    console.log("create razor pay order send data 1",dataOrder);
+    // console.log("create razor pay order send data 1",dataOrder);
     
     try {
       const resrazorpayOrder = await this.service.razorpayOrder(dataOrder).toPromise();
@@ -1276,7 +1276,22 @@ export class CheckoutComponent implements OnInit {
                     isPaid:true
                   }
                   this.couponService.checkUserOnlinePaymentValidation(updateOnlinePaymentObject).subscribe((res:any)=>{
-                    
+                    if(res.status){
+                      this.service.calculatedValues.set(
+                        {
+                          subTotal:0,
+                          couponDiscount:0,
+                          reedemPoints:0,
+                          deliveryCharges:0,
+                          subtotal:0,
+                          total:0,
+                          productCount:0,
+                          couponApplied:false
+                        }
+                      )
+                      this.router.navigateByUrl('/order-success')
+                    }
+                   
                   })
                 }else{
                   this.toastr.warning('Payment not verifyed, server issue occurs!')
@@ -1287,24 +1302,7 @@ export class CheckoutComponent implements OnInit {
                   return
                 }
 
-                this.couponService.updateProductQuantity(this.cartService.decryptStoreIdLocalStorage(), this.productInventory).subscribe((elem: any) => {
-                  if (elem.message == 'Success') {
-                    this.service.calculatedValues.set(
-                      {
-                        subTotal:0,
-                        couponDiscount:0,
-                        reedemPoints:0,
-                        deliveryCharges:0,
-                        subtotal:0,
-                        total:0,
-                        productCount:0,
-                        couponApplied:false
-                      }
-                    )
-                    this.router.navigateByUrl('/order-success')
-                  }
-                })
-      
+
                 this.updateCoupon({
                   "customerId": this.cartService.decryptUserIdLocalStorage(),
                   "couponCode": this.isCouponApplied
