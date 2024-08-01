@@ -1212,8 +1212,8 @@ export class CheckoutComponent implements OnInit {
           //add razor pay validation
         
           
-          const getRazorPayValidationStatus:any =await this.razorPayValidationFunction(res)
-          // console.log("get value",getRazorPayValidationStatus);
+          await this.razorPayValidationFunction(res)
+          // console.log("get value------------>",getRazorPayValidationStatus);
 
         } else if (res.status == false) {
           this.toastr.warning("Please add some product into cart!")
@@ -1290,6 +1290,8 @@ export class CheckoutComponent implements OnInit {
                         }
                       )
                       this.router.navigateByUrl('/order-success')
+                    }else{
+                      this.toastr.warning('Payment status not updated, server issue occurs!')
                     }
                    
                   })
@@ -1333,17 +1335,17 @@ export class CheckoutComponent implements OnInit {
           },
           modal: {
             ondismiss: () => {
-              console.log('dismissed');
+              alert("Dear customer your order is placed, If you have any query please contact us at- 9220200100")
             },
           },
         };
   
         const successCallback = (paymentid: any) => {
-          console.log("Payment successfully happened", paymentid);
+          // console.log("Payment successfully happened", paymentid);
         };
   
         const failureCallback = (e: any) => {
-          console.log("Payment failed", e);
+          // console.log("Payment failed", e);
         };
   
         Razorpay.open(RozarpayOptions, successCallback, failureCallback);
@@ -1364,7 +1366,6 @@ export class CheckoutComponent implements OnInit {
         return { msg: "Order Id not created, Please try again or Make order on POD!", status: false };
       }
     } catch (error) {
-      console.error("Error during Razorpay process", error);
       this.emptyProductArrayAndProductInventory();
       return { msg: "Error during Razorpay process, Please try again later!", status: false };
     }
@@ -1373,7 +1374,7 @@ export class CheckoutComponent implements OnInit {
 
 
   async handleRazorpayResponse(respon: any, orderId: string, objInsert: any): Promise<{ msg: string, status: boolean }> {
-    console.log("get check order payment id 3",respon);
+    // console.log("get check order payment id 3",respon);
     
     if (respon.razorpay_payment_id) {
       let dataSignature = {
@@ -1383,7 +1384,7 @@ export class CheckoutComponent implements OnInit {
       };
       objInsert.data.razorpayOrderId = orderId;
       objInsert.data.paymentId = respon.razorpay_payment_id;
-      console.log("get order payment id 4",objInsert);
+      // console.log("get order payment id 4",objInsert);
       
       try {
         const resrazorpayVerifySignature = await this.service.razorpayVerifySignature(dataSignature).toPromise();
@@ -1402,6 +1403,7 @@ export class CheckoutComponent implements OnInit {
           return { msg: "Signature not verified, Please try again or Make order on POD!", status: false };
         }
       } catch (error) {
+        this.emptyProductArrayAndProductInventory();
         return { msg: "Error verifying signature, Please try again later!", status: false };
       }
     } else {

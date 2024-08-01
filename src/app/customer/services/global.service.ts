@@ -244,7 +244,7 @@ export class GlobalService {
     this.couponService.getCalculations(transformedObject).subscribe((res:any)=>{
      
       if(res.status){
-        console.log("get data start",res.warningMessage);
+        // console.log("get data start",res.warningMessage);
         let couponDiscountIsApply=res.warningMessage.couponDiscount.couponDiscountIsApply
         
         let resData:any={
@@ -254,7 +254,7 @@ export class GlobalService {
         }
 
         this.calculatedValues.set(resData)
-        console.log("get S",this.calculatedValues());
+        // console.log("get S",this.calculatedValues());
         
         if(res.warningMessage){
           if(res.warningMessage.couponDiscount.status){
@@ -275,12 +275,12 @@ export class GlobalService {
         }
 
       }else{
-        console.log("get W",this.calculatedValues());
+        // console.log("get W",this.calculatedValues());
         this.toastrService.warning('Something went wrong, Please try later!')
       }
     },
     (error:any)=>{
-      console.log("get E",error);
+      // console.log("get E",error);
       this.calculatedValues.set({
         subTotal:0,
         couponDiscount:0,
