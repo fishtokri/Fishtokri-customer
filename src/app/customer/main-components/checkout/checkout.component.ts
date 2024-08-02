@@ -1144,11 +1144,11 @@ export class CheckoutComponent implements OnInit {
           localStorage.setItem("redeemPointChecked","false")
 
         } else if (res.status == false) {
-          this.toastr.warning("Please add some product into cart!")
+          this.toastr.warning(res.message ? res.message : "Please add some product into cart!")
           this.emptyProductArrayAndProductInventory()
           return
         } else {
-          this.toastr.warning("Please try later, server issue occurs!")
+          this.toastr.warning(res.message ? res.message : "Please try later, server issue occurs!")
           this.emptyProductArrayAndProductInventory()
           return
         }
@@ -1216,11 +1216,11 @@ export class CheckoutComponent implements OnInit {
           // console.log("get value------------>",getRazorPayValidationStatus);
 
         } else if (res.status == false) {
-          this.toastr.warning("Please add some product into cart!")
+          this.toastr.warning(res.message ? res.message : "Please add some product into cart!")
           this.emptyProductArrayAndProductInventory()
           return
         } else {
-          this.toastr.warning("Please try later, server issue occurs!")
+          this.toastr.warning(res.message ? res.message : "Please try later, server issue occurs!")
           this.emptyProductArrayAndProductInventory()
           return
         }
