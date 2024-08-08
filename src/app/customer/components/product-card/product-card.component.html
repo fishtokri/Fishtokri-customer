@@ -10,7 +10,7 @@
           (click)="getProductDetails()"
         />
       </a>
-      <div class="discount" *ngIf="data.productDiscount != 0">
+      <div class="discount" *ngIf="data.productDiscount && data.productDiscount != 0">
         <p>{{ data.productDiscount }}% OFF</p>
       </div>
     </div>
