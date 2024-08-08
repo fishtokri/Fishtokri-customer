@@ -141,6 +141,9 @@ export class NewHomePageComponent implements OnInit{
     },
     nav: false
   }
+  catchForTheDayArrayLength: number = 0;
+  comboOffersLength:number=0;
+  bestSellersLength:number=0;
 
   constructor(private service: AuthService, private router: Router, private toastr: ToastrService, private categoryService: GlobalService,
     private meta: Meta, private readonly titleService: Title,private cartService: ProductCartService,) { }
@@ -209,6 +212,7 @@ export class NewHomePageComponent implements OnInit{
                     }))
                   }
                 })
+                this.comboOffersLength=this.comboOffers.length      
                 // console.log("**************",this.comboOffers)
               })
   
@@ -216,6 +220,7 @@ export class NewHomePageComponent implements OnInit{
                 this.bestSellers = item.data.map((elem: any) => {
                   return { ...elem, imagePath: elem.image, skuCode: elem.productSKU }
                 })
+                this.bestSellersLength=this.bestSellers.length
               })
   
               //20-02-2024 catch for the day
@@ -225,6 +230,7 @@ export class NewHomePageComponent implements OnInit{
                 this.catchForTheDayArray = item.freshCatchfortheDay.map((elem: any) => {
                   return { ...elem, imagePath: elem.image, skuCode: elem.productSKU }
                 })
+                this.catchForTheDayArrayLength=this.catchForTheDayArray.length
               })
   
               this.service.getHomeData(res.data).subscribe((res: any) => {

@@ -68,6 +68,7 @@ export class ProductPageComponent implements OnInit, AfterViewInit {
     },
     nav: false
   }
+  relatedProductsLength:number=0
 
   ngAfterViewInit() {
     $('.slider-for').slick({
@@ -196,6 +197,7 @@ export class ProductPageComponent implements OnInit, AfterViewInit {
                   "batchNumber": elem.batchNumber
                 }
               })
+              this.relatedProductsLength=this.relatedProducts.length
             })
           }
         })

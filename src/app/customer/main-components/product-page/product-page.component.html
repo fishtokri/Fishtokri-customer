@@ -358,7 +358,7 @@
 <!-- Product Left Sidebar End -->
 
 <!-- Best Seller Section Start -->
-<section class="blog-section you-may-alos-like" [hidden]="relatedProducts.length == 0">
+<section class="blog-section you-may-alos-like" *ngIf="relatedProductsLength != 0">
   <div class="container-fluid-lg">
     <div class="title">
       <h2>You May Also Like</h2>
