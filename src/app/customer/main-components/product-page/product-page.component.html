@@ -381,6 +381,52 @@
 </section>
 <!-- Best Seller Section End -->
 
+<!--comments sections start-->
+
+<section class="experience-module cs-section" *ngIf="productCommentsVisible">
+  <div class="container">
+    <div class="row">
+      <div class="title text-center">
+        <h2>Product Comments</h2>
+        <span class="title-leaf">
+          <img loading="lazy"  src="../assets/images/svg/fish.png" class="icon-width" />
+        </span>
+      </div>
+    </div>
+
+    <div class="row">
+      <div
+        class="col-xl-6 col-xxl-6 col-md-6 col-sm-12 mb-4"
+        *ngFor="let item of productComments"
+      >
+        <div class="feedbackCard">
+          <div class="cardHeader d-flex align-items-center">
+            <!-- <div class="avatar me-2">
+                            <img loading="lazy"  src="" alt="">
+                        </div> -->
+            <div class="content">
+              <h5>{{ item.username || "Unknown" }}</h5>
+            </div>
+          </div>
+          <div class="starRow mb-2">
+            <ngx-star-rating
+              class="d-flex justify-content-start star-rating"
+              [disabled]="true"
+              [(ngModel)]="item.ratings"
+              [id]="'rating'"
+            ></ngx-star-rating>
+          </div>
+          <div class="cardBody">
+            <p>{{ item.comments }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!--comments sections start-->
+
 <!-- Experience Section Starts -->
 <section class="experience-module pp-section">
   <div class="container-fluid-lg">
@@ -461,50 +507,6 @@
 </section>
 <!-- Experience Section Ends -->
 
-<!--comments sections start-->
 
-<section class="experience-module cs-section" *ngIf="productCommentsVisible">
-  <div class="container">
-    <div class="row">
-      <div class="title text-center">
-        <h2>Product Comments</h2>
-        <span class="title-leaf">
-          <img loading="lazy"  src="../assets/images/svg/fish.png" class="icon-width" />
-        </span>
-      </div>
-    </div>
-
-    <div class="row">
-      <div
-        class="col-xl-6 col-xxl-6 col-md-6 col-sm-12 mb-4"
-        *ngFor="let item of productComments"
-      >
-        <div class="feedbackCard">
-          <div class="cardHeader d-flex align-items-center">
-            <!-- <div class="avatar me-2">
-                            <img loading="lazy"  src="" alt="">
-                        </div> -->
-            <div class="content">
-              <h5>{{ item.username || "Unknown" }}</h5>
-            </div>
-          </div>
-          <div class="starRow mb-2">
-            <ngx-star-rating
-              class="d-flex justify-content-start star-rating"
-              [disabled]="true"
-              [(ngModel)]="item.ratings"
-              [id]="'rating'"
-            ></ngx-star-rating>
-          </div>
-          <div class="cardBody">
-            <p>{{ item.comments }}</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!--comments sections start-->
 
 <app-footer></app-footer>
