@@ -305,4 +305,16 @@ export class GlobalService {
   razorpayVerifySignature(data: any): Observable<any> {
     return this.http.post(this.baseURL + `/api/app/razorpayverifysignature`, data)
   }
+
+  //31-08-2024
+  getAllIndiaState(): Observable<any> {
+    return this.http.get(this.baseURL + `/api/app/state/AllState`)
+  }
+
+  getCitiesByStateId(stateId:any){
+    return this.http.get(this.baseURL + `/api/app/city/by-state/${stateId}`)
+  }
+
+
+
 }

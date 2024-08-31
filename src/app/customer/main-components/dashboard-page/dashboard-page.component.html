@@ -1193,7 +1193,7 @@
                
               <!--30-04-2024 add city from apis-->
               <select class="form-control" formControlName="city">
-                <option value="">Select City</option>
+                <option value="" disabled>Select City</option>
                 <option *ngFor="let city of citylist" [value]="city.name">
                   {{ city.name }}
                 </option>

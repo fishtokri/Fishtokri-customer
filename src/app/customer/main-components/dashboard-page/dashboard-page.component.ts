@@ -430,14 +430,11 @@ export class DashboardPageComponent implements OnInit {
   editAddress(edit: any) {
     //30-04-2024 added dyanamic state list
     this.getStateAndCities();
-    // console.log("get edit data", edit);
-    this.editRequestId = edit.id
-    // console.log("edit request id",this.editRequestId);
-    console.log(edit)
-
-    this.userinfo.patchValue({...edit, country : "India", state : "Maharashtra"})
-
-    this.editRequest = true;
+    setTimeout(()=>{
+      this.editRequestId = edit.id
+      this.userinfo.patchValue({...edit})
+      this.editRequest = true;
+    },1000)
 
 
   }
@@ -685,58 +682,29 @@ export class DashboardPageComponent implements OnInit {
 
   //30-04-2024 added dyanamic state list
   getStateAndCities(){
-    var headers = new Headers();
-    headers.append('X-CSCAPI-KEY', 'Y21qelgyakRacXFBdUF4OEVTWHl5eExFdzNMZDVEWmVtbkZ3QXBBRQ==');
+    this.service.getAllIndiaState().subscribe((resAllIndiaState:any)=>{
+      if(resAllIndiaState.items.length > 0){
+        this.statelist=resAllIndiaState.items
+        if (this.statelist.length > 0) {
+          this.getCities('Maharashtra');
+        } 
+      }else{
+        this.toastr.error("State not found")
+      }
+    })
 
-    var requestOptions: any = {
-      method: 'GET',
-      headers: headers,
-      redirect: 'follow',
-    };
-
-    fetch('https://api.countrystatecity.in/v1/countries/IN/states', requestOptions)
-      .then(response => response.text())
-      .then(result => this.statelist=JSON.parse(result)
-      )
-      .catch(error => 
-        console.log('error', error)
-        );
-
-        setTimeout(() => {
-          // console.log("get state list",this.statelist);
-          if (this.statelist.length > 0) {
-            this.getCities('Maharashtra');
-          } else {
-          }
-        }, 1500);
+       
   }
 
-  getCities(statecode:any){
-      // console.log('get State code', statecode);
-      var bac = this.statelist.filter((val: any) => {
-        return val.name.includes(statecode);
-      });
-  
-      var headers = new Headers();
-      headers.append('X-CSCAPI-KEY', 'Y21qelgyakRacXFBdUF4OEVTWHl5eExFdzNMZDVEWmVtbkZ3QXBBRQ==');
-  
-      var requestOptions: any = {
-        method: 'GET',
-        headers: headers,
-        redirect: 'follow',
-      };
-  
-      fetch(
-        `https://api.countrystatecity.in/v1/countries/IN/states/${bac[0]?.iso2}/cities`,
-        requestOptions
-      )
-        .then(response => response.text())
-        .then(result => {
-          this.citylist = JSON.parse(result);
-          this.citylist.sort((a:any, b:any) => a.name.localeCompare(b.name)); // Sort the citylist alphabetically
-          // console.log("get cities",this.citylist);
-        })
-        .catch(error => console.log('error', error));
+  getCities(stateName:any){
+      let getStateId=this.statelist.filter((ele:any)=>ele.name == stateName)
+      this.service.getCitiesByStateId(getStateId[0].id).subscribe((resCitiesByStateId:any)=>{
+        if(resCitiesByStateId.items.length > 0){
+          this.citylist=resCitiesByStateId.items
+        }else{
+          this.toastr.error("Cities not found")
+        }
+      })
   }
 
 
