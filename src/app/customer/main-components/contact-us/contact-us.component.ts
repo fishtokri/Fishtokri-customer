@@ -56,7 +56,6 @@ export class ContactUsComponent implements OnInit,OnDestroy{
       // console.log("get data",data);
       
       this.globalservice.addContactUs(data).subscribe((res:any)=>{
-        // console.log("get res--->",res);
         if(res){
           this.contactUsForm.reset()
           this.toastr.success("Fishtokri contact you soon!")
@@ -64,7 +63,15 @@ export class ContactUsComponent implements OnInit,OnDestroy{
           this.toastr.error("Contact us form not submited, please try later")
         }
         
-      })
+      },
+      (error: any) => {
+        if (error.status === 500 || error.error.message === "ModelState is not valid! See ValidationErrors for details.") {
+          this.toastr.error("Contact us form not submitted due to login creadentials. Please check your you are logged in.");
+        } else {
+          this.toastr.error("An error occurred. Please try again later.");
+        }
+      }
+    )
      
      
 
