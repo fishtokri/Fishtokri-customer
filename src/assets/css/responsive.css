@@ -24,7 +24,7 @@
         /* Optional: make sure it's fixed */
         left: 20px;
         /* Position from the left */
-        bottom: 20px;
+        bottom: 75px;
         /* Position from the bottom */
         z-index: 1000;
         /* Ensure it appears above other elements */
