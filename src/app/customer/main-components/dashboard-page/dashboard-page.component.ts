@@ -9,6 +9,7 @@ import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
 import { environment } from 'src/environments/environment.development';
 import { ProductCartService } from '../../services/product-cart.service';
+import { AnalyticsService } from '../../services/analytics.service';
 declare var $: any;
 
 @Component({
@@ -68,7 +69,8 @@ export class DashboardPageComponent implements OnInit {
     private datePipe: DatePipe,
     private meta: Meta,
     private readonly titleService: Title,
-    private cartService:ProductCartService
+    private cartService:ProductCartService,
+    private analyticsService:AnalyticsService
   ) {
 
     this.hidePen = true;
@@ -128,6 +130,7 @@ export class DashboardPageComponent implements OnInit {
 
 
   ngOnInit(): void {
+    this.analyticsService.logAnalyticsEvent("Dashboard Open")
     this.updateMetaTags()
 
     this.service.setSearchProduct("")
@@ -709,6 +712,9 @@ export class DashboardPageComponent implements OnInit {
 
 
 
+  tabClick(event:any){
+    this.analyticsService.logAnalyticsEvent(event)
+  }
 
 
 }

@@ -9,6 +9,7 @@ import { CouponService } from '../../services/coupon.service';
 import { ToastrService } from 'ngx-toastr';
 import { AuthService } from '../../services/auth.service';
 import { environment } from 'src/environments/environment.development';
+import { AnalyticsService } from '../../services/analytics.service';
 declare var $: any;
 
 @Component({
@@ -81,7 +82,9 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
     checkCategoryArrayLength: any;
     cDeliveryCharge:number=0;
 
-    constructor(private router: Router, private authService: AuthService, private toastr: ToastrService, private couponService: CouponService, private formBuilder: FormBuilder, private service: GlobalService, private cartService: ProductCartService, private renderer: Renderer2) {
+    constructor(private router: Router, private authService: AuthService, private toastr: ToastrService, private couponService: CouponService, private formBuilder: FormBuilder, private service: GlobalService, private cartService: ProductCartService, private renderer: Renderer2,
+        private analyticsService:AnalyticsService
+    ) {
         this.userinfo = this.formBuilder.group({
             phoneno: [''],
             otpno: [''],
@@ -648,6 +651,7 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
     }
 
     proceedOtp() {
+        this.analyticsService.logAnalyticsEvent('Procees Via OTP')
         // this.toastr.success("Otp Sent Successfully")
         this.optSend = true;
         this.loginMessage = 'An OTP has been sent to your Mobile Number'
@@ -890,7 +894,7 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
     }
 
     loginFunction() {
-
+        this.analyticsService.logAnalyticsEvent('Login Click')
         this.checkoutFlag = false
     }
 
@@ -901,6 +905,7 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
 
 
     goToCheckout() {
+        this.analyticsService.logAnalyticsEvent("Proceed to Checkout Click")
         // console.log("butto click",localStorage.getItem("productCart"));
 
         // let checkProductCount = JSON.parse(localStorage.getItem("productCart") || '')

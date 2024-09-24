@@ -8,6 +8,7 @@ import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
 import { environment } from 'src/environments/environment.development';
 import { ProductCartService } from '../services/product-cart.service';
+import { AnalyticsService } from '../services/analytics.service';
 declare var $: any;
 @Component({
   selector: 'app-new-home-page',
@@ -146,7 +147,7 @@ export class NewHomePageComponent implements OnInit{
   bestSellersLength:number=0;
 
   constructor(private service: AuthService, private router: Router, private toastr: ToastrService, private categoryService: GlobalService,
-    private meta: Meta, private readonly titleService: Title,private cartService: ProductCartService,) { }
+    private meta: Meta, private readonly titleService: Title,private cartService: ProductCartService,private analyticsService:AnalyticsService) { }
 
   textToCopy: string = "AUG10";
 
@@ -268,6 +269,7 @@ export class NewHomePageComponent implements OnInit{
   }
 
   getCategoryList(item: any) {
+    this.analyticsService.logAnalyticsEvent('Shop By Categories Search')
     this.categoryService.category.next(item.id)  //14-08-2023
     localStorage.setItem("category", item.id)
     this.router.navigateByUrl("/category")
