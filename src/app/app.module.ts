@@ -14,6 +14,9 @@ import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { DatePipe, HashLocationStrategy, LocationStrategy } from '@angular/common';
 import { SecurityInterceptor } from './_core/_interceptors/security.interceptor';
 import { LazyimgDirective } from './customer/services/lazyimg.directive';
+import { environment } from 'src/environments/environment';
+import { initializeApp } from "firebase/app";
+initializeApp(environment.firebase);
 @NgModule({
   declarations: [
     AppComponent,

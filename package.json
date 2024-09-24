@@ -37,6 +37,7 @@
     "crypto-js": "^4.1.1",
     "cssnano": "^7.0.4",
     "express": "^4.15.2",
+    "firebase": "^10.13.2",
     "html-to-pdfmake": "^2.4.22",
     "html2canvas": "^1.4.1",
     "jquery": "^3.7.0",
