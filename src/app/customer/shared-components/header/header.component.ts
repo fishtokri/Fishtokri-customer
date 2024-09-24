@@ -298,6 +298,7 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
     }
 
     getPinCode(event: any) {
+        this.analyticsService.logAnalyticsEvent("Pincode Change Request")
         this.authService.updatePinCode(event.value)
         document.getElementById("closeButn")?.click()
 
