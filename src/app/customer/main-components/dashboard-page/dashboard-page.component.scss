@@ -58,7 +58,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 15px;
-    background: linear-gradient(to right, #a1ffce, #faffd1);
+    background: linear-gradient(to right, #ff9684, #ffe3d1);
     border-radius: 10px;
     margin-bottom: 10px;
   }
@@ -67,7 +67,7 @@
     font-size: 1.2rem;
     font-weight: bold;
     color: #fff;
-    background: #28a745;
+    background: #f05343;
     padding: 10px;
     border-radius: 10px;
     min-width: 120px;
@@ -93,7 +93,7 @@
   .avail-now a {
     font-weight: bold;
     color: #fff;
-    background: #28a745;
+    background: #f05343;  //blue #0a4d8e  orange #f05343
     padding: 10px 15px;
     border-radius: 5px;
     text-decoration: none;
@@ -102,7 +102,7 @@
   }
 
   .recharge-card .avail-now a:hover {
-    background-color: blue;
+    background-color: #0a4d8e;
   }
 
   @media (max-width: 576px) {

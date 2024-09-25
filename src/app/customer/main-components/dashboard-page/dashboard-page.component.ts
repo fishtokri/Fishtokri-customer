@@ -736,6 +736,13 @@ export class DashboardPageComponent implements OnInit {
 
   buyNowClick(value:any){
     console.log("get recharge value",value)
+
+    let dataOrder = {
+      amount: value.rechargeAmount * 100,
+      currency: "INR",
+      receipt: "Fishtokri",
+      // notes: {"orderNumber":objInsert.data.number},
+    };
   }
 
 
