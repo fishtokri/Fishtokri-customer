@@ -315,6 +315,10 @@ export class GlobalService {
     return this.http.get(this.baseURL + `/api/app/city/by-state/${stateId}`)
   }
 
+  //25-09-2024 wallet
+  getAllWalletVouchers(): Observable<any> {
+    return this.http.get(this.baseURL + `/api/app/recharge-voucher`)
+  }
 
 
 }

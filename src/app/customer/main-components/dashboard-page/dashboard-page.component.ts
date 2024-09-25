@@ -60,6 +60,9 @@ export class DashboardPageComponent implements OnInit {
   statelist: any = [];
   citylist: any = [];
 
+  //25-09-2024
+  walletVouchersList:any=[]
+
   constructor(
     private formBuilder: FormBuilder,
     private router: Router,
@@ -199,6 +202,7 @@ export class DashboardPageComponent implements OnInit {
     this.orderHistoryCall()
 
 
+    this.getWalletVouchers()
   }
 
   orderHistoryCall() {
@@ -714,6 +718,24 @@ export class DashboardPageComponent implements OnInit {
 
   tabClick(event:any){
     this.analyticsService.logAnalyticsEvent(event)
+  }
+
+  //25-09-2024 wallet
+  getWalletVouchers(){
+    this.service.getAllWalletVouchers()
+    .toPromise()
+    .then((resWalletVouchers:any)=>{
+      if(resWalletVouchers.items.length > 0 ){
+        this.walletVouchersList=resWalletVouchers.items
+      }
+    })
+    .catch((error:any)=>{
+      // console.log("get error",error);
+    })
+  }
+
+  buyNowClick(value:any){
+    console.log("get recharge value",value)
   }
 
 

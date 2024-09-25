@@ -144,6 +144,23 @@
               </button>
             </li>
 
+            <!--wallet-->
+            <li class="nav-item" role="presentation">
+              <button
+                class="nav-link"
+                id="pills-wallet-tab"
+                data-bs-toggle="pill"
+                data-bs-target="#pills-wallet"
+                type="button"
+                role="tab"
+                aria-controls="pills-wallet"
+                aria-selected="false"
+                (click)="tabClick('Wallet Profile Details Click')"
+              >
+                <i data-feather="user"></i> Wallet
+              </button>
+            </li>
+
            
           </ul>
         </div>
@@ -263,7 +280,7 @@
                           alt=""
                         />
                         <div class="totle-detail">
-                          <h5>Wallet</h5>
+                          <h5>Wallet Money</h5>
                           <h3>
                             0
                           </h3>
@@ -821,6 +838,46 @@
               </div>
             </div>
 
+
+            <!--Wallet card-->
+            <div
+            class="tab-pane fade show"
+            id="pills-wallet"
+            role="tabpanel"
+            aria-labelledby="pills-wallet-tab"
+          >
+            <div class="dashboard-profile">
+              <div class="title">
+                <h2>Wallet Vouchers</h2>
+                <span class="title-leaf">
+                  <img loading="lazy" 
+                    src="../assets/images/svg/fish.png"
+                    class="icon-width"
+                  />
+                </span>
+              </div>
+
+             
+
+              <div class="profile-about dashboard-bg-box">
+                <div class="row">
+                  <div class="card-container" *ngFor="let wa of walletVouchersList">
+                    <h4 class="text-center">Get Upto {{wa.bonusPercentage}} % Extra Cash</h4>
+                    <div class="recharge-card">
+                      <div class="cashback">Get ₹{{wa.rechargeAmountWithBonus}} Cash</div>
+                      <div class="recharge-text">
+                        <p>Recharge with</p>
+                        <p>₹{{wa.rechargeAmount}}</p>
+                      </div>
+                      <div class="avail-now" (click)="buyNowClick(wa)">
+                        <a>BUY NOW</a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
            
           </div>
         </div>
