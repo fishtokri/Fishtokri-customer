@@ -64,7 +64,9 @@ export class DashboardPageComponent implements OnInit {
 
   //25-09-2024
   walletVouchersList:any=[]
-
+  razorPayUserInformation:any;
+  userWalletBalance:any=0;
+ 
   constructor(
     private formBuilder: FormBuilder,
     private router: Router,
@@ -134,6 +136,13 @@ export class DashboardPageComponent implements OnInit {
   redeemPoints: any
 
 
+  loadRazorpayScript() {
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    script.defer = true;
+    document.body.appendChild(script);
+  }
   ngOnInit(): void {
     this.analyticsService.logAnalyticsEvent("Dashboard Open")
     this.updateMetaTags()
@@ -205,6 +214,25 @@ export class DashboardPageComponent implements OnInit {
 
 
     this.getWalletVouchers()
+
+    this.loadRazorpayScript()
+
+    this.getUserWalletBalance()
+  }
+
+  getUserWalletBalance(){
+    this.service.getUserWalletBalance(this.cartService.decryptUserIdLocalStorage())
+    .toPromise()
+    .then((resUserWB:any)=>{
+      if(resUserWB.status){
+        this.userWalletBalance=resUserWB.walletBalance
+      }else{
+        this.toastr.warning('User wallet balance not found')
+      }
+    })
+    .catch((errorUserWB:any)=>{
+      console.log(errorUserWB)
+    })
   }
 
   orderHistoryCall() {
@@ -727,8 +755,8 @@ export class DashboardPageComponent implements OnInit {
     this.service.getAllWalletVouchers()
     .toPromise()
     .then((resWalletVouchers:any)=>{
-      if(resWalletVouchers.items.length > 0 ){
-        this.walletVouchersList=resWalletVouchers.items
+      if(resWalletVouchers.length > 0 ){
+        this.walletVouchersList=resWalletVouchers
       }
     })
     .catch((error:any)=>{
@@ -737,32 +765,39 @@ export class DashboardPageComponent implements OnInit {
   }
 
   async buyNowClick(value:any){
-    console.log("get recharge value",value)
-    if(value.voucherCode){
-      const body={
-        voucherCode:value.voucherCode,
-        userId:this.cartService.decryptUserIdLocalStorage()
+    this.razorPayUserInformation= JSON.parse(this.cartService.decryptLoginUserLocalStorage())
+    if(this.razorPayUserInformation.name != null && this.razorPayUserInformation.surname !== null && this.razorPayUserInformation.email != null && this.razorPayUserInformation.phoneNumber != null){
+      if(value.voucherCode){
+        const body={
+          voucherCode:value.voucherCode,
+          userId:this.cartService.decryptUserIdLocalStorage()
+        }
+        this.service.postInitiateRecharge(body)
+        .toPromise()
+        .then(async (resVocherOrderId:any)=>{
+          await this.razorPayValidationFunction(resVocherOrderId)
+        })
+        .catch((error:any)=>{
+          this.toastr.error(error.message)
+          return { msg: error.message, status: false };
+        })
       }
-      this.service.postInitiateRecharge(body)
-      .toPromise()
-      .then(async (resVocherOrderId:any)=>{
-        // await this.razorPayValidationFunction(resVocherOrderId)
-      })
-      .catch((error:any)=>{
-        console.log("error",error)
-        return { msg: error.message, status: false };
-      })
+
+    }else{
+      this.toastr.error("User information not found, please login again")
+      return 
     }
+
+   
     
   }
 
 
   async razorPayValidationFunction(objInsert: any): Promise<{ msg: string, status: boolean }> {
 
-    console.log("objInsert",objInsert);
     
     let dataOrder = {
-      amount: objInsert.rechargeAmount,
+      amount: objInsert.rechargeAmount * 100,
       currency: "INR",
       receipt: "Fishtokri",
       notes: {"orderNumber":objInsert.id},
@@ -770,11 +805,10 @@ export class DashboardPageComponent implements OnInit {
     // console.log("create razor pay order send data 1",dataOrder);
     
     try {
-      console.log("dataOrder",dataOrder)
+     
       const resrazorpayOrder = await this.service.razorpayOrder(dataOrder).toPromise();
-      console.log("resrazorpayOrder",resrazorpayOrder)
-      console.log("this.razorpayKey",this.razorpayKey);
-      
+     
+   
       
       if (resrazorpayOrder.id) {
         const RozarpayOptions = {
@@ -792,60 +826,33 @@ export class DashboardPageComponent implements OnInit {
                
                 let getOrderRes:any=result.msg
                
-                if(getOrderRes.status || getOrderRes.data.paymentId != null || getOrderRes.data.razorpayOrderId != null){
-                  let updateOnlinePaymentObject={
-                    id:getOrderRes.data.id,
-                    razorpayOrderId:getOrderRes.data.paymentId,
-                    paymentId:getOrderRes.data.razorpayOrderId,
-                    isPaid:true
-                  }
-                  this.couponService.checkUserOnlinePaymentValidation(updateOnlinePaymentObject).subscribe((res:any)=>{
-                    if(res.status){
-                      this.service.calculatedValues.set(
-                        {
-                          subTotal:0,
-                          couponDiscount:0,
-                          reedemPoints:0,
-                          deliveryCharges:0,
-                          subtotal:0,
-                          total:0,
-                          productCount:0,
-                          couponApplied:false
-                        }
-                      )
-                      this.router.navigateByUrl('/order-success')
-                    }else{
-                      this.toastr.warning('Payment status not updated, server issue occurs!')
-                    }
-                   
-                  })
+                
+                if(getOrderRes.data.razorpayPaymentId != null || getOrderRes.data.razorpayOrderId != null){
+                  this.toastr.success(getOrderRes.message)
+                  this.getUserWalletBalance()
                 }else{
-                  this.toastr.warning('Payment not verifyed, server issue occurs!')
-                  setTimeout(()=>{
-                    this.router.navigateByUrl("/checkout")
-                    location.reload()
-                  },1000)
-                  return
+                 
+                  this.toastr.warning( getOrderRes)
                 }
                 return {msg:result.msg, status:true}
               })
               .catch((error) => {
                 // Handle error
-                console.error(error.msg);
+             
                 return {msg:error.msg, status:false}
               });
           },
           prefill: {
-            name: "vishal pawar",
-            email:"vishalpawar@gmail.com",
-            phone: "9594774267",
+            name: this.razorPayUserInformation.name + " " + this.razorPayUserInformation.surname,
+            email:this.razorPayUserInformation.email,
+            phone: this.razorPayUserInformation.phoneNumber,
           },
           theme: {
             color: '#6466e3',
           },
           modal: {
             ondismiss: () => {
-              alert("Dear customer your order is placed, If you have any query please contact us at- 9220200100")
+              alert("If you have any query regarding wallet, please contact us at- 9220200100")
             },
           },
         };
@@ -882,41 +889,57 @@ export class DashboardPageComponent implements OnInit {
 
 
   async handleRazorpayResponse(respon: any, orderId: string, objInsert: any): Promise<{ msg: string, status: boolean }> {
-    console.log("get check order payment id 3",respon);
-    
-    if (respon.razorpay_payment_id) {
-      let dataSignature = {
-        orderId: orderId,
-        paymentId: respon.razorpay_payment_id,
-        signature: respon.razorpay_signature,
+   
+  
+    if (objInsert.id != null && respon.razorpay_order_id != null && respon.razorpay_payment_id) {
+      const updateWalletData = {
+        razorpayOrderId: respon.razorpay_order_id,
+        razorpayPaymentId: respon.razorpay_payment_id
       };
-      objInsert.data.razorpayOrderId = orderId;
-      objInsert.data.paymentId = respon.razorpay_payment_id;
-      console.log("dataSignature",dataSignature);
-      
+  
       try {
-        const resrazorpayVerifySignature = await this.service.razorpayVerifySignature(dataSignature).toPromise();
-        if (resrazorpayVerifySignature.isValid) {
-          if (!objInsert.data.paymentId) {
-         
-            return { msg: "Payment Unsuccessful, Payment Id not found, Please try later!", status: false };
-          } else if (!objInsert.data.razorpayOrderId) {
-         
-            return { msg: "Payment Unsuccessful, Order Id not found, Please try later!", status: false };
+        const resWalletUpdate: any = await this.service.WalletUpdate(objInsert.id, updateWalletData).toPromise();
+        if (resWalletUpdate.status) {
+          if (respon.razorpay_payment_id) {
+            let dataSignature = {
+              razorpayOrderId: orderId,
+              razorpayPaymentId: respon.razorpay_payment_id,
+              razorpaySignature: respon.razorpay_signature,
+            };
+            objInsert.razorpayOrderId = orderId;
+            objInsert.razorpayPaymentId = respon.razorpay_payment_id;
+           
+  
+            try {
+              const resrazorpayVerifySignature: any = await this.service.walletVerifySignature(dataSignature).toPromise();
+              if (resrazorpayVerifySignature.data.isValid) {
+               
+                if (!objInsert.razorpayPaymentId) {
+                  return { msg: "Payment Unsuccessful, Payment Id not found, Please try later!", status: false };
+                } else if (!objInsert.razorpayOrderId) {
+                  return { msg: "Payment Unsuccessful, Order Id not found, Please try later!", status: false };
+                } else {
+                  return { msg: resrazorpayVerifySignature, status: true };
+                }
+              } else {
+                return { msg: "Signature not verified, Please try again", status: false };
+              }
+            } catch (error) {
+              return { msg: "Error verifying signature, Please try again later!", status: false };
+            }
           } else {
-            return { msg:objInsert, status: true };
+            return { msg: "Payment Id not created, Please try again", status: false };
           }
         } else {
-      
-          return { msg: "Signature not verified, Please try again or Make order on POD!", status: false };
+          this.toastr.error('Wallet update request failed');
+          return { msg: "Wallet update request failed", status: false };
         }
-      } catch (error) {
-    
-        return { msg: "Error verifying signature, Please try again later!", status: false };
+      } catch (errorWallet) {
+        this.toastr.error('Wallet update request response failed');
+        return { msg: "Error during wallet update", status: false };
       }
     } else {
-  
-      return { msg: "Payment Id not created, Please try again or Make order on POD!", status: false };
+      return { msg: "Order Id, Razorpay Payment Id, Razorpay Order Id not found, Please try again or Make order on POD!", status: false };
     }
   }
 

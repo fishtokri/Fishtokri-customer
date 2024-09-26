@@ -282,7 +282,7 @@
                         <div class="totle-detail">
                           <h5>Wallet Money</h5>
                           <h3>
-                            0
+                            {{userWalletBalance}}
                           </h3>
                         </div>
                       </div>
@@ -861,11 +861,11 @@
 
               <div class="profile-about dashboard-bg-box">
                 <div class="row">
-                  <div class="card-container" *ngFor="let wa of walletVouchersList">
-                    <h4 class="text-center">Get Upto {{wa.bonusPercentage}} % Extra Wallet Money</h4>
+                  <div class="card-container wallet-card" *ngFor="let wa of walletVouchersList">
+                    <h4 class="extra-money ">Get Upto {{wa.bonusPercentage}} % Extra Wallet Money</h4>
                     <div class="recharge-card">
                       <div class="cashback">Get ₹{{wa.rechargeAmountWithBonus}} Wallet Money</div>
-                      <div class="recharge-text">
+                      <div class="recharge-text px-2">
                         <p>Recharge with</p>
                         <p>₹{{wa.rechargeAmount}}</p>
                       </div>

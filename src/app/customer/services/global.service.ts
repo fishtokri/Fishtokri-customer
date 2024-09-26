@@ -317,12 +317,23 @@ export class GlobalService {
 
   //25-09-2024 wallet
   getAllWalletVouchers(): Observable<any> {
-    return this.http.get(this.baseURL + `/api/app/recharge-voucher`)
+    return this.http.get(this.baseURL + `/api/app/isavailable-recharge-voucher`)
   }
 
   postInitiateRecharge(body:any): Observable<any> {
     return this.http.post(this.baseURL + `/api/app/recharge-voucher/initiate-recharge`,body)
   }
 
+  walletVerifySignature(data: any): Observable<any> {
+    return this.http.post(this.baseURL + `/api/app/recharge-voucher/complete-recharge`, data)
+  }
+
+  WalletUpdate(id:any,data: any): Observable<any> {
+    return this.http.post(this.baseURL + `/api/app/recharge-voucher/update-razorpayOrderId/${id}`, data)
+  }
+
+  getUserWalletBalance(id:any): Observable<any> {
+    return this.http.get(this.baseURL + `/api/app/wallet-balance/get-wallet-balance?userId=${id}`)
+  }
 
 }

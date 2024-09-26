@@ -58,7 +58,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 15px;
-    background: linear-gradient(to right, #ff9684, #ffe3d1);
+    background: linear-gradient(to right, #0a4d8ead, #fff);
     border-radius: 10px;
     margin-bottom: 10px;
   }
@@ -67,7 +67,7 @@
     font-size: 1.2rem;
     font-weight: bold;
     color: #fff;
-    background: #f05343;
+    background: #0a4d8e;
     padding: 10px;
     border-radius: 10px;
     min-width: 120px;
@@ -93,7 +93,7 @@
   .avail-now a {
     font-weight: bold;
     color: #fff;
-    background: #f05343;  //blue #0a4d8e  orange #f05343
+    background: #0a4d8e;  //blue #0a4d8e  orange #f05343
     padding: 10px 15px;
     border-radius: 5px;
     text-decoration: none;
@@ -124,5 +124,13 @@
       margin: 0;
     }
   }
-
+.extra-money{
+  text-align: center;
+  font-weight: 600;
+  padding-bottom: 10px;
+  color: #0a4d8e;
+}
+.wallet-card{
+  margin: 10px 2px !important;
+}
 //wallet css
