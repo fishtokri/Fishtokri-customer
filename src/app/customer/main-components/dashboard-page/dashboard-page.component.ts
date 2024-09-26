@@ -11,6 +11,7 @@ import { environment } from 'src/environments/environment.development';
 import { ProductCartService } from '../../services/product-cart.service';
 import { AnalyticsService } from '../../services/analytics.service';
 declare var $: any;
+declare var Razorpay: any;
 
 @Component({
   selector: 'app-dashboard-page',
@@ -55,6 +56,7 @@ export class DashboardPageComponent implements OnInit {
   ratingProductSKU: any;
 
   baseUrl=environment.apiUrl
+  razorpayKey=environment.razorpaykey;
 
   //30-04-2024 add city and state
   statelist: any = [];
@@ -734,16 +736,197 @@ export class DashboardPageComponent implements OnInit {
     })
   }
 
-  buyNowClick(value:any){
+  async buyNowClick(value:any){
     console.log("get recharge value",value)
+    if(value.voucherCode){
+      const body={
+        voucherCode:value.voucherCode,
+        userId:this.cartService.decryptUserIdLocalStorage()
+      }
+      this.service.postInitiateRecharge(body)
+      .toPromise()
+      .then(async (resVocherOrderId:any)=>{
+        // await this.razorPayValidationFunction(resVocherOrderId)
+      })
+      .catch((error:any)=>{
+        console.log("error",error)
+        return { msg: error.message, status: false };
+      })
+    }
+    
+  }
 
+
+  async razorPayValidationFunction(objInsert: any): Promise<{ msg: string, status: boolean }> {
+
+    console.log("objInsert",objInsert);
+    
     let dataOrder = {
-      amount: value.rechargeAmount * 100,
+      amount: objInsert.rechargeAmount,
       currency: "INR",
       receipt: "Fishtokri",
-      // notes: {"orderNumber":objInsert.data.number},
+      notes: {"orderNumber":objInsert.id},
     };
+    // console.log("create razor pay order send data 1",dataOrder);
+    
+    try {
+      console.log("dataOrder",dataOrder)
+      const resrazorpayOrder = await this.service.razorpayOrder(dataOrder).toPromise();
+      console.log("resrazorpayOrder",resrazorpayOrder)
+      console.log("this.razorpayKey",this.razorpayKey);
+      
+      
+      if (resrazorpayOrder.id) {
+        const RozarpayOptions = {
+          description: 'Thank You For Ordering for FishTokri.',
+          currency: 'INR',
+          name: 'Fish Tokri',
+          key: this.razorpayKey,
+          image: './assets/images/logo/favicon.png',
+          order_id: resrazorpayOrder.id,
+          handler: (respon: any) => {
+            console.log("respon",respon,"resrazorpayOrder.id",resrazorpayOrder.id,"objInsert",objInsert)
+            this.handleRazorpayResponse(respon, resrazorpayOrder.id, objInsert)
+              .then((result) => {
+                // Handle success
+               
+                let getOrderRes:any=result.msg
+               
+                if(getOrderRes.status || getOrderRes.data.paymentId != null || getOrderRes.data.razorpayOrderId != null){
+                  let updateOnlinePaymentObject={
+                    id:getOrderRes.data.id,
+                    razorpayOrderId:getOrderRes.data.paymentId,
+                    paymentId:getOrderRes.data.razorpayOrderId,
+                    isPaid:true
+                  }
+                  this.couponService.checkUserOnlinePaymentValidation(updateOnlinePaymentObject).subscribe((res:any)=>{
+                    if(res.status){
+                      this.service.calculatedValues.set(
+                        {
+                          subTotal:0,
+                          couponDiscount:0,
+                          reedemPoints:0,
+                          deliveryCharges:0,
+                          subtotal:0,
+                          total:0,
+                          productCount:0,
+                          couponApplied:false
+                        }
+                      )
+                      this.router.navigateByUrl('/order-success')
+                    }else{
+                      this.toastr.warning('Payment status not updated, server issue occurs!')
+                    }
+                   
+                  })
+                }else{
+                  this.toastr.warning('Payment not verifyed, server issue occurs!')
+                  setTimeout(()=>{
+                    this.router.navigateByUrl("/checkout")
+                    location.reload()
+                  },1000)
+                  return
+                }
+                return {msg:result.msg, status:true}
+              })
+              .catch((error) => {
+                // Handle error
+                console.error(error.msg);
+                return {msg:error.msg, status:false}
+              });
+          },
+          prefill: {
+            name: "vishal pawar",
+            email:"vishalpawar@gmail.com",
+            phone: "9594774267",
+          },
+          theme: {
+            color: '#6466e3',
+          },
+          modal: {
+            ondismiss: () => {
+              alert("Dear customer your order is placed, If you have any query please contact us at- 9220200100")
+            },
+          },
+        };
+  
+        const successCallback = (paymentid: any) => {
+          // console.log("Payment successfully happened", paymentid);
+        };
+  
+        const failureCallback = (e: any) => {
+          // console.log("Payment failed", e);
+        };
+  
+        Razorpay.open(RozarpayOptions, successCallback, failureCallback);
+  
+        // Return a promise that resolves when Razorpay completes the payment flow
+        return new Promise((resolve, reject) => {
+          RozarpayOptions.handler = async (respon: any) => {
+            try {
+              const result = await this.handleRazorpayResponse(respon, resrazorpayOrder.id, objInsert);
+              resolve(result);
+            } catch (error) {
+              reject(error);
+            }
+          };
+        });
+      } else {
+        return { msg: "Order Id not created, Please try again or Make order on POD!", status: false };
+      }
+    } catch (error) {
+      return { msg: "Error during Razorpay process, Please try again later!", status: false };
+    }
   }
+
+
+
+  async handleRazorpayResponse(respon: any, orderId: string, objInsert: any): Promise<{ msg: string, status: boolean }> {
+    console.log("get check order payment id 3",respon);
+    
+    if (respon.razorpay_payment_id) {
+      let dataSignature = {
+        orderId: orderId,
+        paymentId: respon.razorpay_payment_id,
+        signature: respon.razorpay_signature,
+      };
+      objInsert.data.razorpayOrderId = orderId;
+      objInsert.data.paymentId = respon.razorpay_payment_id;
+      console.log("dataSignature",dataSignature);
+      
+      try {
+        const resrazorpayVerifySignature = await this.service.razorpayVerifySignature(dataSignature).toPromise();
+        if (resrazorpayVerifySignature.isValid) {
+          if (!objInsert.data.paymentId) {
+         
+            return { msg: "Payment Unsuccessful, Payment Id not found, Please try later!", status: false };
+          } else if (!objInsert.data.razorpayOrderId) {
+         
+            return { msg: "Payment Unsuccessful, Order Id not found, Please try later!", status: false };
+          } else {
+            return { msg:objInsert, status: true };
+          }
+        } else {
+      
+          return { msg: "Signature not verified, Please try again or Make order on POD!", status: false };
+        }
+      } catch (error) {
+    
+        return { msg: "Error verifying signature, Please try again later!", status: false };
+      }
+    } else {
+  
+      return { msg: "Payment Id not created, Please try again or Make order on POD!", status: false };
+    }
+  }
+
+
+
+
+  
+
+
+ 
 
 
 }

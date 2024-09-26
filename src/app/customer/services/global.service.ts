@@ -320,5 +320,9 @@ export class GlobalService {
     return this.http.get(this.baseURL + `/api/app/recharge-voucher`)
   }
 
+  postInitiateRecharge(body:any): Observable<any> {
+    return this.http.post(this.baseURL + `/api/app/recharge-voucher/initiate-recharge`,body)
+  }
+
 
 }
