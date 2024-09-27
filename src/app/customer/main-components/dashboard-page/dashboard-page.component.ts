@@ -766,7 +766,8 @@ export class DashboardPageComponent implements OnInit {
 
   async buyNowClick(value:any){
     this.razorPayUserInformation= JSON.parse(this.cartService.decryptLoginUserLocalStorage())
-    if(this.razorPayUserInformation.name != null && this.razorPayUserInformation.surname !== null && this.razorPayUserInformation.email != null && this.razorPayUserInformation.phoneNumber != null){
+    console.log("razorPayUserInformation",this.razorPayUserInformation)
+    if(this.razorPayUserInformation.name != null && this.razorPayUserInformation.email != null && this.razorPayUserInformation.phoneNumber != null){
       if(value.voucherCode){
         const body={
           voucherCode:value.voucherCode,
@@ -843,7 +844,7 @@ export class DashboardPageComponent implements OnInit {
               });
           },
           prefill: {
-            name: this.razorPayUserInformation.name + " " + this.razorPayUserInformation.surname,
+            name: this.razorPayUserInformation.name,
             email:this.razorPayUserInformation.email,
             phone: this.razorPayUserInformation.phoneNumber,
           },
