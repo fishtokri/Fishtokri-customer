@@ -504,17 +504,26 @@ export class CheckoutComponent implements OnInit {
           this.showWallet=false;
         }else{
           this.showWallet=true;
+          if(this.paymentModeType  == "Wallet"){
+            window.location.reload()
+          }
         }
       }else{
         this.showWallet=true;
         this.userWalletBalance=0
+        if(this.paymentModeType  == "Wallet"){
+          window.location.reload()
+        }
         // this.toastr.warning('User wallet balance not found')
       }
     })
     .catch((errorUserWB:any)=>{
       console.log(errorUserWB)
+      if(this.paymentModeType  == "Wallet"){
+        window.location.reload()
+      }
     })
-    },3000)
+    },2000)
   }
 
   showAllCards(){
@@ -698,7 +707,6 @@ export class CheckoutComponent implements OnInit {
   }
 
   decrementCount(id: any, count: any) {
-
     this.cartService.decrementProductCount(id, count - 1)
     this.couponDiscount = 0
     this.redeemPoint = false
@@ -1953,6 +1961,7 @@ export class CheckoutComponent implements OnInit {
 
   //12-07-2024
   callMainFunction(){
+    this.getUserWalletBalance()
     this.analyticsService.logAnalyticsEvent('Coupon Apply Use')
     setTimeout(()=>{
       let calculationObject={
