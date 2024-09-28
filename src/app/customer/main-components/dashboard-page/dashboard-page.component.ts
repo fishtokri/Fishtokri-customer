@@ -227,7 +227,7 @@ export class DashboardPageComponent implements OnInit {
       if(resUserWB.status){
         this.userWalletBalance=resUserWB.walletBalance
       }else{
-        this.toastr.warning('User wallet balance not found')
+        // this.toastr.warning('User wallet balance not found')
       }
     })
     .catch((errorUserWB:any)=>{
@@ -767,7 +767,7 @@ export class DashboardPageComponent implements OnInit {
   async buyNowClick(value:any){
     this.razorPayUserInformation= JSON.parse(this.cartService.decryptLoginUserLocalStorage())
     console.log("razorPayUserInformation",this.razorPayUserInformation)
-    if(this.razorPayUserInformation.name != null && this.razorPayUserInformation.email != null && this.razorPayUserInformation.phoneNumber != null){
+    if(this.razorPayUserInformation.email != null && this.razorPayUserInformation.phoneNumber != null){
       if(value.voucherCode){
         const body={
           voucherCode:value.voucherCode,
@@ -844,7 +844,7 @@ export class DashboardPageComponent implements OnInit {
               });
           },
           prefill: {
-            name: this.razorPayUserInformation.name,
+            name: this.razorPayUserInformation.phoneNumber,
             email:this.razorPayUserInformation.email,
             phone: this.razorPayUserInformation.phoneNumber,
           },
