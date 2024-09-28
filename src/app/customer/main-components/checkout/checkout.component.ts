@@ -110,6 +110,9 @@ export class CheckoutComponent implements OnInit {
   cTotalAmount:number=0;
   checkedPresentDate:boolean=true;
 
+  userWalletBalance:any=0;
+  showWallet:boolean=true;
+
   constructor(
     private formBuilder: FormBuilder,
     private addressService: AddressService,
@@ -485,6 +488,33 @@ export class CheckoutComponent implements OnInit {
 
     //12-07-2024 call main function for get calculation
     this.callMainFunction()
+
+    this.getUserWalletBalance()
+  }
+
+
+  getUserWalletBalance(){  
+    setTimeout(()=>{
+      this.service.getUserWalletBalance(this.cartService.decryptUserIdLocalStorage())
+    .toPromise()
+    .then((resUserWB:any)=>{
+      if(resUserWB.status){
+        this.userWalletBalance=resUserWB.walletBalance
+        if(this.userWalletBalance >= this.cTotalAmount){
+          this.showWallet=false;
+        }else{
+          this.showWallet=true;
+        }
+      }else{
+        this.showWallet=true;
+        this.userWalletBalance=0
+        // this.toastr.warning('User wallet balance not found')
+      }
+    })
+    .catch((errorUserWB:any)=>{
+      console.log(errorUserWB)
+    })
+    },3000)
   }
 
   showAllCards(){
@@ -912,6 +942,8 @@ export class CheckoutComponent implements OnInit {
       this.analyticsService.logAnalyticsEvent("POD Order")
     }else if(this.paymentModeType == "Online"){
       this.analyticsService.logAnalyticsEvent("Online Order")
+    }else if(this.paymentModeType == "Wallet"){
+      this.analyticsService.logAnalyticsEvent("Wallet Order")
     }else{
       this.analyticsService.logAnalyticsEvent("POD Order")
     }
@@ -1167,8 +1199,105 @@ export class CheckoutComponent implements OnInit {
           return
         }
       })
-    } else if (this.paymentModeType == "Online") {
+    }else if(this.paymentModeType == "Wallet"){
+      objInsert.isPaid=true
+      objInsert.paymentMode="Wallet"    
+      this.couponService.insertOrder(objInsert).subscribe((res: any) => {
+        if (res.status == true) {
+          if (this.logic) {
+                let getLocalUserId = this.cartService.decryptUserIdLocalStorage()
+                //Get user all redeem info and totalamout
+                this.couponService.getUserRedeemPoint(getLocalUserId).subscribe((resUST: any) => {
+                  if (resUST.status) {
+                    let dataTable={
+                      "customerId":getLocalUserId,
+                      "redeemPoint":resUST.userFinalRedeemPoint
+                    }
+                    //Add redeem points 1st in table
+                    this.couponService.CheckredeemPoints(dataTable).subscribe((resCDP: any) => {
+                      if(resCDP.status){
+                        let addRedeemPointsUser = resUST.userFinalRedeemPoint
+                        //Update user redeem points
+                        this.couponService.putUserRedeemPoint(getLocalUserId, addRedeemPointsUser).subscribe((resARP: any) => {
+                          if(resARP.status){
 
+                          }else{
+                            this.toastr.warning("User redeem points not added!")
+                          }
+                        })
+                      }else{
+                        this.toastr.warning("Redeem points not added!")
+                      }
+                    })
+                  
+                  } else {
+                    this.toastr.warning("User redeem points not get!")
+                  }
+                })
+          }
+          
+          const resultString = this.productNameAndCount.map(objWhatsapp => `${objWhatsapp.name} x ${objWhatsapp.count}`).join(', ');
+
+          let objSendWhatsappMsg = {
+            phone: this.getAddressValue.phoneNo,
+            name: this.getAddressValue.customerName,
+            deliveryDate: this.datepipe.transform(this.selectedDate, 'yyyy-MM-dd'),
+            deliveryTime: this.selectedSlot,
+            address: this.getAddressValue.addressLine1 + ' ' + this.getAddressValue.addressLine2 + ' ' + this.getAddressValue.area + ' ' + this.getAddressValue.city + ' ' + this.getAddressValue.pinCode,
+            city: this.getAddressValue.city,
+            products: resultString,
+            //roundup price value for whatsapp message
+            price: Math.ceil(this.service.calculatedValues().total),
+            paymentMethod: "Payment by Wallet",
+            orderNumber:res.data.number
+          }
+
+          this.sendWhatsappTemplate(objSendWhatsappMsg)
+
+
+          this.couponService.updateProductQuantity(this.cartService.decryptStoreIdLocalStorage(), this.productInventory).subscribe((elem: any) => {
+            if (elem.message == 'Success') {
+              this.service.calculatedValues.set(
+                {
+                  subTotal:0,
+                  couponDiscount:0,
+                  reedemPoints:0,
+                  deliveryCharges:0,
+                  subtotal:0,
+                  total:0,
+                  productCount:0,
+                  couponApplied:false
+                }
+              )
+              this.router.navigateByUrl('/order-success')
+            }
+
+          })
+          this.updateCoupon({
+            "customerId": this.cartService.decryptUserIdLocalStorage(),
+            "couponCode": this.isCouponApplied
+          })
+
+          localStorage.setItem("orderId", res['data'].id)
+          this.cartService.setOrderData()
+          this.cartService.orderSuccess()
+          
+          //after success remove apply coupon
+          localStorage.removeItem("appliedCouponCode")
+          localStorage.setItem("redeemPointChecked","false")
+
+        } else if (res.status == false) {
+          this.toastr.warning(res.msg ? res.msg : "Please add some product into cart!")
+          this.emptyProductArrayAndProductInventory()
+          return
+        } else {
+          this.toastr.warning(res.msg ? res.msg : "Please try later, server issue occurs!")
+          this.emptyProductArrayAndProductInventory()
+          return
+        }
+      })
+    }
+    else if (this.paymentModeType == "Online") {
       this.couponService.insertOrder(objInsert).subscribe(async (res: any) => {
         if (res.status == true) {
           if (this.logic) {

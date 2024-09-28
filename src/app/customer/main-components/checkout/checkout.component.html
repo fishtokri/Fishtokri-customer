@@ -333,6 +333,32 @@
                                                 </div>
                                             </div>
 
+                                            <div class="accordion-item" [hidden]="showWallet">
+                                                <div class="accordion-header" id="flush-headingFive">
+                                                    <div class="accordion-button collapsed" data-bs-toggle="collapse"
+                                                        data-bs-target="#flush-collapsewallet">
+                                                        <div class="custom-form-check form-check mb-0">
+                                                            <label class="form-check-label" for="wallet"><input
+                                                                    class="form-check-input mt-0" type="radio"
+                                                                    value="Wallet" name="flexRadioDefault" id="wallet"
+                                                                    (change)="paymentMode($event)">Pay Using Wallet</label>
+                                                        </div>
+
+
+                                                    </div>
+                                                    <div id="flush-collapsewallet" class="accordion-collapse collapse"
+                                                        data-bs-parent="#accordionFlushExample">
+                                                        <div class="accordion-body">
+                                                            <!--15-04-2024 remove message from-->
+                                                            <p class="cod-review">
+                                                                Pay seamlessly with your wallet!
+                                                                <!-- <a href="javascript:void(0)">Know more.</a> -->
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
                                         </div>
                                     </div>
                                 </div>

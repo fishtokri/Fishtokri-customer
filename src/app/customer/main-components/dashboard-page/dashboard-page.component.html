@@ -1940,7 +1940,8 @@
                 </li>
                 <li class="mb-3">
                   <h4>Payment</h4>
-                  <h5>{{ orderDetails?.paymentType == "POD" ? "POD" : "ONLINE" }}</h5>
+                  <!-- <h5>{{ orderDetails?.paymentType == "POD" ? "POD" : "ONLINE" }}</h5> -->
+                  <h5>{{ orderDetails?.paymentType}}</h5>
                 </li>
                 <li class="mb-3" *ngIf="orderDetails?.paymentId">
                   <h4>Payment Id</h4>
