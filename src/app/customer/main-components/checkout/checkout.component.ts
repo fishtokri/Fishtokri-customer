@@ -1006,6 +1006,8 @@ export class CheckoutComponent implements OnInit {
   async placeOrder() {
     this.analyticsService.logAnalyticsEvent("Place Order")
     
+
+    this.productNameAndCount=[]
     this.cartItems.map((res: any) => {
 
       this.productNameAndCount.push({ name: res.productName, count: res.count })
@@ -1027,9 +1029,11 @@ export class CheckoutComponent implements OnInit {
         this.productArray.push({ productAndProdMappId: res.productAndProMapp, productQuantity: res.count, batchNumber:res.batchNumber ? res.batchNumber: null, productPrice:res.price ? res.price: null, productName: res.productName ? res.productName: null, ignoreQ: res.quantity ? res.quantity: null})
         this.productInventory.push({ "quantity": res.count, "skuCode": res.skuCode, "batchNumber":res.batchNumber ? res.batchNumber:null })
       }
+
+     
+      
     
     })
-
     
     //Insert order object
     let objInsert = {
