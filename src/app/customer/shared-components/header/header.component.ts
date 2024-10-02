@@ -82,6 +82,10 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
     checkCategoryArrayLength: any;
     cDeliveryCharge:number=0;
 
+    //login using password
+    loginUsingPasswordBoolean: boolean = true;
+    showLoginUsingPasswordBoolean: boolean = false;
+
     constructor(private router: Router, private authService: AuthService, private toastr: ToastrService, private couponService: CouponService, private formBuilder: FormBuilder, private service: GlobalService, private cartService: ProductCartService, private renderer: Renderer2,
         private analyticsService:AnalyticsService
     ) {
@@ -603,6 +607,8 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
             if (data.key == "Enter") {
                 this.proceedOtp()
             }
+
+            this.showLoginUsingPasswordBoolean=true;
         } else if (this.phoneNO.length === 0) {
             //back to proceed
             this.votp = false;
@@ -615,8 +621,9 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
             document.getElementById("btn-PVO")?.classList.add('btn-inactive')
             let btnone = document.getElementById('btn-PVO') as HTMLElement;
             btnone.setAttribute('disabled', 'true');
-
-
+            
+            this.showLoginUsingPasswordBoolean=false;
+            this.loginUsingPasswordBoolean=true;
         } else {
             //back to proceed
             this.votp = false;
@@ -629,6 +636,9 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
             document.getElementById("btn-PVO")?.classList.add('btn-inactive')
             let btnone = document.getElementById('btn-PVO') as HTMLElement;
             btnone.setAttribute('disabled', 'true');
+
+            this.showLoginUsingPasswordBoolean=false;
+            this.loginUsingPasswordBoolean=true;
         }
     }
 
@@ -652,6 +662,9 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
     }
 
     proceedOtp() {
+        
+        this.showLoginUsingPasswordBoolean=false;
+
         this.analyticsService.logAnalyticsEvent('Procees Via OTP')
         // this.toastr.success("Otp Sent Successfully")
         this.optSend = true;
@@ -1009,8 +1022,14 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
     }
 
 
+    //login using password
+    loginUsingPassword(){
+        this.showLoginUsingPasswordBoolean=false;
+        this.loginUsingPasswordBoolean=false;
+    }
+
+    loginPasswordForgot(){
+
+    }
+
 }
-
-
-
-

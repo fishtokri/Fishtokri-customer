@@ -974,6 +974,27 @@
               />
             </div>
           </div>
+          <div class="mb-2 d-flex justify-content-between" >
+            <label for="recipient-name" class="form-label" *ngIf="showLoginUsingPasswordBoolean"><a class="cpointer" (click)="loginUsingPassword()">Login Using Password</a></label>
+            <label for="recipient-name" class="form-label" *ngIf="showLoginUsingPasswordBoolean"><a class="cpointer" (click)="loginPasswordForgot()">Forgot Password</a></label>
+          </div>
+          <div class="mb-3" [hidden]="loginUsingPasswordBoolean">
+            <label for="recipient-name" class="form-label">Password Verification</label>
+            <div class="input-container">
+              <span class="icon">
+                <img loading="lazy"  src="../../../../assets/icons/otp.svg" alt="otpimg" />
+              </span>
+              <input
+                class="form-control input-field"
+                maxlength="4"
+                placeholder="Enter Password"
+                name="password_number"
+              />
+            </div>
+          </div>
+          <div class="mb-3" [hidden]="loginUsingPasswordBoolean">
+            <button class="btn btn-active">Proceed via Password</button>
+          </div>
           <div class="mb-3" *ngIf="!pViaOtp">
             <label for="recipient-name" class="form-label"
               >OTP Verification</label
@@ -1004,7 +1025,7 @@
               >
             </div>
           </div>
-          <div class="mb-3" *ngIf="pViaOtp">
+          <div class="mb-3" *ngIf="pViaOtp" [hidden]="!loginUsingPasswordBoolean">
             <button
               class="btn btn-inactive"
               id="btn-PVO"
