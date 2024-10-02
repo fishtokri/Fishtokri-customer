@@ -820,6 +820,61 @@
                           </tbody>
                         </table>
                       </div>
+                      <hr>
+                      <div class="col-6 dashboard-title">
+                        <h3>Reset Password</h3>
+                      </div>
+                      <div class="table-responsive">
+                        <form [formGroup]="resetPasswordForm" (ngSubmit)="resetPasswordFormSubmit()">
+                          <table class="table">
+                            <tbody>
+                              <tr>
+                                <td>Old Password :</td>
+                                <td>
+                                  <div class="input-group">
+                                    <input class="form-control" id="oldpassword" formControlName="currentPassword"
+                                      [type]="isOldPasswordVisible ? 'text' : 'password'" />
+                                    <button type="button" class="btn btn-outline-secondary" (click)="toggleOldPasswordVisibility()">
+                                      <i [ngClass]="isOldPasswordVisible ? 'fa fa-eye' : 'fa fa-eye-slash'"></i>
+                                    </button>
+                                  </div>
+                                  <div class="error" *ngIf="resetPasswordForm.get('currentPassword')?.invalid && resetPasswordForm.get('currentPassword')?.touched">
+                                    Old password is required and must be at least 6 characters.
+                                  </div>
+                                </td>
+                              </tr>
+                      
+                              <tr>
+                                <td>New Password :</td>
+                                <td>
+                                  <div class="input-group">
+                                    <input class="form-control" id="newpassword" formControlName="newPassword"
+                                      [type]="isNewPasswordVisible ? 'text' : 'password'" />
+                                    <button type="button" class="btn btn-outline-secondary" (click)="toggleNewPasswordVisibility()">
+                                      <i [ngClass]="isNewPasswordVisible ? 'fa fa-eye' : 'fa fa-eye-slash'"></i>
+                                    </button>
+                                  </div>
+                                  <div class="error" *ngIf="resetPasswordForm.get('newPassword')?.invalid && resetPasswordForm.get('newPassword')?.touched">
+                                    New password is required and must be at least 6 characters.
+                                  </div>
+                                </td>
+                              </tr>
+                      
+                              <tr>
+                                <td></td>
+                                <td>
+                                  <div class="d-flex gap-5">
+                                    <button class="btn theme-bg-color btn-md text-white" type="submit"
+                                      [disabled]="resetPasswordForm.invalid">Submit</button>
+                                    <button class="btn btn-secondary btn-md" type="button" (click)="resetResetPasswordForm()">Cancel</button>
+                                  </div>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </form>
+                      </div>
+                      
 
                      
                     </div>

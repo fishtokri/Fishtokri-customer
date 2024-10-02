@@ -66,6 +66,11 @@ export class DashboardPageComponent implements OnInit {
   walletVouchersList:any=[]
   razorPayUserInformation:any;
   userWalletBalance:any=0;
+
+  //reset password 
+  resetPasswordForm !:FormGroup;
+  isOldPasswordVisible:boolean = false;
+  isNewPasswordVisible:boolean = false;
  
   constructor(
     private formBuilder: FormBuilder,
@@ -218,6 +223,8 @@ export class DashboardPageComponent implements OnInit {
     this.loadRazorpayScript()
 
     this.getUserWalletBalance()
+
+    this.createResetPasswordForm()
   }
 
   getUserWalletBalance(){
@@ -947,7 +954,42 @@ export class DashboardPageComponent implements OnInit {
 
 
 
-  
+  createResetPasswordForm(){
+    this.resetPasswordForm=this.formBuilder.group({
+      currentPassword:['',[Validators.required,Validators.minLength(6)]],
+      newPassword:['',[Validators.required,Validators.minLength(6)]],
+      id:[this.cartService.decryptUserIdLocalStorage(),[Validators.required]]
+    })
+  }
+
+  toggleOldPasswordVisibility(): void {
+    this.isOldPasswordVisible = !this.isOldPasswordVisible;
+  }
+
+  toggleNewPasswordVisibility(): void {
+    this.isNewPasswordVisible = !this.isNewPasswordVisible;
+  }
+
+
+  resetPasswordFormSubmit(){
+    if(this.resetPasswordForm.valid){
+      this.service.resetPasswordCall(this.resetPasswordForm.value)
+      .toPromise()
+      .then((resPasswordForm:any)=>{
+        this.toastr.success('Password reset successfully')
+        this.resetResetPasswordForm()
+      })
+      .catch((error:any)=>{
+        this.toastr.error(error.error.message)
+      })
+    }else{
+      this.resetPasswordForm.markAllAsTouched()
+    }
+  }
+
+  resetResetPasswordForm(){
+    this.resetPasswordForm.reset()
+  }
 
 
  

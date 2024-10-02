@@ -336,4 +336,9 @@ export class GlobalService {
     return this.http.get(this.baseURL + `/api/app/wallet-balance/get-wallet-balance?userId=${id}`)
   }
 
+  resetPasswordCall(data: any): Observable<any> {
+    return this.http.post(this.baseURL + `/api/account/new-change-password`, data)
+  }
+
+
 }
