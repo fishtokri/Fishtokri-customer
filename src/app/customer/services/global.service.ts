@@ -340,5 +340,22 @@ export class GlobalService {
     return this.http.post(this.baseURL + `/api/account/new-change-password`, data)
   }
 
+  //login via password start
+  passwordLoginCall(data: any): Observable<any> {
+    return this.http.post(this.baseURL + `/api/account/CustomLogin?phoneNumber=${data.phoneno}&loginMethod=Password&credentials=${data.password}`,data)
+  }
+
+  forgotPasswordOTPSend(data:any): Observable<any>{
+    return this.http.post(this.baseURL + `/api/account/ForgotPasswordSendOtp?phoneNumber=${data.phoneno}`,data)
+  }
+
+  verifyOTPForgetPasswordCall(data:any): Observable<any>{
+    return this.http.post(this.baseURL + `/api/account/ForgotPasswordFlow?phoneNumber=${data.phoneno}&otpNumber=${data.otp}`,data)
+  }
+
+  resetPasswordCallByOTP(data:any): Observable<any>{
+    return this.http.post(this.baseURL + `/api/account/ForgotPasswordFlow?phoneNumber=${data.phoneno}&otpNumber=${data.otp}&newPassword=${data.password}`,data)
+  }
+   //login via password end
 
 }

@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, ElementRef, Input, OnInit, Renderer2, SimpleChanges, ViewChild, effect } from '@angular/core';
 import { Router } from '@angular/router';
 
-import { FormControl, FormBuilder, FormGroup } from '@angular/forms';
+import { FormControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { GlobalService } from '../../services/global.service';
 import { ProductCartService } from '../../services/product-cart.service';
 import { Observable } from 'rxjs';
@@ -82,9 +82,15 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
     checkCategoryArrayLength: any;
     cDeliveryCharge:number=0;
 
-    //login using password
+    //login using password start
     loginUsingPasswordBoolean: boolean = true;
     showLoginUsingPasswordBoolean: boolean = false;
+    resetPasswordForm!: FormGroup;
+    addNewPasswordBoolean:boolean=true;
+    verifyOTPButtonBoolean:boolean=false;
+    forgetPasswordOTPInputBoolean:boolean=false;
+    showForgotPasswordText:boolean=false;
+    //login using password end
 
     constructor(private router: Router, private authService: AuthService, private toastr: ToastrService, private couponService: CouponService, private formBuilder: FormBuilder, private service: GlobalService, private cartService: ProductCartService, private renderer: Renderer2,
         private analyticsService:AnalyticsService
@@ -92,6 +98,7 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
         this.userinfo = this.formBuilder.group({
             phoneno: [''],
             otpno: [''],
+            password: [''],
         })
 
         //14-08-2023
@@ -100,6 +107,12 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
             OtpNumber: ['']
         })
 
+        //03-10-2024
+        this.resetPasswordForm = this.formBuilder.group({
+            phoneNumber: [''],
+            password: [''],
+            otp: ['']
+        })
 
       //check user login or not 10-07-2024 
       effect(() => {
@@ -699,7 +712,8 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
                     btnone.setAttribute('disabled', 'true');
                 }, 2000)
                 document.getElementById("close-modal")?.click()
-                const enterOTP = String(this.userinfo.value.otpno)
+                // const enterOTP = String(this.userinfo.value.otpno)
+                const enterOTP = String(this.otpNumber)
                 this.authService.userRegister(String(this.phoneNO), enterOTP).subscribe((res: any) => {
                     let logicObj = JSON.parse(res)
                     if (logicObj.status == true) {
@@ -735,7 +749,8 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
                     btnone.setAttribute('disabled', 'true');
                 }, 2000)
                 document.getElementById("close-modal")?.click()
-                const enterOTP = String(this.userinfo.value.otpno)
+                // const enterOTP = String(this.userinfo.value.otpno)
+                const enterOTP = String(this.otpNumber)
                 this.authService.userRegister(String(this.phoneNO), enterOTP).subscribe((res: any) => {
                     let logicObj = JSON.parse(res)
                     if (logicObj.status == true) {
@@ -1028,8 +1043,160 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
         this.loginUsingPasswordBoolean=false;
     }
 
-    loginPasswordForgot(){
+    //forgot password start
+    forgotPasswordCall(){
+        const dataForgotPasswordOTPSend={
+            phoneno:this.userinfo.value.phoneno
+        }
+        this.service.forgotPasswordOTPSend(dataForgotPasswordOTPSend)
+        .toPromise()
+        .then((resForgotPasswordOTPSend:any)=>{
+            if(resForgotPasswordOTPSend.status){
+
+                this.toastr.success(resForgotPasswordOTPSend.msg)
+                this.resetPasswordForm.controls['phoneNumber'].setValue(this.userinfo.value.phoneno)
+                
+                this.showLoginUsingPasswordBoolean=false;
+                this.optSend = false;
+                this.votp = false;
+                this.confimOtp = false;
+                this.pViaOtp = true;
+                setTimeout(() => {
+                const btnone = document.getElementById('btn-PVO') as HTMLElement;
+                btnone.setAttribute('disabled', 'true');
+                }, 2000)
+                document.getElementById("close-modal")?.click()
+
+            }else{
+                this.toastr.warning(resForgotPasswordOTPSend.msg ? resForgotPasswordOTPSend.msg :'OTP not send please try later!')
+            }
+
+        })
+        .catch((error)=>{
+            console.log("get error",error);
+            this.toastr.warning(error.message ? error.message :'OTP not send, server issue!')
+        })
+       
 
     }
+
+
+    onForgotPasswordSubmit(){
+        if(this.resetPasswordForm.valid){
+            const dataResetPasswordForm={
+                phoneno:this.resetPasswordForm.value.phoneNumber,
+                otp:this.resetPasswordForm.value.otp,
+                password:this.resetPasswordForm.value.password
+            }
+            this.service.verifyOTPForgetPasswordCall(dataResetPasswordForm)
+            .toPromise()
+            .then((resSetNewPasswordCall:any)=>{
+                if(resSetNewPasswordCall.status){
+                    this.toastr.success(resSetNewPasswordCall.msg)
+                    this.addNewPasswordBoolean=false;
+                    this.verifyOTPButtonBoolean=true;
+                    this.forgetPasswordOTPInputBoolean=true;
+                    this.addRequiredValidatorForgotPassword()
+                }else{
+                    this.toastr.warning(resSetNewPasswordCall.msg)
+                }
+            })
+            .catch((error:any)=>{
+                this.toastr.warning(error.error.message ? error.error.message : 'Not reset new password, Please try later!')
+            })
+        }else{
+            this.resetPasswordForm.markAllAsTouched()
+        }
+    }
+
+
+    forgotPasswordSaveCall(){
+        const dataResetPasswordForm={
+            phoneno:this.resetPasswordForm.value.phoneNumber,
+            otp:this.resetPasswordForm.value.otp,
+            password:this.resetPasswordForm.value.password
+        }
+        this.service.resetPasswordCallByOTP(dataResetPasswordForm)
+        .toPromise()
+        .then((resResetPasswordCallByOTP:any)=>{
+            if(resResetPasswordCallByOTP.status){
+                this.toastr.success(resResetPasswordCallByOTP.msg)
+                    this.userinfo.reset()
+                    this.resetPasswordForm.reset()
+                    this.forgetPasswordOTPInputBoolean=false;
+                    document.getElementById('forgot-password-close')?.click()
+            }else{
+                this.toastr.error(resResetPasswordCallByOTP.msg)
+            }
+        })
+        .catch((error:any)=>{
+            this.toastr.error(error.error.message ? error.error.message : 'Not set new password, please try later!')
+        })
+    }
+
+    closeForgotPasswordCall(){
+        this.resetPasswordForm.reset()
+        this.userinfo.reset()
+        this.forgetPasswordOTPInputBoolean=false;
+        this.addNewPasswordBoolean=true;
+        this.verifyOTPButtonBoolean=false;
+        this.showForgotPasswordText=false;
+        this.removeRequiredValidatorForgotPassword()
+    }
+
+    addRequiredValidatorForgotPassword(): void {
+        this.resetPasswordForm.controls['password'].setValidators([Validators.required, Validators.minLength(4)]);
+        this.resetPasswordForm.controls['password'].updateValueAndValidity(); 
+    }
+
+
+    removeRequiredValidatorForgotPassword(): void {
+        this.resetPasswordForm.controls['password'].setValidators([]);
+        this.resetPasswordForm.controls['password'].updateValueAndValidity();  
+    }
+
+    toggleForgotPasswordVisibility(){
+        this.showForgotPasswordText = !this.showForgotPasswordText;
+    }
+
+    proceedViaPasswordCall(){
+        if(this.userinfo.value.phoneno != null ||  this.userinfo.value.phoneno != '' && this.userinfo.value.password != null ||  this.userinfo.value.password != ''){
+            const data={
+                phoneno:this.userinfo.value.phoneno,
+                password:this.userinfo.value.password
+            }
+            this.service.passwordLoginCall(data)
+            .toPromise()
+            .then((resProceedViaPassword:any)=>{
+                console.log("resProceedViaPassword",resProceedViaPassword)
+                if(resProceedViaPassword.status){
+                    this.toastr.success('Password verified successfully')
+                    this.optSend = false;
+                    this.votp = false;
+                    this.confimOtp = false;
+                    this.pViaOtp = true;
+                    this.userinfo.reset()
+                    setTimeout(() => {
+                    const btnone = document.getElementById('btn-PVO') as HTMLElement;
+                    btnone.setAttribute('disabled', 'true');
+                    }, 2000)
+                    document.getElementById("close-modal")?.click()
+                    this.cartService.encryptLoginUserLocalStorage(JSON.stringify(resProceedViaPassword.data))
+                    this.cartService.encryptUserIdLocalStorage(resProceedViaPassword.data.id)
+                    this.service.setLoginUserData()
+                }else{
+                    this.toastr.error(resProceedViaPassword.msg)
+                }
+            })
+            .catch((error)=>{
+                console.log("error",error)
+                this.toastr.error(error.error.message ? error.error.message : 'Login using password call failed')
+            })
+        }else{
+            this.toastr.error('Please enter valid mobile number or password')
+        }
+    }
+
+    //forgot password end
 
 }
