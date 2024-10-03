@@ -989,6 +989,7 @@ export class DashboardPageComponent implements OnInit {
 
   resetResetPasswordForm(){
     this.resetPasswordForm.reset()
+    this.resetPasswordForm.controls['id'].setValue(this.cartService.decryptUserIdLocalStorage())
   }
 
 
