@@ -6,15 +6,14 @@ export const environment = {
     // apiUrl : 'https://shop-api.crossasyst.net',
 
     firebase: {
-        apiKey: "AIzaSyDgg4T9CzehzleytoyRG-H-el2w8XuUtYo",
-        authDomain: "fishtokri-f3bc8.firebaseapp.com",
-        projectId: "fishtokri-f3bc8",
-        storageBucket: "fishtokri-f3bc8.appspot.com",
-        messagingSenderId: "716891903437",
-        appId: "1:716891903437:web:b604ad134fa0e34ca32084",
-        measurementId: "G-X3K2PRTPZV",
-        vapidKey: "BJ1UaiakL4rO905niI7yL0UKUKfS11SVytiCCMAJunoE7QDfdstI-H7aamZF71VyYpOITchapwwb9ZKbz7bKRIU",
-
+        apiKey: "AIzaSyDEeDzVSDOiuilpcJA9-r1lVWd_erGnkAM",
+        authDomain: "newfishtokri.firebaseapp.com",
+        projectId: "newfishtokri",
+        storageBucket: "newfishtokri.appspot.com",
+        messagingSenderId: "598038516836",
+        appId: "1:598038516836:web:76ef416fab2f7e30753b71",
+        measurementId: "G-28175QCG4D",
+        vapidKey: "BG92uap9dFF2r6UnJKCSeIpb1970CJf_8zb7Jk9P5-TNFdX6oE8CK1B_CFJedmpPwZ_uil94f-OSJBn9MNc7IMA",
     },
 
 };
