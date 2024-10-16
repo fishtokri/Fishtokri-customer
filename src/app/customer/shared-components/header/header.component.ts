@@ -623,6 +623,7 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
             }
 
             this.showLoginUsingPasswordBoolean=true;
+            this.loginUsingPasswordBoolean=false;
         } else if (this.phoneNO.length === 0) {
             //back to proceed
             this.votp = false;
@@ -1039,9 +1040,9 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
 
 
     //login using password
-    loginUsingPassword(){
+    loginUsingOTP(){
         this.showLoginUsingPasswordBoolean=false;
-        this.loginUsingPasswordBoolean=false;
+        this.loginUsingPasswordBoolean=true;
     }
 
     //forgot password start
@@ -1125,6 +1126,7 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
                     this.userinfo.reset()
                     this.resetPasswordForm.reset()
                     this.forgetPasswordOTPInputBoolean=false;
+                    this.loginUsingPasswordBoolean=true;
                     document.getElementById('forgot-password-close')?.click()
             }else{
                 this.toastr.error(resResetPasswordCallByOTP.msg)
@@ -1143,6 +1145,8 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
         this.verifyOTPButtonBoolean=false;
         this.showForgotPasswordText=false;
         this.removeRequiredValidatorForgotPassword()
+
+        this.loginUsingPasswordBoolean=true;
     }
 
     addRequiredValidatorForgotPassword(): void {
