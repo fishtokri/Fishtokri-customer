@@ -22427,10 +22427,11 @@ header .offcanvas-backdrop {
     margin-left: 10px
 }
 
-.checkout-section-2 .right-side-summery-box {
+/* 16-10-2024 edited  */
+/* .checkout-section-2 .right-side-summery-box {
     position: sticky;
     top: 110px
-}
+} */
 
 .checkout-section-2 .right-side-summery-box .summery-box-2 {
     border-radius: 7px;
