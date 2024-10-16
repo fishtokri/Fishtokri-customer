@@ -91,6 +91,7 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
     forgetPasswordOTPInputBoolean:boolean=false;
     showForgotPasswordText:boolean=false;
     //login using password end
+    showPasswordLogin:boolean=false;
 
     constructor(private router: Router, private authService: AuthService, private toastr: ToastrService, private couponService: CouponService, private formBuilder: FormBuilder, private service: GlobalService, private cartService: ProductCartService, private renderer: Renderer2,
         private analyticsService:AnalyticsService
@@ -1199,4 +1200,7 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
 
     //forgot password end
 
+  toggleLoginPasswordVisibility(): void {
+    this.showPasswordLogin = !this.showPasswordLogin;
+  }
 }

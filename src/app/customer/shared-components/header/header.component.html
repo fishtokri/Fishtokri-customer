@@ -985,12 +985,14 @@
                 <img loading="lazy"  src="../../../../assets/icons/otp.svg" alt="otpimg" />
               </span>
               <input
+                [type]="showPasswordLogin ? 'text' :'password'"
                 class="form-control input-field"
                 maxlength="15"
                 placeholder="Enter Password"
                 name="password_number"
                 formControlName="password"
               />
+              <i class="fa" [ngClass]="showPasswordLogin ? 'fa fa-eye' : 'fa fa-eye-slash'" (click)="toggleLoginPasswordVisibility()"></i>
             </div>
           </div>
           <div class="mb-3" [hidden]="loginUsingPasswordBoolean">
