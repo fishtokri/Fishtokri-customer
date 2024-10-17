@@ -77,12 +77,11 @@ export class AboutUsComponent implements OnInit,OnDestroy{
 
 
   slides = [
-    { id: 1, img: "https://dummyimage.com/350x150/423b42/fff" },
-    { id: 2, img: "https://dummyimage.com/350x150/2a2b7a/fff" },
-    { id: 3, img: "https://dummyimage.com/350x150/1a2b7a/fff" },
-    { id: 4, img: "https://dummyimage.com/350x150/7a2b7a/fff" },
-    { id: 5, img: "https://dummyimage.com/350x150/9a2b7a/fff" },
-    { id: 6, img: "https://dummyimage.com/350x150/5a2b7a/fff" },
-    { id: 6, img: "https://dummyimage.com/350x150/4a2b7a/fff" }
+    { id: 1, img: "https://dummyimage.com/350x150/423b42/fff",name:'Jyoti Pokhare',review:'I have been ordering from fishtokri for a long time now and indeed its the best place to buy fresh fish. They have a wide variety of fish and the quality is top notch. Absolute fan of how the fish is cut and neatly packed. Love fishtokri.' },
+    { id: 2, img: "https://dummyimage.com/350x150/2a2b7a/fff",name:'Yuwaraj Gurjar',review:'Fish Tokri is always super prompt to help and in delivery. Their fishes are always very fresh and clean. You can simply pour them directly in the pan for cooking. I have ordering with them since last 3/4 years and recommended to many friends and relatives and each one is happy with their services.' },
+    { id: 3, img: "https://dummyimage.com/350x150/1a2b7a/fff",name:'Rashmi Nair', review:'I have been ordering from Fishtokri from last 7 years. They have always delivered fresh, cut & cleaned fish as per ones requirement. The packaging & the punctuality is highly commendable. I would always recommend Fishtokri to anyone.'},
+    { id: 4, img: "https://dummyimage.com/350x150/7a2b7a/fff",name:'Sanjiv Kumar',review:'Fishtokri was refered to me by my mother in law after I moved to mumbai 6months back. Quality of fishes delivered are indeed best & ready to cook directly. Apart from quality fishes, the response & customer handling is exceptional.' },
+    { id: 5, img: "https://dummyimage.com/350x150/9a2b7a/fff",name:'Biraja Tripathy',review:'I have tried so many fish delivery options. But Fishtokri stands out. Every time I have got fresh fish and I have ordered on weekdays as well as weekends. The price is surprisingly reasonable. Most online options charge a hefty premium.' },
+   
   ];
 }
