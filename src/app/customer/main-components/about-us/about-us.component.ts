@@ -57,6 +57,7 @@ export class AboutUsComponent implements OnInit,OnDestroy{
     margin : 15,
     navSpeed: 800,
     navText: ['', ''],
+    autoplay: true,      
     responsive: {
       0: {
         items: 1

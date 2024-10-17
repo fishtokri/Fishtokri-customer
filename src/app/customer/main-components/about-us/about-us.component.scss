@@ -8,3 +8,9 @@
     width: 50px;
     transition: width 0.5s ease-in-out;
   }
+
+
+  .rounded-card {
+    border-radius: 10px; /* Adjust the radius as per your requirement */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Optional: add shadow to make it stand out */
+}
