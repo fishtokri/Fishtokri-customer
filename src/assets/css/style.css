@@ -24667,7 +24667,7 @@ header .offcanvas-backdrop {
     height: 100%
 }
 
-.fresh-vegetable-section .fresh-contain p {
+.fresh-vegetable-section .fresh-contain p , .work-para{
     font-size: calc(14px + (15 - 14) * ((100vw - 320px) / (1920 - 320)));
     line-height: 1.7;
     color: #4a5568;
@@ -30502,4 +30502,20 @@ header .offcanvas-backdrop {
 
 .quick-links-profile .navbar-nav li:first-child {
     border-top: none;
+}
+.work-list li {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 2;
+}
+.fa-fish{
+    margin-right: 10px;
+    color: #f05343;
+}
+.about-card{
+    height: 100%;
+}
+.about-icon{
+    margin-right: 10px;
+    color: #f05343;
 }
