@@ -180,20 +180,27 @@
         </div>
         <div class="row">
             <div class="col-12">
-                <div class="row slider-user product-wrapper">
+                <div class="row slider-user product-wrapper" >
                     
 
-                    <div class="col-lg-4 col-md-6 col-12 mb-4">
+                    <div class="col-lg-4 col-md-6 col-12 mb-4" *ngFor="let slide of slidesTeam; let i = index">
                         <div class="team-box">
                             <div class="team-iamge">
-                                <img loading="lazy"  src="../assets/images/team/shridhar.jpg" class="img-fluid blur-up lazyload"
+                                <img loading="lazy"  [src]="slide?.img" class="img-fluid blur-up lazyload"
                                     alt="">
                             </div>
 
                             <div class="team-name">
-                                <h3>Shridhar Shende</h3>
-                                <h5>Visionary behind Fishtokri.</h5>
-                                <p>Shridhar Shende is the visionary behind Fishtokri. Despite being a pure vegetarian, he empathized with the challenges fish lovers face, from visiting the market to cleaning fish at home. As an IT engineer, he drives the tech and automation behind Fishtokri, ensuring a seamless experience for customers. Known for his calm demeanor and forward-thinking approach, Shridhar is the backbone of the company’s technological advancements.</p>
+                                <h3>{{slide?.name}}</h3>
+                                <h5>{{slide?.reviewHeader}}</h5>
+                                <p>{{reviewTeam(slide?.review,90,i)}}</p>
+                                <p class="reviewer-name" *ngIf="!showMoreStatesTeam[i]" (click)="toggleShowMoreTeam(i)">
+                                    Read More
+                                </p>
+                                  
+                                <p class="reviewer-name" *ngIf="showMoreStatesTeam[i]" (click)="toggleShowMoreTeam(i)">
+                                    Show Less
+                                </p>
                                 <!-- <ul class="team-media">
                                     <li>
                                         <a href="https://www.facebook.com/" class="fb-bg">
@@ -222,87 +229,6 @@
                             </div>
                         </div>
                     </div>
-
-                    <div class="col-lg-4 col-md-6 col-12 mb-4">
-                        <div class="team-box">
-                            <div class="team-iamge">
-                                <img loading="lazy"  src="../assets/images/team/pankaj.jpg" class="img-fluid blur-up lazyload"
-                                    alt="">
-                            </div>
-
-                            <div class="team-name">
-                                <h3>Pankaj Adsule</h3>
-                                <h5>Co-founder of Fishtokri</h5>
-                                <p>Pankaj Adsule, co-founder of Fishtokri, is the driving force behind transforming Shridhar’s idea into a thriving business. He oversees daily operations, including procurement, processing, and delivery, ensuring everything runs smoothly. An engineer by qualification and a passionate seafood lover born and raised in Thane, Pankaj is also the familiar voice that customers hear when they reach out. His expertise in execution makes him the backbone of Fishtokri's day-to-day success.</p>
-                                <!-- <ul class="team-media">
-                                    <li>
-                                        <a href="https://www.facebook.com/" class="fb-bg">
-                                            <i class="fa-brands fa-facebook-f"></i>
-                                        </a>
-                                    </li>
-
-                                    <li>
-                                        <a href="https://in.pinterest.com/" class="pint-bg">
-                                            <i class="fa-brands fa-pinterest-p"></i>
-                                        </a>
-                                    </li>
-
-                                    <li>
-                                        <a href="https://twitter.com/" class="twitter-bg">
-                                            <i class="fa-brands fa-twitter"></i>
-                                        </a>
-                                    </li>
-
-                                    <li>
-                                        <a href="https://www.instagram.com/" class="insta-bg">
-                                            <i class="fa-brands fa-instagram"></i>
-                                        </a>
-                                    </li>
-                                </ul> -->
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-4 col-md-6 col-12 mb-4">
-                        <div class="team-box">
-                            <div class="team-iamge">
-                                <img loading="lazy"  src="../assets/images/team/sureshpatil.jpg" class="img-fluid blur-up lazyload"
-                                    alt="">
-                            </div>
-
-                            <div class="team-name">
-                                <h3>Suresh Patil</h3>
-                                <h5>Third Pillar of Fishtokri</h5>
-                                <p>Suresh Patil is the third pillar of Fishtokri, bringing 28 years of experience in fish retailing and wholesaling. A proud member of the Koli community, known for their deep-rooted tradition in fishing, Suresh has an unmatched eye for fresh fish. He oversees the early morning fish hauls from various Mumbai docks and leverages his wide network across fishing ports in India. His expertise ensures that Fishtokri delivers the freshest seafood every day.</p>
-                                <!-- <ul class="team-media">
-                                    <li>
-                                        <a href="https://www.facebook.com/" class="fb-bg">
-                                            <i class="fa-brands fa-facebook-f"></i>
-                                        </a>
-                                    </li>
-
-                                    <li>
-                                        <a href="https://in.pinterest.com/" class="pint-bg">
-                                            <i class="fa-brands fa-pinterest-p"></i>
-                                        </a>
-                                    </li>
-
-                                    <li>
-                                        <a href="https://twitter.com/" class="twitter-bg">
-                                            <i class="fa-brands fa-twitter"></i>
-                                        </a>
-                                    </li>
-
-                                    <li>
-                                        <a href="https://www.instagram.com/" class="insta-bg">
-                                            <i class="fa-brands fa-instagram"></i>
-                                        </a>
-                                    </li>
-                                </ul> -->
-                            </div>
-                        </div>
-                    </div>
-
                 </div>
             </div>
         </div>
@@ -322,7 +248,7 @@
             <div class="col-12">
                 <div>
                     <owl-carousel-o [options]="customOption">
-                      <ng-container *ngFor="let slide of slides">
+                      <ng-container *ngFor="let slide of slides; let i = index">
                         <ng-template carouselSlide class="d-flex justify-content-center">
                             <div>
                                 <div class="reviewer-box">
@@ -349,8 +275,14 @@
     
                                     <!-- <h3>Top Quality, Beautiful Location1</h3> -->
     
-                                    <p>{{slide?.review}}</p>
-    
+                                    <p>{{review(slide?.review,180,i)}}</p>
+                                    <p class="reviewer-name" *ngIf="!showMoreStates[i]" (click)="toggleShowMore(i)">
+                                        Read More
+                                    </p>
+                                      
+                                    <p class="reviewer-name" *ngIf="showMoreStates[i]" (click)="toggleShowMore(i)">
+                                        Show Less
+                                    </p>
                                     <div class="reviewer-profile">
                                         <!-- <div class="reviewer-image">
                                             <img loading="lazy"  src="../assets/images/inner-page/user/1.jpg" class="blur-up lazyload"
