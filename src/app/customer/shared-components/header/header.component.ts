@@ -619,7 +619,7 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
             let btnone = document.getElementById('btn-PVO') as HTMLElement;
             btnone.removeAttribute('disabled');
             if (data.key == "Enter") {
-                this.proceedOtp()
+                // this.proceedOtp()
             }
 
             this.showLoginUsingPasswordBoolean=true;
