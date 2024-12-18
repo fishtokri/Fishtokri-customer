@@ -220,7 +220,7 @@
                         />
                         <div class="totle-detail">
                           <h5>Total Order</h5>
-                          <h3>{{ orderCount?.totalOrders }}</h3>
+                          <h3>{{ orderCount?.totalOrders ? orderCount?.totalOrders : 0 }}</h3>
                         </div>
                       </div>
                     </div>
@@ -239,7 +239,7 @@
                         />
                         <div class="totle-detail">
                           <h5>Total Pending Order</h5>
-                          <h3>{{ orderCount?.pendingOrders }}</h3>
+                          <h3>{{ orderCount?.pendingOrders ? orderCount?.pendingOrders : 0 }}</h3>
                         </div>
                       </div>
                     </div>
