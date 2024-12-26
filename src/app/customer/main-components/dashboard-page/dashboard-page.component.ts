@@ -9,7 +9,6 @@ import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
 import { environment } from 'src/environments/environment.development';
 import { ProductCartService } from '../../services/product-cart.service';
-import { AnalyticsService } from '../../services/analytics.service';
 declare var $: any;
 declare var Razorpay: any;
 
@@ -81,8 +80,7 @@ export class DashboardPageComponent implements OnInit {
     private datePipe: DatePipe,
     private meta: Meta,
     private readonly titleService: Title,
-    private cartService:ProductCartService,
-    private analyticsService:AnalyticsService
+    private cartService:ProductCartService
   ) {
 
     this.hidePen = true;
@@ -149,7 +147,7 @@ export class DashboardPageComponent implements OnInit {
     document.body.appendChild(script);
   }
   ngOnInit(): void {
-    this.analyticsService.logAnalyticsEvent("Dashboard Open")
+   
     this.updateMetaTags()
 
     this.service.setSearchProduct("")
@@ -737,7 +735,6 @@ export class DashboardPageComponent implements OnInit {
       }
     })
 
-       
   }
 
   getCities(stateName:any){
@@ -753,9 +750,7 @@ export class DashboardPageComponent implements OnInit {
 
 
 
-  tabClick(event:any){
-    this.analyticsService.logAnalyticsEvent(event)
-  }
+  
 
   //25-09-2024 wallet
   getWalletVouchers(){

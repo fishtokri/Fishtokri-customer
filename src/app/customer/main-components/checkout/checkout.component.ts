@@ -10,7 +10,6 @@ import { DatePipe } from '@angular/common'
 import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
 import { environment } from 'src/environments/environment.development';
-import { AnalyticsService } from '../../services/analytics.service';
 declare var Razorpay: any;
 
 @Component({
@@ -123,7 +122,7 @@ export class CheckoutComponent implements OnInit {
     private service: GlobalService,
     public datepipe: DatePipe,
     private meta: Meta, private readonly titleService: Title,
-    private analyticsService:AnalyticsService
+    
   ) {
      //23-02-2024 get shipping charge using storeid
     // this.getShippingChargeOfStore()
@@ -771,14 +770,14 @@ export class CheckoutComponent implements OnInit {
   }
 
   getTodayD() {
-    this.analyticsService.logAnalyticsEvent('Current Timeslot Used')
+   
     this.selectedDay = this.todayDMY
     this.selectedDate = this.todaydate
     this.checkedPresentDate=true;
   }
 
   getTomorrowD() {
-    this.analyticsService.logAnalyticsEvent('Next Day Timeslot Used')
+    
     this.selectedDay = this.tommorowDMY
     this.selectedDate = this.tomorrodate
     this.checkedPresentDate=false;
@@ -821,7 +820,7 @@ export class CheckoutComponent implements OnInit {
   }
 
   showAddForm() {
-    this.analyticsService.logAnalyticsEvent('Add New Address')
+   
     //30-04-2024 added dyanamic state list
     this.getStateAndCities();
 
@@ -943,19 +942,7 @@ export class CheckoutComponent implements OnInit {
     this.addressForm.patchValue(JSON.parse(localStorage.getItem("address") || ''))
   }
 
-  paymentMode(data: any) {
-    this.paymentModeType = data.target.value
-     
-    if(this.paymentModeType == "COD"){
-      this.analyticsService.logAnalyticsEvent("POD Order")
-    }else if(this.paymentModeType == "Online"){
-      this.analyticsService.logAnalyticsEvent("Online Order")
-    }else if(this.paymentModeType == "Wallet"){
-      this.analyticsService.logAnalyticsEvent("Wallet Order")
-    }else{
-      this.analyticsService.logAnalyticsEvent("POD Order")
-    }
-  }
+
 
   redeemTokens() {
     this.couponService.redeemToken(this.remainingValue).subscribe((res: any) => {
@@ -1004,7 +991,6 @@ export class CheckoutComponent implements OnInit {
   }
 
   async placeOrder() {
-    this.analyticsService.logAnalyticsEvent("Place Order")
     
 
     this.productNameAndCount=[]
@@ -1586,7 +1572,7 @@ export class CheckoutComponent implements OnInit {
 
 
   getUserTokens(event: any) {
-    this.analyticsService.logAnalyticsEvent('Redeem Points Use')
+ 
     //12-07-2024 for userchecked redeemPoint
     // console.log("get value", event.target.checked);
     
@@ -1966,7 +1952,7 @@ export class CheckoutComponent implements OnInit {
   //12-07-2024
   callMainFunction(){
     this.getUserWalletBalance()
-    this.analyticsService.logAnalyticsEvent('Coupon Apply Use')
+   
     setTimeout(()=>{
       let calculationObject={
         c_items:this.service.productCartArray(),
