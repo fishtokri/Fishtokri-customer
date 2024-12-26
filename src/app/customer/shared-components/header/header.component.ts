@@ -727,7 +727,7 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
                     }
                 })
             } else {
-                this.toastr.error("Invalid OTP")
+                this.toastr.error(res.message ? res.message : "Invalid OTP")
                 setTimeout(() => {
                     document.getElementById("invalidOtp")?.click()
                 }, 1000);
@@ -771,9 +771,9 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
                     }
                 })
             } else if (res.message) {
-                this.toastr.warning(res.message)
+                this.toastr.warning(res.message ? res.message : "Something went wrong")
             } else {
-                this.toastr.error("Invalid OTP")
+                this.toastr.error(res.message ? res.message : "Invalid OTP")
                 setTimeout(() => {
                     document.getElementById("invalidOtp")?.click()
                 }, 1000);
