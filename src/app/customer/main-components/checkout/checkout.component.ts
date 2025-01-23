@@ -1898,8 +1898,14 @@ export class CheckoutComponent implements OnInit {
   sendWhatsappTemplate(data: any) {
     // console.log("get data whastapp",data);
     //29-04-2024 view product on separate line for whatsapp
+    // let dataProducts:any = data.products.split(", ")
+    // let newdataProducts =dataProducts.join('\\n');
+
+    //23-01-2025 view product on separate by comma for whatsapp(Sagar)
+
     let dataProducts:any = data.products.split(", ")
-    let newdataProducts =dataProducts.join('\\n');
+    let newdataProducts = dataProducts.join(', ');
+
     let objWhatsappSendTemplate = {
       phone: data.phone,
       name: data.name,
