@@ -20782,7 +20782,7 @@ header .offcanvas-backdrop {
 .summery-box {
     border-radius: 5px;
     background-color: #f8f8f8;
-    margin-bottom: 70px;
+    margin-bottom: 100px;
 }
 
 .summery-box .summery-header {
@@ -22427,10 +22427,10 @@ header .offcanvas-backdrop {
     margin-left: 10px
 }
 
-.checkout-section-2 .right-side-summery-box {
+/* .checkout-section-2 .right-side-summery-box {
     position: sticky;
     top: 110px
-}
+} */
 
 .checkout-section-2 .right-side-summery-box .summery-box-2 {
     border-radius: 7px;
