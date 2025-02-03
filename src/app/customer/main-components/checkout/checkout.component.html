@@ -290,6 +290,7 @@
                                                             <label class="form-check-label" for="cash"><input
                                                                     class="form-check-input mt-0" type="radio"
                                                                     value="COD" name="flexRadioDefault" id="cash"
+                                                                    checked (change)="paymentMode($event)"
                                                                     checked > Payment On
                                                                 Delivery</label>
                                                         </div>
@@ -314,6 +315,7 @@
                                                             <label class="form-check-label" for="cash"><input
                                                                     class="form-check-input mt-0" type="radio"
                                                                     value="Online" name="flexRadioDefault" id="pay_now"
+                                                                    (change)="paymentMode($event)"
                                                                    >Pay Now</label>
                                                         </div>
 

@@ -989,6 +989,11 @@ export class CheckoutComponent implements OnInit {
       return false;
     }
   }
+ 
+ // Sets payment mode type from event target value also called in Html | Created by Sagar on 03-02-2025
+  paymentMode(data: any) {
+    this.paymentModeType = data.target.value
+  }
 
   async placeOrder() {
     
