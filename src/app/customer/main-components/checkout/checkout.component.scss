@@ -85,3 +85,8 @@
     border-color: #b02a37;
 }
 
+.coupon-info{
+    font-size: calc(12px + (15 - 12) * ((100vw - 320px) / (1920 - 320)));
+    font-weight: 500;
+}
+

@@ -995,6 +995,11 @@ export class CheckoutComponent implements OnInit {
     this.paymentModeType = data.target.value
   }
 
+  // isValidCoupon - sagar (07-02-25)
+  private isValidCoupon(): boolean {
+    return this.service.calculatedValues().couponDiscount > 0;
+}
+
   async placeOrder() {
     
 
@@ -1048,7 +1053,10 @@ export class CheckoutComponent implements OnInit {
       "totalAmount":  this.service.calculatedValues().subtotal,
       "paymentId":null,
       "razorpayOrderId":null,
-      "couponName":this.coupenInput.nativeElement.value,
+      // "couponName":this.coupenInput.nativeElement.value,
+
+      // if coupon code entered and discount is greater than 0 then only send coupon name else send null - sagar (07-02-25)
+      "couponName": this.isValidCoupon() ? this.coupenInput.nativeElement.value : '',
       "couponStatus":this.service.calculatedValues().couponApplied,
       "ConsumeRedeemPoints": this.service.calculatedValues().reedemPoints,
     }
