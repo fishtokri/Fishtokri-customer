@@ -161,15 +161,32 @@ export class DashboardPageComponent implements OnInit {
 
     });
 
-    this.couponService.getTokens().subscribe((res: any) => {
-      // console.log("get reem point",res);
+    // changes for redeem point - sagar(13-02-2025)
+
+
+    // this.couponService.getTokens().subscribe((res: any) => {
+    //   // console.log("get reem point",res);
+    //   if(res){
+    //     this.redeemPoints = res[0]?.redeemPoint
+    //   }else{
+    //     this.redeemPoints=0;
+    //   }
+      
+    // })
+
+    let getLocalUserId = this.cartService.decryptUserIdLocalStorage()
+
+    this.couponService.getUserRedeemPoint(getLocalUserId).subscribe((res: any) => {
       if(res){
-        this.redeemPoints = res[0]?.redeemPoint
+        this.redeemPoints = res.userFinalRedeemPoint
       }else{
         this.redeemPoints=0;
       }
       
     })
+
+    // End changes for redeem point - sagar(13-02-2025)
+
 
     this.imageForm = this.formBuilder.group({
       image: this.formBuilder.control('')
