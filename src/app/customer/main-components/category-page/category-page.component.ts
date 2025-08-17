@@ -5,9 +5,10 @@ import { AuthService } from '../../services/auth.service';
 import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
 @Component({
-  selector: 'app-category-page',
-  templateUrl: './category-page.component.html',
-  styleUrls: ['./category-page.component.scss']
+    selector: 'app-category-page',
+    templateUrl: './category-page.component.html',
+    styleUrls: ['./category-page.component.scss'],
+    standalone: false
 })
 export class CategoryPageComponent {
 

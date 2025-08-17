@@ -7,9 +7,10 @@ import { Title } from '@angular/platform-browser';
 import { environment } from 'src/environments/environment.development';
 import { ProductCartService } from '../../services/product-cart.service';
 @Component({
-  selector: 'app-loyalty-program-page',
-  templateUrl: './loyalty-program-page.component.html',
-  styleUrls: ['./loyalty-program-page.component.scss']
+    selector: 'app-loyalty-program-page',
+    templateUrl: './loyalty-program-page.component.html',
+    styleUrls: ['./loyalty-program-page.component.scss'],
+    standalone: false
 })
 export class LoyaltyProgramPageComponent implements OnInit {
 

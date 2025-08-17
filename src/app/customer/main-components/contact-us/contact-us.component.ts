@@ -7,9 +7,10 @@ import { Title } from '@angular/platform-browser';
 import { ProductCartService } from '../../services/product-cart.service';
 import { Router } from '@angular/router';
 @Component({
-  selector: 'app-contact-us',
-  templateUrl: './contact-us.component.html',
-  styleUrls: ['./contact-us.component.scss']
+    selector: 'app-contact-us',
+    templateUrl: './contact-us.component.html',
+    styleUrls: ['./contact-us.component.scss'],
+    standalone: false
 })
 export class ContactUsComponent implements OnInit,OnDestroy{
   contactUsForm!: FormGroup;

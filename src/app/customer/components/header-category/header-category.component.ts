@@ -3,9 +3,10 @@ import { GlobalService } from '../../services/global.service';
 import { Router } from '@angular/router';
 import { environment } from 'src/environments/environment.development';
 @Component({
-  selector: 'app-header-category',
-  templateUrl: './header-category.component.html',
-  styleUrls: ['./header-category.component.scss']
+    selector: 'app-header-category',
+    templateUrl: './header-category.component.html',
+    styleUrls: ['./header-category.component.scss'],
+    standalone: false
 })
 export class HeaderCategoryComponent implements OnInit {
   category: any;

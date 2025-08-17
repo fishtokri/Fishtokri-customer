@@ -11,9 +11,10 @@ import { environment } from 'src/environments/environment.development';
 declare var $: any;
 
 @Component({
-  selector: 'app-product-page',
-  templateUrl: './product-page.component.html',
-  styleUrls: ['./product-page.component.scss']
+    selector: 'app-product-page',
+    templateUrl: './product-page.component.html',
+    styleUrls: ['./product-page.component.scss'],
+    standalone: false
 })
 export class ProductPageComponent implements OnInit, AfterViewInit {
   previousId: any = "250gm";

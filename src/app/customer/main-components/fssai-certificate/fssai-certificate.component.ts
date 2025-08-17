@@ -3,9 +3,10 @@ import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 @Component({
-  selector: 'app-fssai-certificate',
-  templateUrl: './fssai-certificate.component.html',
-  styleUrls: ['./fssai-certificate.component.scss']
+    selector: 'app-fssai-certificate',
+    templateUrl: './fssai-certificate.component.html',
+    styleUrls: ['./fssai-certificate.component.scss'],
+    standalone: false
 })
 export class FssaiCertificateComponent implements OnInit,OnDestroy{
 

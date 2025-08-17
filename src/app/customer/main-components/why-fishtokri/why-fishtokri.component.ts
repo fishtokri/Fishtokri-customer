@@ -3,9 +3,10 @@ import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 @Component({
-  selector: 'app-why-fishtokri',
-  templateUrl: './why-fishtokri.component.html',
-  styleUrls: ['./why-fishtokri.component.scss']
+    selector: 'app-why-fishtokri',
+    templateUrl: './why-fishtokri.component.html',
+    styleUrls: ['./why-fishtokri.component.scss'],
+    standalone: false
 })
 export class WhyFishtokriComponent implements OnInit, OnDestroy{
 

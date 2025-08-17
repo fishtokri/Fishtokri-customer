@@ -3,9 +3,10 @@ import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
 
 @Component({
-  selector: 'app-offers-page',
-  templateUrl: './offers-page.component.html',
-  styleUrls: ['./offers-page.component.scss']
+    selector: 'app-offers-page',
+    templateUrl: './offers-page.component.html',
+    styleUrls: ['./offers-page.component.scss'],
+    standalone: false
 })
 export class OffersPageComponent implements OnInit{
 

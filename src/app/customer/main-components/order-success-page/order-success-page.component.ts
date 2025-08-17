@@ -10,9 +10,10 @@ import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
 
 @Component({
-  selector: 'app-order-success-page',
-  templateUrl: './order-success-page.component.html',
-  styleUrls: ['./order-success-page.component.scss']
+    selector: 'app-order-success-page',
+    templateUrl: './order-success-page.component.html',
+    styleUrls: ['./order-success-page.component.scss'],
+    standalone: false
 })
 export class OrderSuccessPageComponent implements OnInit {
   cartItems: any[] = []

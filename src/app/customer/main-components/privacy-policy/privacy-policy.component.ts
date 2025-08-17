@@ -3,9 +3,10 @@ import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 @Component({
-  selector: 'app-privacy-policy',
-  templateUrl: './privacy-policy.component.html',
-  styleUrls: ['./privacy-policy.component.scss']
+    selector: 'app-privacy-policy',
+    templateUrl: './privacy-policy.component.html',
+    styleUrls: ['./privacy-policy.component.scss'],
+    standalone: false
 })
 export class PrivacyPolicyComponent implements OnInit, OnDestroy{
 

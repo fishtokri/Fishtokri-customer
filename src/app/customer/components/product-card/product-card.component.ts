@@ -6,9 +6,10 @@ import { GlobalService } from '../../services/global.service';
 import { ToastrService } from 'ngx-toastr';
 import { environment } from 'src/environments/environment.development';
 @Component({
-  selector: 'app-product-card',
-  templateUrl: './product-card.component.html',
-  styleUrls: ['./product-card.component.scss']
+    selector: 'app-product-card',
+    templateUrl: './product-card.component.html',
+    styleUrls: ['./product-card.component.scss'],
+    standalone: false
 })
 export class ProductCardComponent implements OnInit {
   @Input('data') data !: any;

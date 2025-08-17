@@ -3,9 +3,10 @@ import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 @Component({
-  selector: 'app-faq-page',
-  templateUrl: './faq-page.component.html',
-  styleUrls: ['./faq-page.component.scss']
+    selector: 'app-faq-page',
+    templateUrl: './faq-page.component.html',
+    styleUrls: ['./faq-page.component.scss'],
+    standalone: false
 })
 export class FaqPageComponent implements OnInit,OnDestroy{
 

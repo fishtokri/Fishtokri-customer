@@ -1,7 +1,8 @@
 import { Directive,ElementRef  } from '@angular/core';
 // selector: '[appLazyimg]'
 @Directive({
-  selector: 'img'
+    selector: 'img',
+    standalone: false
 })
 export class LazyimgDirective {
 

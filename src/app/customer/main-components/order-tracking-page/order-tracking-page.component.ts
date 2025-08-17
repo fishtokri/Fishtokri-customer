@@ -4,9 +4,10 @@ import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
 import { environment } from 'src/environments/environment.development';
 @Component({
-  selector: 'app-order-tracking-page',
-  templateUrl: './order-tracking-page.component.html',
-  styleUrls: ['./order-tracking-page.component.scss']
+    selector: 'app-order-tracking-page',
+    templateUrl: './order-tracking-page.component.html',
+    styleUrls: ['./order-tracking-page.component.scss'],
+    standalone: false
 })
 export class OrderTrackingPageComponent {
 

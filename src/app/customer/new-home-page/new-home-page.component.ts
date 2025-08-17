@@ -10,9 +10,10 @@ import { environment } from 'src/environments/environment.development';
 import { ProductCartService } from '../services/product-cart.service';
 declare var $: any;
 @Component({
-  selector: 'app-new-home-page',
-  templateUrl: './new-home-page.component.html',
-  styleUrls: ['./new-home-page.component.scss']
+    selector: 'app-new-home-page',
+    templateUrl: './new-home-page.component.html',
+    styleUrls: ['./new-home-page.component.scss'],
+    standalone: false
 })
 export class NewHomePageComponent implements OnInit{
 

@@ -3,9 +3,10 @@ import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 @Component({
-  selector: 'app-blog-page',
-  templateUrl: './blog-page.component.html',
-  styleUrls: ['./blog-page.component.scss']
+    selector: 'app-blog-page',
+    templateUrl: './blog-page.component.html',
+    styleUrls: ['./blog-page.component.scss'],
+    standalone: false
 })
 export class BlogPageComponent implements OnInit, OnDestroy{
 
