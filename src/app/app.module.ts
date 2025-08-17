@@ -5,7 +5,7 @@ import { AppComponent } from './app.component';
 import { ServiceWorkerModule } from '@angular/service-worker';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { HttpClientModule } from '@angular/common/http';
+import { HttpClientModule, provideHttpClient, withFetch } from '@angular/common/http';
 import { ToastrModule } from 'ngx-toastr';
 import { StarRatingModule } from 'angular-star-rating';
 import { SpinnerComponent } from './customer/components/spinner/spinner.component';
@@ -37,6 +37,7 @@ import { LazyimgDirective } from './customer/services/lazyimg.directive';
   ],
   providers: [
     DatePipe,
+    provideHttpClient(withFetch()),
     { provide: HTTP_INTERCEPTORS, useClass: LoadingInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: SecurityInterceptor, multi: true },
   ],

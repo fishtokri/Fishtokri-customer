@@ -1,5 +1,6 @@
 import { HttpClient, HttpEvent, HttpHandler, HttpHeaders, HttpInterceptor, HttpRequest } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, Observable,of } from 'rxjs';
 import { environment } from 'src/environments/environment';
@@ -11,11 +12,35 @@ export class AuthService implements HttpInterceptor {
 
   //15-04-2024 change session storage to local storage
   // pinCodeData = sessionStorage.getItem("pinCode") ? sessionStorage.getItem('pinCode') : 'nott'
-  pinCodeData = localStorage.getItem("pinCode") ? localStorage.getItem('pinCode') : 'nott'//console.log("not working")
+  pinCodeData: string = 'nott';
   pinCode = new BehaviorSubject<any>(this.pinCodeData);
 
   baseURL = environment.apiUrl
-  constructor(private http: HttpClient, private toastr : ToastrService) { }
+  constructor(
+    private http: HttpClient,
+    private toastr: ToastrService,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {
+    // Initialize pinCodeData safely for SSR
+    if (isPlatformBrowser(this.platformId)) {
+      this.pinCodeData = localStorage.getItem("pinCode") ? localStorage.getItem('pinCode')! : 'nott';
+      this.pinCode.next(this.pinCodeData);
+    }
+  }
+
+  // Helper method for safe localStorage access
+  private getLocalStorageItem(key: string): string | null {
+    if (isPlatformBrowser(this.platformId)) {
+      return localStorage.getItem(key);
+    }
+    return null;
+  }
+
+  private setLocalStorageItem(key: string, value: string): void {
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem(key, value);
+    }
+  }
 
   updatePinCode(code: any) {
     this.storeProduct(code).subscribe((res: any) => {
@@ -23,7 +48,7 @@ export class AuthService implements HttpInterceptor {
         this.toastr.success("We do delivery in your area, Order now!")
         //15-04-2024 change session storage to local storage
         // sessionStorage.setItem("pinCode", code)
-        localStorage.setItem("pinCode", code)
+        this.setLocalStorageItem("pinCode", code)
         this.pinCode.next(code)
       } else if (res.message) {
         this.toastr.warning(res.message)
@@ -54,7 +79,7 @@ export class AuthService implements HttpInterceptor {
   }
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    const userToken = localStorage.getItem('token')
+    const userToken = this.getLocalStorageItem('token')
     const modifiedReq = req.clone({
       headers: req.headers.set('Authorization', `Bearer ${userToken}`),
     });
@@ -113,7 +138,7 @@ export class AuthService implements HttpInterceptor {
   }
 
   userIdDetaols(): Observable<any> {
-    const accessToken = localStorage.getItem("token"); // Replace this with your actual access token
+    const accessToken = this.getLocalStorageItem("token"); // Replace this with your actual access token
     const headers = new HttpHeaders({
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${accessToken}`

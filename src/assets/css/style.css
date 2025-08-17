@@ -6438,7 +6438,7 @@ span {
 }
 
 .category-box-2::after {
-    background-image: url(../images/cake/bg.jpg)
+    background-image: url(../images/cake/cake-bg.jpg)
 }
 
 .category-box img {
@@ -18712,7 +18712,7 @@ header .offcanvas-backdrop {
 }
 
 .product-bg-image {
-    background-image: url(../images/grocery/bg.jpg);
+    background-image: url(../images/grocery/grocery-bg.jpg);
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
