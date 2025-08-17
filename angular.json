@@ -40,18 +40,15 @@
               "node_modules/ngx-owl-carousel-o/lib/styles/prebuilt-themes/owl.theme.default.min.css"
             ],
             "scripts": [
-              "src/assets/js/jquery-3.6.0.min.js",
+              "node_modules/jquery/dist/jquery.min.js",
+              "src/assets/js/jquery-shim.js",
               "src/assets/js/bootstrap/bootstrap.bundle.min.js",
-              "src/assets/js/slick/slick.js",
-              "src/assets/js/slick/slick-animation.min.js",
-              "src/assets/js/slick/custom_slick.js",
-              "src/assets/js/wizard.js",
               "src/assets/js/feather/feather.min.js",
               "src/assets/js/bootstrap/bootstrap-notify.min.js",
               "src/assets/js/bootstrap/popper.min.js",
-              "src/assets/js/script.js",
-              "src/assets/js/nav-tab.js",
-              "src/assets/js/quantity-2.js",
+              "src/assets/js/auto-height.js",
+              "src/assets/js/fly-cart.js",
+              "src/assets/js/zoom-filter.js",
               "src/assets/js/theme-setting.js"
             ],
             "serviceWorker": "ngsw-config.json",
@@ -64,7 +61,14 @@
           },
           "configurations": {
             "production": {
-              "optimization": true,
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": true
+                },
+                "fonts": true
+              },
               "aot": true,
               "sourceMap": false,
               "namedChunks": false,
@@ -138,7 +142,6 @@
               "src/assets/css/bulk-style.css",
               "src/assets/css/owl.carousel.min.css",
               "src/assets/css/owl.theme.default.min.css",
-              "src/assets/css/slick.css",
                "https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.min.css"
             ],
             "scripts": [

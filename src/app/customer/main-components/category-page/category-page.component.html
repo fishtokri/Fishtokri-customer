@@ -6,7 +6,7 @@
     <div class="">
 
       <div class="row">
-        <div class="col-lg-6 col-md-6 col-xl-4 col-xxl-4 col-12 mb-4 prdctCard" *ngFor="let item of categoryList">
+        <div class="col-lg-6 col-md-6 col-xl-4 col-xxl-4 col-12 mb-4 prdctCard" *ngFor="let item of categoryList; trackBy: trackByCategoryId">
             <app-product-card *ngIf="displayCategories" [data]="item"></app-product-card>
             
         </div>

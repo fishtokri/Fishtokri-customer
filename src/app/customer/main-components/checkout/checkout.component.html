@@ -172,7 +172,7 @@
 
                                                                                     <div class="d-flex flex-wrap">
                                                                                         <div class="slot-shipment d-flex "
-                                                                                            *ngFor="let item of todayTimeSlot;let i = index">
+                                                                                            *ngFor="let item of todayTimeSlot;let i = index; trackBy: trackByTimeSlotIndex">
                                                                                             <button type="button"
                                                                                                 [disabled]="item.isDisabled"
                                                                                                 class="btn btn-outline-secondary"
@@ -193,7 +193,7 @@
                                                                                     aria-labelledby="pills-profile-tab">
                                                                                     <div class="d-flex flex-wrap">
                                                                                         <div class="slot-shipment d-flex"
-                                                                                            *ngFor="let item of timeSlot;let i = index">
+                                                                                            *ngFor="let item of timeSlot;let i = index; trackBy: trackByTimeSlotIndex">
                                                                                             <button type="button"
                                                                                                 class="btn btn-outline-secondary"
                                                                                                 (click)="getSelectSlot(item)"
@@ -381,7 +381,7 @@
 
                             <table class="table">
                                 <tbody>
-                                    <tr class="product-box-contain w-100" *ngFor="let item of cartItems">
+                                    <tr class="product-box-contain w-100" *ngFor="let item of cartItems; trackBy: trackByCartItemId">
                                         <td class="product-detail">
                                             <div class="product border-0 d-flex">
                                                 <a class="product-image">
@@ -646,7 +646,7 @@
                                         <!--30-04-2024 add city from apis-->
                                         <select class="form-control" formControlName="city">
                                             <option value="" disabled>Select City</option>
-                                            <option *ngFor="let city of citylist" [value]="city.name">
+                                            <option *ngFor="let city of citylist; trackBy: trackByCityName" [value]="city.name">
                                                 {{ city.name }}
                                             </option>
                                         </select>
@@ -694,7 +694,7 @@
                                             aria-placeholder="Enter Your Address Type ">
                                             <!-- <option selected>Select Address Type</option> -->
                                             <option value="Select">Select Address Type</option>
-                                            <option *ngFor="let dt of addressTypeArray" [value]="dt.location">
+                                            <option *ngFor="let dt of addressTypeArray; trackBy: trackByAddressTypeId" [value]="dt.location">
                                                 {{dt.location}}</option>
                                         </select>
                                     </div>
@@ -717,7 +717,7 @@
                 <div *ngIf="addressBox">
                     <h3>Oops! Address box is empty</h3>
                 </div>
-                <div class="card add-list-card" *ngFor="let loc of deliveryAddressList" id="changeAddID">
+                <div class="card add-list-card" *ngFor="let loc of deliveryAddressList; trackBy: trackByAddressId" id="changeAddID">
                     <div class="card-body">
                         <div class="row" data-bs-dismiss="modal" (click)="getSelectedAddress(loc)">
                             <div class="col-9">

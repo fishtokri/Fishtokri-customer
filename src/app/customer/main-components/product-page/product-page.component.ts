@@ -1,22 +1,26 @@
-import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnInit, ViewChild, Inject, PLATFORM_ID, ChangeDetectionStrategy, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { OwlOptions } from 'ngx-owl-carousel-o';
 import { GlobalService } from '../../services/global.service';
 import { ProductCartService } from '../../services/product-cart.service';
 import { ToastrService } from 'ngx-toastr';
-import { Observable } from 'rxjs';
+import { Observable, Subject, takeUntil, forkJoin, switchMap } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
 import { environment } from 'src/environments/environment.development';
+import { isPlatformBrowser } from '@angular/common';
 declare var $: any;
 
 @Component({
     selector: 'app-product-page',
     templateUrl: './product-page.component.html',
     styleUrls: ['./product-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: false
 })
-export class ProductPageComponent implements OnInit, AfterViewInit {
+export class ProductPageComponent implements OnInit, AfterViewInit, OnDestroy {
+  private destroy$ = new Subject<void>();
+
   previousId: any = "250gm";
   productRating: any
   productComments: any;
@@ -72,24 +76,8 @@ export class ProductPageComponent implements OnInit, AfterViewInit {
   relatedProductsLength:number=0
 
   ngAfterViewInit() {
-    $('.slider-for').slick({
-      slidesToShow: 1,
-      slidesToScroll: 1,
-      arrows: false,
-      fade: true,
-      asNavFor: '.slider-nav',
-      // touchDrag: 'false',
-      // mouseDrag: 'false',
-    });
-    $('.slider-nav').slick({
-      slidesToShow: 4,
-      slidesToScroll: 1,
-      asNavFor: '.slider-for',
-      dots: false,
-      centerMode: false,
-      focusOnSelect: true,
-      loop: false,
-    });
+    // Slick slider functionality has been replaced with native Angular image gallery
+    // The image switching is now handled by the changeImage() method and showImage property
   }
 
   constructor(
@@ -98,11 +86,114 @@ export class ProductPageComponent implements OnInit, AfterViewInit {
     private cartService: ProductCartService,
     private toastr: ToastrService,
     private meta: Meta,
-    private readonly titleService: Title
+    private readonly titleService: Title,
+    private cdr: ChangeDetectorRef,
+    @Inject(PLATFORM_ID) private platformId: Object
   ) { }
+
+  // Helper methods for safe localStorage access
+  private getLocalStorageItem(key: string): string | null {
+    if (isPlatformBrowser(this.platformId)) {
+      return localStorage.getItem(key);
+    }
+    return null;
+  }
+
+  private setLocalStorageItem(key: string, value: string): void {
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem(key, value);
+    }
+  }
+
+  private removeLocalStorageItem(key: string): void {
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.removeItem(key);
+    }
+  }
 
   changeImage(count: any) {
     this.showImage = count
+  }
+
+  // Helper method to set up cart subscription separately
+  private setupCartSubscription(): void {
+    this.cartService.productCart.pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
+      if (res) {
+        const productId = this.getLocalStorageItem("productId");
+        const cartItem = res.find((item: any) => item.productId == productId);
+        if (cartItem) {
+          this.count = cartItem.count;
+        }
+      }
+      this.cdr.markForCheck();
+    });
+  }
+
+  // Helper method to handle all product data results
+  private handleProductDataResults(results: any): void {
+    // Handle product details
+    if (results.productDetails?.data) {
+      this.totalProductData = results.productDetails.data;
+      this.productDaTa = results.productDetails.data[0];
+      this.quantity = results.productDetails.data[0].quantity;
+      this.grossWeight = results.productDetails.data.map((elem: any) => elem.productGrossWeight);
+
+      this.globalService.category.next(results.productDetails.data[0].categoryId);
+      this.setLocalStorageItem("category", results.productDetails.data[0].categoryId);
+
+      // Load product rating and comments in parallel
+      this.loadProductRatingAndComments(results.productDetails.data[0].productSKU);
+    }
+
+    // Handle product images
+    if (results.productImages?.image) {
+      this.firstImageOfProduct = `${results.productImages.image[0].imagePath}`;
+      this.productImages = results.productImages.image.map((elem: any) =>
+        `${this.baseUrl}${elem.imagePath}`
+      );
+    }
+
+    // Handle related products
+    if (results.relatedProducts?.relatedProduct) {
+      this.relatedProducts = results.relatedProducts.relatedProduct.map((elem: any) => ({
+        productId: elem.productId,
+        productName: elem.productName,
+        productDescription: elem.productDescription,
+        productAndProMapp: elem.productAttrId,
+        imagePath: elem.productMainImgPath,
+        price: elem.productPrice,
+        productDiscount: elem.productDiscount,
+        mrp: elem.productMRP,
+        skuCode: elem.productSKU,
+        productNetWeight: elem.productNetWeight,
+        productGrossWeight: elem.productGrossWeight,
+        noOfPieces: elem.productStorage,
+        serve: elem.productServings,
+        quantity: elem.quantity,
+        batchNumber: elem.batchNumber
+      }));
+      this.relatedProductsLength = this.relatedProducts.length;
+    }
+
+    this.cdr.markForCheck();
+  }
+
+  // Helper method to load product rating and comments
+  private loadProductRatingAndComments(productSKU: string): void {
+    forkJoin({
+      rating: this.globalService.productRating(productSKU),
+      comments: this.globalService.getProductComments(productSKU)
+    }).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (results: any) => {
+        this.productRating = results.rating.average;
+        this.productComments = results.comments.data;
+        this.productCommentsVisible = this.productComments.length > 0;
+        this.cdr.markForCheck();
+      },
+      error: (error) => {
+        console.error('Error loading product rating/comments:', error);
+      }
+    });
   }
 
 
@@ -111,107 +202,58 @@ export class ProductPageComponent implements OnInit, AfterViewInit {
     this.updateMetaTags()
     this.onReload()
 
-    this.authService.pinCode.subscribe((ress: any) => {
+    this.authService.pinCode.pipe(takeUntil(this.destroy$)).subscribe((ress: any) => {
       if (ress == "not") {
         return;
       } else {
-        this.authService.storeProduct(ress).subscribe((store: any) => {
+        this.authService.storeProduct(ress).pipe(
+          switchMap((store: any) => {
+            const storeID = store.data;
+            const productID = this.getLocalStorageItem("productId");
 
-          let storeID = store.data
-          let productID = localStorage.getItem("productId")
-
-
-          if (localStorage.getItem("comboProductDetails")) {
-            var comboProductDetails = JSON.parse(localStorage.getItem("comboProductDetails") || '')
-          }
-
-          this.cartService.productCart.subscribe((res: any) => {
-            if (res) {
-              res.map((item: any) => {
-                if (item.productId == localStorage.getItem("productId")) {
-                  this.count = item.count
-                }
-              })
+            if (this.getLocalStorageItem("comboProductDetails")) {
+              var comboProductDetails = JSON.parse(this.getLocalStorageItem("comboProductDetails") || '');
             }
-          })
 
-          if (comboProductDetails) {
-            setTimeout(() => {
-           
-            }, 500);
-          }
+            // Set up cart subscription separately to avoid nesting
+            this.setupCartSubscription();
 
-          if (productID && storeID) {
-            this.globalService.getProductDetails(productID, storeID).subscribe((res: any) => {
-              this.totalProductData = res.data
-              this.productDaTa = res['data'][0]
-              this.quantity = res['data'][0].quantity
-              this.grossWeight = res.data.map((elem: any) => {
-                return elem.productGrossWeight
-              })
-              this.globalService.category.next(res['data'][0].categoryId)
-              localStorage.setItem("category", res['data'][0].categoryId)
-              this.globalService.productRating(res['data'][0].productSKU).subscribe((elem: any) => {
-                this.productRating = elem.average
-              })
-              this.globalService.getProductComments(res['data'][0].productSKU).subscribe((elem: any) => {
-                this.productComments = elem.data
-                if (this.productComments.length > 0) {
-                  this.productCommentsVisible = true
-                } else {
-                  this.productCommentsVisible = false
-                }
-              })
-            })
-          } else {
-            this.toastr.warning("Product not available in your area ")
+            if (productID && storeID) {
+              // Execute all API calls in parallel for better performance
+              return forkJoin({
+                productDetails: this.globalService.getProductDetails(productID, storeID),
+                productImages: this.globalService.getProductImages(productID),
+                relatedProducts: this.globalService.relatedProduct(productID, storeID)
+              });
+            }
+            throw new Error('Product ID or Store ID not available');
+          }),
+          takeUntil(this.destroy$)
+        ).subscribe({
+          next: (results: any) => {
+            this.handleProductDataResults(results);
+          },
+          error: (error) => {
+            console.error('Error loading product data:', error);
+            this.toastr.warning("Product not available in your area");
+            this.cdr.markForCheck();
           }
-
-          if (productID) {
-            this.globalService.getProductImages(productID).subscribe((res: any) => {
-              this.firstImageOfProduct = `${res['image'][0].imagePath}`
-              this.productImages = res['image'].map((elem: any) => {
-                return `${this.baseUrl}${elem.imagePath}`
-              })
-              // thsis.productImages = `https://fishapi.antllp.com${res['image'][0].imagePath}`
-            })
-          }
-
-          if (productID && storeID) {
-            this.globalService.relatedProduct(productID, storeID).subscribe((res: any) => {
-              this.relatedProducts = res.relatedProduct.map((elem: any) => {
-                return {
-                  "productId": elem.productId,
-                  "productName": elem.productName,
-                  "productDescription": elem.productDescription,
-                  "productAndProMapp": elem.productAttrId,
-                  "imagePath": elem.productMainImgPath,
-                  "price": elem.productPrice,
-                  "productDiscount": elem.productDiscount,
-                  "mrp": elem.productMRP,
-                  "skuCode": elem.productSKU,
-                  "productNetWeight": elem.productNetWeight,
-                  "productGrossWeight": elem.productGrossWeight,
-                  "noOfPieces": elem.productStorage,
-                  "serve": elem.productServings,
-                  "quantity": elem.quantity,
-                  "batchNumber": elem.batchNumber
-                }
-              })
-              this.relatedProductsLength=this.relatedProducts.length
-            })
-          }
-        })
+        });
       }
-    })
+    });
   }
 
 
   onReload() {
+    // Optimized: Reduced timeout and improved DOM access
     setTimeout(() => {
-      var scrollupP: any = document.getElementById("productPageTop")
-      scrollupP.scrollIntoView();
-    }, 1000)
+      if (isPlatformBrowser(this.platformId)) {
+        const scrollupP = document.getElementById("productPageTop");
+        if (scrollupP) {
+          scrollupP.scrollIntoView({ behavior: 'smooth' });
+        }
+      }
+    }, 300) // Reduced from 1000ms to 300ms for better responsiveness
   }
 
   changeAttr(item: any) {
@@ -220,27 +262,29 @@ export class ProductPageComponent implements OnInit, AfterViewInit {
   }
 
   ngOnDestroy(): void {
-    localStorage.removeItem("comboProductDetails")
+    this.destroy$.next();
+    this.destroy$.complete();
+    this.removeLocalStorageItem("comboProductDetails");
   }
 
 
   addProduct() {
-    if (localStorage.getItem("productCart")) {
+    if (this.getLocalStorageItem("productCart")) {
       this.count++
-      // let array = JSON.parse(localStorage.getItem("productCart") || '')
+      // let array = JSON.parse(this.getLocalStorageItem("productCart") || '')
       let array = this.cartService.getLocalStorage()
       array.push({ ...this.productDaTa, count: this.count, imagePath: this.firstImageOfProduct, skuCode: this.productDaTa.productSKU })
-      // localStorage.setItem("productCart", JSON.stringify(array))
+      // this.setLocalStorageItem("productCart", JSON.stringify(array))
       this.cartService.setLocalStorage(array)
       this.cartService.addProduct(array)
       //check product cart 25-08-2023
-      this.globalService.setProductCart()    
+      this.globalService.setProductCart()
 
       this.callMainFunction()
     } else {
       this.count++
       let array = [{ ...this.productDaTa, count: this.count, imagePath: this.firstImageOfProduct }]
-      // localStorage.setItem("productCart", JSON.stringify(array))
+      // this.setLocalStorageItem("productCart", JSON.stringify(array))
       this.cartService.setLocalStorage(array)
       this.cartService.addProduct(array)
       this.globalService.setProductCart()
@@ -357,17 +401,38 @@ export class ProductPageComponent implements OnInit, AfterViewInit {
 
 
   callMainFunction(){
-
+    // Optimized: Reduced timeout and improved efficiency
     setTimeout(()=>{
-      let calculationObject={
-        c_items:this.globalService.productCartArray(),
-        c_redeemPoint:localStorage.getItem("redeemPointChecked") ? localStorage.getItem("redeemPointChecked") : false,
-        c_couponApply:localStorage.getItem("appliedCouponCode") ? localStorage.getItem("appliedCouponCode") : null,
-        c_userId:this.cartService.getUserIdLocalStorage(),
-        c_storeId:this.cartService.getStoreIdLocalStorage()
-      }  
-      this.globalService.getCalculationAPI(calculationObject)
-    },500)
+      // Ensure productCartArray is available and is an array
+      const cartItems = this.globalService.productCartArray();
+      if (!Array.isArray(cartItems)) {
+        console.warn('Cart items not ready yet, skipping calculation');
+        return;
+      }
+
+      const calculationObject = {
+        c_items: cartItems,
+        c_redeemPoint: this.getLocalStorageItem("redeemPointChecked") || false,
+        c_couponApply: this.getLocalStorageItem("appliedCouponCode") || null,
+        c_userId: this.cartService.getUserIdLocalStorage(),
+        c_storeId: this.cartService.getStoreIdLocalStorage()
+      };
+
+      this.globalService.getCalculationAPI(calculationObject);
+    }, 100) // Reduced from 500ms to 100ms for better responsiveness
+  }
+
+  // TrackBy functions for performance optimization
+  trackByGrossWeightIndex(index: number, item: any): number {
+    return index;
+  }
+
+  trackByRelatedProductId(index: number, item: any): any {
+    return item?.productId || index;
+  }
+
+  trackByCommentIndex(index: number, item: any): any {
+    return item?.id || index;
   }
 
 }

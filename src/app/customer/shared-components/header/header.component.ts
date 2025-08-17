@@ -1,23 +1,25 @@
-import { AfterViewInit, Component, ElementRef, Input, OnInit, Renderer2, SimpleChanges, ViewChild, effect } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Input, OnInit, Renderer2, SimpleChanges, ViewChild, effect, Inject, PLATFORM_ID, ChangeDetectionStrategy, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
+import { isPlatformBrowser } from '@angular/common';
 
 import { FormControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { GlobalService } from '../../services/global.service';
 import { ProductCartService } from '../../services/product-cart.service';
-import { Observable } from 'rxjs';
+import { Observable, Subject, takeUntil } from 'rxjs';
 import { CouponService } from '../../services/coupon.service';
 import { ToastrService } from 'ngx-toastr';
 import { AuthService } from '../../services/auth.service';
 import { environment } from 'src/environments/environment.development';
-declare var $: any;
 
 @Component({
     selector: 'app-header',
     templateUrl: './header.component.html',
     styleUrls: ['./header.component.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: false
 })
-export class HeaderComponent implements OnInit,AfterViewInit  {
+export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
+  private destroy$ = new Subject<void>();
     @ViewChild('closebtn', { static: true }) closebtn!: ElementRef;
     @ViewChild("confimOTPREF") confimOTPREF!: ElementRef;
     @ViewChild("confimOTPCheckoutREF") confimOTPCheckoutREF!: ElementRef;
@@ -35,7 +37,7 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
     currensearch: any;
     //15-04-2024 change session storage to local storage
     // userlocation: any = sessionStorage.getItem("pinCode") ? sessionStorage.getItem('pinCode') : "";
-    userlocation: any = localStorage.getItem("pinCode") ? localStorage.getItem('pinCode') : "";
+    userlocation: any = "";
     items: any = 0
     oldValue: any
     newValue: any
@@ -93,8 +95,17 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
     //login using password end
     showPasswordLogin:boolean=false;
 
-    constructor(private router: Router, private authService: AuthService, private toastr: ToastrService, private couponService: CouponService, private formBuilder: FormBuilder, private service: GlobalService, private cartService: ProductCartService, private renderer: Renderer2,
-       
+    constructor(
+        private router: Router,
+        private authService: AuthService,
+        private toastr: ToastrService,
+        private couponService: CouponService,
+        private formBuilder: FormBuilder,
+        private service: GlobalService,
+        private cartService: ProductCartService,
+        private renderer: Renderer2,
+        private cdr: ChangeDetectorRef,
+        @Inject(PLATFORM_ID) private platformId: Object
     ) {
         this.userinfo = this.formBuilder.group({
             phoneno: [''],
@@ -157,14 +168,16 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
         document.getElementById("pin-btn")?.classList.remove('pin-inactive')
       }
 
-      if (localStorage.getItem("pinCode")) {
-        this.userlocation = localStorage.getItem('pinCode')
-        this.authService.storeProduct(localStorage.getItem("pinCode")).subscribe((res: any) => {
+      const pinCode = this.getLocalStorageItem("pinCode");
+      if (pinCode) {
+        this.userlocation = pinCode;
+        this.authService.storeProduct(pinCode).pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
           if (res.data) {
             // this.toastr.warning(res.data)
           } else {
             this.toastr.warning(res.message)
           }
+          this.cdr.markForCheck();
         })
       } else {
         let infoUrls=['privacy-policy','blog','faq','about-us','why-fishtokri','contact-us','terms-and-conditions','fssai-certificate']
@@ -174,7 +187,9 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
             //navigate to user to link without pincode
         }else{
             this.userlocation = ""
-            document.getElementById("locationBtn")?.click()
+            if (isPlatformBrowser(this.platformId)) {
+              document.getElementById("locationBtn")?.click()
+            }
         }
 
         
@@ -186,10 +201,11 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
 
 
 
-      this.couponService.getCouponCodes().subscribe((res: any) => {
+      this.couponService.getCouponCodes().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
         this.availableCoupons = res.items.filter((elem: any) => {
           return elem.isAvailable
         })
+        this.cdr.markForCheck();
       })
 
       // if (this.userlocation.length >= 6) {
@@ -217,40 +233,39 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
       //     // document.getElementById("locationBtn")?.click()
       // }
 
-      this.service.getCategoryList().subscribe((res: any) => {
-
+      this.service.getCategoryList().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
         this.categoryList = res.categorylst.map((item: any) => {
           return { ...item, image: `${this.baseUrl}${item.iconPath}` }
         })
 
         //redirect same page
-
-
         if (this.categoryList.length > 0) {
           this.categoryListB = true;
         } else {
           this.categoryListB = false;
         }
+        this.cdr.markForCheck();
       })
 
-      if (localStorage.getItem("appliedCouponCode")) {
+      const appliedCouponCode = this.getLocalStorageItem("appliedCouponCode");
+      if (appliedCouponCode) {
         let data = {
-          value: localStorage.getItem("appliedCouponCode")
+          value: appliedCouponCode
         }
-        this.couponCodeValue = localStorage.getItem("appliedCouponCode")
+        this.couponCodeValue = appliedCouponCode;
         this.applyCoupon(data, false)
       }
 
 
 
 
-      this.cartService.productCart.subscribe((res: any) => {
+      this.cartService.productCart.pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
         if (res) {
           // console.log("cehK_responseeeeeee>>>", res)
           this.items = res.length
           if (res.length > 0) {
             this.isCouponApplied = 'someRandomValueSoICanApplyCouponOnEveryChange'
-            this.applyCoupon({ value: localStorage.getItem("appliedCouponCode") }, false)
+            this.applyCoupon({ value: this.getLocalStorageItem("appliedCouponCode") }, false)
           }
           let total: number = 0
           let array: any = []
@@ -266,7 +281,7 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
           this.remainingValue = this.totalPrice
           this.couponDiscount = 0
         }
-
+        this.cdr.markForCheck();
       })
 
 
@@ -293,18 +308,33 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
     latestValue: any[] = [];
     couponCodeValue: any = ""
 
+    // Helper methods for safe localStorage access
+    private getLocalStorageItem(key: string): string | null {
+        if (isPlatformBrowser(this.platformId)) {
+            return localStorage.getItem(key);
+        }
+        return null;
+    }
+
+    private setLocalStorageItem(key: string, value: string): void {
+        if (isPlatformBrowser(this.platformId)) {
+            localStorage.setItem(key, value);
+        }
+    }
+
+    private removeLocalStorageItem(key: string): void {
+        if (isPlatformBrowser(this.platformId)) {
+            localStorage.removeItem(key);
+        }
+    }
+
     ngOnInit(): void {
         // console.log("header call--->");
 
-
-
-
-
-
-
-
-
-
+        // Initialize userlocation safely for SSR
+        if (isPlatformBrowser(this.platformId)) {
+            this.userlocation = this.getLocalStorageItem("pinCode") || "";
+        }
     }
 
     openIndex: number = -1;
@@ -323,17 +353,18 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
         this.authService.updatePinCode(event.value)
         document.getElementById("closeButn")?.click()
 
-        this.authService.storeProduct(event.value).subscribe((res: any) => {
+        this.authService.storeProduct(event.value).pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
             this.cartService.setStoreIdLocalStorage(res.data)
+            this.cdr.markForCheck();
         })
 
         //15-04-2024 change session storage to local storage
         // sessionStorage.setItem("pinCode", event.value)
-        localStorage.setItem("pinCode", event.value)
+        this.setLocalStorageItem("pinCode", event.value)
 
         //15-04-2024 change session storage to local storage
         // this.userlocation = sessionStorage.getItem('pinCode')
-        this.userlocation = localStorage.getItem('pinCode')
+        this.userlocation = this.getLocalStorageItem('pinCode') || ""
 
         //12-07-2024 empty productcart if user change pincode
         this.service.calculatedValues.set({
@@ -364,7 +395,7 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
         } else {
             this.displaySearchList = true;
             this.searchedMobCard = true;
-            this.service.getProductSearch(product.target.value).subscribe((res: any) => {
+            this.service.getProductSearch(product.target.value).pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
                 this.checkCategoryArrayLength = res.data.length
                 if (res.data.length > 0) {
                     this.searchedResults = res.data
@@ -373,6 +404,7 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
                     this.searchedResults = [{ productName: 'Search not found' }]
                     this.searchedResultsMob = [{ productName: 'Search not found' }]
                 }
+                this.cdr.markForCheck();
             })
         }
     }
@@ -387,7 +419,7 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
             this.service.setSearchProduct(sproduct.productName)
             this.searchProduct = this.service.searchProduct()
 
-            localStorage.setItem("productId", sproduct.productId)
+            this.setLocalStorageItem("productId", sproduct.productId)
             // this.router.navigateByUrl("/product")
             this.redirectTo('/product')
         }
@@ -443,11 +475,12 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
         this.cartService.increaseProductCount(id, count + 1)
         this.couponDiscount = 0
         this.isCouponApplied = "forChangingTheCouponAGain"
-        if (localStorage.getItem("appliedCouponCode")) {
+        const appliedCouponCode = this.getLocalStorageItem("appliedCouponCode");
+        if (appliedCouponCode) {
             let data = {
-                value: localStorage.getItem("appliedCouponCode")
+                value: appliedCouponCode
             }
-            this.couponCodeValue = localStorage.getItem("appliedCouponCode")
+            this.couponCodeValue = appliedCouponCode;
             this.applyCoupon(data, false)
         }
         //check product cart 25-08-2023
@@ -462,15 +495,16 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
         this.couponCodeValue = ''
         this.isCouponApplied = "forChangingTheCouponAGain"
         if (this.items == 0) {
-            localStorage.removeItem("appliedCouponCode")
+            this.removeLocalStorageItem("appliedCouponCode")
             this.isCouponApplied = ''
             this.renderer.selectRootElement(this.closebtn.nativeElement).click()
         } else {
-            if (localStorage.getItem("appliedCouponCode")) {
+            const appliedCouponCode = this.getLocalStorageItem("appliedCouponCode");
+            if (appliedCouponCode) {
                 let data = {
-                    value: localStorage.getItem("appliedCouponCode")
+                    value: appliedCouponCode
                 }
-                this.couponCodeValue = localStorage.getItem("appliedCouponCode")
+                this.couponCodeValue = appliedCouponCode;
                 this.applyCoupon(data, false)
             }
         }
@@ -485,15 +519,16 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
         this.couponCodeValue = ''
         this.isCouponApplied = "forChangingTheCouponAGain"
         if (this.items == 0) {
-            localStorage.removeItem("appliedCouponCode")
+            this.removeLocalStorageItem("appliedCouponCode")
             this.isCouponApplied = ''
             this.renderer.selectRootElement(this.closebtn.nativeElement).click()
         } else {
-            if (localStorage.getItem("appliedCouponCode")) {
+            const appliedCouponCode = this.getLocalStorageItem("appliedCouponCode");
+            if (appliedCouponCode) {
                 let data = {
-                    value: localStorage.getItem("appliedCouponCode")
+                    value: appliedCouponCode
                 }
-                this.couponCodeValue = localStorage.getItem("appliedCouponCode")
+                this.couponCodeValue = appliedCouponCode;
                 this.applyCoupon(data, false)
             }
         }
@@ -531,14 +566,14 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
     applyCoupon(coupon: any, toastr: boolean) {
         // console.log("get coupon",coupon.value,typeof(coupon.value));
         if(coupon.value != null && coupon.value != "" && coupon.value != undefined){
-            localStorage.setItem("appliedCouponCode",coupon.value)
-            this.couponCodeValue = localStorage.getItem("appliedCouponCode")
+            this.setLocalStorageItem("appliedCouponCode",coupon.value)
+            this.couponCodeValue = this.getLocalStorageItem("appliedCouponCode")
             if(this.service.calculatedValues().couponDiscount != 0){
                 // this.toastr.warning("Coupon has already been applied.")
             }
         }else{
             this.couponCodeValue = null
-            localStorage.removeItem("appliedCouponCode")
+            this.removeLocalStorageItem("appliedCouponCode")
         }
 
         // if (this.isCouponApplied === coupon.value) {
@@ -886,11 +921,13 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
             couponApplied:false
         })
 
-        localStorage.clear()
+        if (isPlatformBrowser(this.platformId)) {
+            localStorage.clear()
+        }
 
         //15-04-2024 change session storage to local storage
         // this.authService.updatePinCode(sessionStorage.getItem("pinCode"))
-        this.authService.updatePinCode(localStorage.getItem("pinCode"))
+        this.authService.updatePinCode(this.getLocalStorageItem("pinCode"))
 
         // sessionStorage.setItem('pinCode',pinCode);
 
@@ -940,10 +977,10 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
 
     goToCheckout() {
        
-        // console.log("butto click",localStorage.getItem("productCart"));
+        // console.log("butto click",this.getLocalStorageItem("productCart"));
 
-        // let checkProductCount = JSON.parse(localStorage.getItem("productCart") || '')
-        if (localStorage.getItem("productCart")) {
+        // let checkProductCount = JSON.parse(this.getLocalStorageItem("productCart") || '')
+        if (this.getLocalStorageItem("productCart")) {
             let checkProductCount = this.cartService.getLocalStorage()
             // console.log("get length",checkProductCount.length);
 
@@ -980,7 +1017,7 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
     //mobile view start
     forwardCategory() {
         this.service.category.next("3a0c5c19-5a62-a64c-d1de-7f04daebd24d")
-        localStorage.setItem("category", "3a0c5c19-5a62-a64c-d1de-7f04daebd24d")
+        this.setLocalStorageItem("category", "3a0c5c19-5a62-a64c-d1de-7f04daebd24d")
         this.router.navigateByUrl("/category")
     }
 
@@ -1008,8 +1045,10 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
             productCount:0,
             couponApplied:false
         })
-        localStorage.clear()
-        this.authService.updatePinCode(localStorage.getItem("pinCode"))
+        if (isPlatformBrowser(this.platformId)) {
+            localStorage.clear()
+        }
+        this.authService.updatePinCode(this.getLocalStorageItem("pinCode"))
         this.checkoutFlag = true
         this.router.navigateByUrl("/")
         location.reload()
@@ -1028,8 +1067,8 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
 
           let calculationObject={
             c_items: cartItems,
-            c_redeemPoint:localStorage.getItem("redeemPointChecked") ? localStorage.getItem("redeemPointChecked") : false,
-            c_couponApply:localStorage.getItem("appliedCouponCode") ? localStorage.getItem("appliedCouponCode") : null,
+            c_redeemPoint:this.getLocalStorageItem("redeemPointChecked") ? this.getLocalStorageItem("redeemPointChecked") : false,
+            c_couponApply:this.getLocalStorageItem("appliedCouponCode") ? this.getLocalStorageItem("appliedCouponCode") : null,
             c_userId:this.cartService.getUserIdLocalStorage(),
             c_storeId:this.cartService.getStoreIdLocalStorage()
           }
@@ -1041,7 +1080,7 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
     navigateToCategory(){
         if(this.categoryList != null || this.categoryList != undefined ){
             this.service.category.next(this.categoryList[0].id) 
-            localStorage.setItem("category", this.categoryList[0].id)
+            this.setLocalStorageItem("category", this.categoryList[0].id)
             this.router.navigateByUrl("/category")
         }else{
             this.router.navigateByUrl("/")
@@ -1216,5 +1255,10 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
 
   toggleLoginPasswordVisibility(): void {
     this.showPasswordLogin = !this.showPasswordLogin;
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

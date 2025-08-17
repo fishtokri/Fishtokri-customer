@@ -205,7 +205,7 @@
                     <div class="weight">
                       <h4>Available in Gross wt.</h4>
                       <span
-                        *ngFor="let item of grossWeight; let i = index"
+                        *ngFor="let item of grossWeight; let i = index; trackBy: trackByGrossWeightIndex"
                         [class.active]="i == grossIndex"
                         (click)="changeAttr(i)"
                         >{{ item }}</span
@@ -369,7 +369,7 @@
 
     <div class="best-seller">
       <owl-carousel-o [options]="customOption">
-        <ng-container *ngFor="let item of relatedProducts">
+        <ng-container *ngFor="let item of relatedProducts; trackBy: trackByRelatedProductId">
           <ng-template carouselSlide class="d-flex justify-content-center">
             <app-product-card [data]="item"></app-product-card>
           </ng-template>
@@ -397,7 +397,7 @@
     <div class="row">
       <div
         class="col-xl-6 col-xxl-6 col-md-6 col-sm-12 mb-4"
-        *ngFor="let item of productComments"
+        *ngFor="let item of productComments; trackBy: trackByCommentIndex"
       >
         <div class="feedbackCard">
           <div class="cardHeader d-flex align-items-center">

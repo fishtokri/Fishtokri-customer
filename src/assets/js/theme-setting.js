@@ -13,38 +13,56 @@ if(document.getElementById("colorPick")){
 /*========================
  Dark setting js
  ==========================*/
-$("#darkButton").on("click", function () {
-    var href = $("#color-link").attr("href");
-    $("body").removeClass("light");
-    $("body").addClass("dark");
-    document
-        .getElementById("color-link")
-        .setAttribute("href", "../assets/css/dark.css");
-});
+document.addEventListener('DOMContentLoaded', function() {
+    const darkButton = document.getElementById("darkButton");
+    const lightButton = document.getElementById("lightButton");
+    const rtlButtons = document.querySelectorAll(".rtl");
 
-$("#lightButton").on("click", function () {
-    var href = $("#color-link").attr("href");
-    $("body").removeClass("dark");
-    $("body").addClass("light");
-    document
-        .getElementById("color-link")
-        .setAttribute("href", "../assets/css/style.css");
-    console
-});
-
-/*========================
-   RTL setting js
-   ==========================*/
-$(".rtl").on("click", function () {
-    if ($("body").hasClass("ltr")) {
-        $("html").attr("dir", "rtl");
-        $("body").removeClass("ltr");
-        $("body").addClass("rtl");
-        $("#rtl-link").attr("href", "../assets/css/vendors/bootstrap.rtl.css");
-    } else {
-        $("html").attr("dir", "");
-        $("body").removeClass("rtl");
-        $("body").addClass("ltr");
-        $("#rtl-link").attr("href", "../assets/css/vendors/bootstrap.css");
+    if (darkButton) {
+        darkButton.addEventListener("click", function () {
+            document.body.classList.remove("light");
+            document.body.classList.add("dark");
+            const colorLink = document.getElementById("color-link");
+            if (colorLink) {
+                colorLink.setAttribute("href", "../assets/css/dark.css");
+            }
+        });
     }
+
+    if (lightButton) {
+        lightButton.addEventListener("click", function () {
+            document.body.classList.remove("dark");
+            document.body.classList.add("light");
+            const colorLink = document.getElementById("color-link");
+            if (colorLink) {
+                colorLink.setAttribute("href", "../assets/css/style.css");
+            }
+        });
+    }
+
+    /*========================
+       RTL setting js
+       ==========================*/
+    rtlButtons.forEach(function(rtlButton) {
+        rtlButton.addEventListener("click", function () {
+            const htmlElement = document.documentElement;
+            const rtlLink = document.getElementById("rtl-link");
+
+            if (document.body.classList.contains("ltr")) {
+                htmlElement.setAttribute("dir", "rtl");
+                document.body.classList.remove("ltr");
+                document.body.classList.add("rtl");
+                if (rtlLink) {
+                    rtlLink.setAttribute("href", "../assets/css/vendors/bootstrap.rtl.css");
+                }
+            } else {
+                htmlElement.setAttribute("dir", "");
+                document.body.classList.remove("rtl");
+                document.body.classList.add("ltr");
+                if (rtlLink) {
+                    rtlLink.setAttribute("href", "../assets/css/vendors/bootstrap.css");
+                }
+            }
+        });
+    });
 });

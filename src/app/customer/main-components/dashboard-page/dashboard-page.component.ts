@@ -1,25 +1,26 @@
-import { Component, OnInit, effect } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, effect, Renderer2, ElementRef, Inject, PLATFORM_ID } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { GlobalService } from '../../services/global.service';
 import { ToastrService } from 'ngx-toastr';
 import { Router } from '@angular/router';
-import { DatePipe } from '@angular/common';
+import { DatePipe, isPlatformBrowser } from '@angular/common';
 import { CouponService } from '../../services/coupon.service';
 import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
 import { environment } from 'src/environments/environment.development';
 import { ProductCartService } from '../../services/product-cart.service';
-declare var $: any;
+import { Subject, takeUntil, forkJoin, switchMap } from 'rxjs';
 declare var Razorpay: any;
 
 @Component({
     selector: 'app-dashboard-page',
     templateUrl: './dashboard-page.component.html',
     styleUrls: ['./dashboard-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: false
 })
-export class DashboardPageComponent implements OnInit {
-
+export class DashboardPageComponent implements OnInit, OnDestroy {
+  private destroy$ = new Subject<void>();
 
   editProfileForm!: FormGroup;
   ratingCommentForm!: FormGroup;
@@ -81,7 +82,11 @@ export class DashboardPageComponent implements OnInit {
     private datePipe: DatePipe,
     private meta: Meta,
     private readonly titleService: Title,
-    private cartService:ProductCartService
+    private cartService:ProductCartService,
+    private renderer: Renderer2,
+    private elementRef: ElementRef,
+    private cdr: ChangeDetectorRef,
+    @Inject(PLATFORM_ID) private platformId: Object
   ) {
 
     this.hidePen = true;
@@ -94,9 +99,10 @@ export class DashboardPageComponent implements OnInit {
     //17-08-2023
     this.getDashProfile()
 
-    //dashboard data
-    this.service.getDashboardData().subscribe((res: any) => {
+    //dashboard data - optimized with takeUntil
+    this.service.getDashboardData().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
       this.orderCount = res;
+      this.cdr.markForCheck();
       // console.log("get customer dashboard",this.orderCount);
     })
 
@@ -106,34 +112,69 @@ export class DashboardPageComponent implements OnInit {
 
 
   ngAfterViewInit() {
-    $(".left-dashboard-show").click(function () {
-      $(".dashboard-left-sidebar").addClass("show");
-    });
+    if (isPlatformBrowser(this.platformId)) {
+      this.setupDashboardInteractions();
+    }
+  }
 
-    $(".close-button, .user-nav-pills .nav-item .nav-link").click(function () {
-      $(".dashboard-left-sidebar").removeClass("show");
-    });
+  private setupDashboardInteractions() {
+    // Setup left dashboard show button
+    const leftDashboardShowBtn = this.elementRef.nativeElement.querySelector('.left-dashboard-show');
+    if (leftDashboardShowBtn) {
+      this.renderer.listen(leftDashboardShowBtn, 'click', () => {
+        this.showDashboardSidebar();
+      });
+    }
 
-    // Dashboard Sidebar
-    $('.user-nav-pills .nav-item .nav-link').on('click', function () {
-      setTimeout(() => {
-        $("html, body").animate({
-          scrollTop: 0
-        }, 250);
-        return false;
-      }, 10);
+    // Setup close buttons and nav links
+    const closeButtons = this.elementRef.nativeElement.querySelectorAll('.close-button, .user-nav-pills .nav-item .nav-link');
+    closeButtons.forEach((button: Element) => {
+      this.renderer.listen(button, 'click', () => {
+        this.hideDashboardSidebar();
+
+        // Scroll to top for nav links
+        if (button.classList.contains('nav-link')) {
+          setTimeout(() => {
+            this.scrollToTop();
+          }, 10);
+        }
+      });
     });
+  }
+
+  private showDashboardSidebar() {
+    const sidebar = this.elementRef.nativeElement.querySelector('.dashboard-left-sidebar');
+    if (sidebar) {
+      this.renderer.addClass(sidebar, 'show');
+    }
+  }
+
+  private hideDashboardSidebar() {
+    const sidebar = this.elementRef.nativeElement.querySelector('.dashboard-left-sidebar');
+    if (sidebar) {
+      this.renderer.removeClass(sidebar, 'show');
+    }
+  }
+
+  private scrollToTop() {
+    if (isPlatformBrowser(this.platformId)) {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+    }
   }
 
 
   getDashProfile() {
-    this.service.getProfileData().subscribe((res: any) => {
+    this.service.getProfileData().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
       // console.log(res.data.data,"Edit userdata");
 
       this.editUserData = res.data.data
       this.editUserData.birthday = this.datePipe.transform(this.editUserData.birthday, 'yyyy-MM-dd')
       // console.log("the editUserData", this.editUserData)
       this.editProfileForm.patchValue(this.editUserData)
+      this.cdr.markForCheck();
     })
   }
 
@@ -177,13 +218,13 @@ export class DashboardPageComponent implements OnInit {
 
     let getLocalUserId = this.cartService.getUserIdLocalStorage()
 
-    this.couponService.getUserRedeemPoint(getLocalUserId).subscribe((res: any) => {
+    this.couponService.getUserRedeemPoint(getLocalUserId).pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
       if(res){
         this.redeemPoints = res.userFinalRedeemPoint
       }else{
         this.redeemPoints=0;
       }
-      
+      this.cdr.markForCheck();
     })
 
     // End changes for redeem point - sagar(13-02-2025)
@@ -196,8 +237,9 @@ export class DashboardPageComponent implements OnInit {
     this.getImage()
 
 
-    this.service.getProfileData().subscribe((res: any) => {
+    this.service.getProfileData().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
       this.editUserData = res.data.data
+      this.cdr.markForCheck();
       // console.log("the editUserData", this.editUserData)
     })
 
@@ -243,6 +285,11 @@ export class DashboardPageComponent implements OnInit {
     this.createResetPasswordForm()
   }
 
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
   getUserWalletBalance(){
     this.service.getUserWalletBalance(this.cartService.getUserIdLocalStorage())
     .toPromise()
@@ -259,10 +306,9 @@ export class DashboardPageComponent implements OnInit {
   }
 
   orderHistoryCall() {
-    this.service.orderHistory().subscribe((res: any) => {
+    this.service.orderHistory().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
 
       if (res.data.length == undefined || res.data.length == 0) {
-
         this.orderHistoryImg = true;
       } else {
         this.orderHistoryImg = false;
@@ -278,7 +324,8 @@ export class DashboardPageComponent implements OnInit {
         })
       })
 
-      this.orderHistory=this.orderHistory.reverse()
+      this.orderHistory = this.orderHistory.reverse()
+      this.cdr.markForCheck();
     })
   }
 
@@ -286,9 +333,10 @@ export class DashboardPageComponent implements OnInit {
 
 
   getImage() {
-    this.service.getProfileImage().subscribe((res: any) => {
+    this.service.getProfileImage().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
       // console.log("The images of get call", res)
       this.image = `${this.baseUrl}${res.data}`
+      this.cdr.markForCheck();
     })
   }
 
@@ -300,7 +348,7 @@ export class DashboardPageComponent implements OnInit {
 
 
   getAddressList() {
-    this.service.getAddressById().subscribe((res: any) => {
+    this.service.getAddressById().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
 
       this.userAddressList = res.useraddlst.sort((a: any, b: any) => b.isDefault - a.isDefault);
       if (this.userAddressList.length > 0) {
@@ -308,6 +356,7 @@ export class DashboardPageComponent implements OnInit {
       } else {
         this.displauDefaultAdd = false;
       }
+      this.cdr.markForCheck();
 
     })
   }

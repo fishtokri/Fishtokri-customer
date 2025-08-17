@@ -1,5 +1,6 @@
 import { HttpClient, HttpEvent, HttpHandler, HttpHeaders, HttpInterceptor, HttpRequest } from '@angular/common/http';
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { BehaviorSubject, Observable, single } from 'rxjs';
 import { ProductCartService } from './product-cart.service';
 import { environment } from 'src/environments/environment';
@@ -10,10 +11,29 @@ import { ToastrService } from 'ngx-toastr';
 })
 export class GlobalService {
   baseURL = environment.apiUrl
+  category = new BehaviorSubject<any>(null);
 
-  constructor(private http: HttpClient, private cartService: ProductCartService,private couponService:CouponService,private toastrService:ToastrService) { }
+  constructor(
+    private http: HttpClient,
+    private cartService: ProductCartService,
+    private couponService: CouponService,
+    private toastrService: ToastrService,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {
+    // Initialize category safely for SSR
+    if (isPlatformBrowser(this.platformId)) {
+      const categoryData = localStorage.getItem("category");
+      this.category.next(categoryData);
+    }
+  }
 
-  category = new BehaviorSubject<any>(localStorage.getItem("category"));
+  // Helper method for safe localStorage access
+  private getLocalStorageItem(key: string): string | null {
+    if (isPlatformBrowser(this.platformId)) {
+      return localStorage.getItem(key);
+    }
+    return null;
+  }
 
   categoryId = signal(0)
   loginUserData = signal("")
@@ -73,9 +93,9 @@ export class GlobalService {
   }
 
   setProductCart() {
-    if (localStorage.getItem("productCart")) {
-      // console.log("if set product cart",localStorage.getItem("productCart"));
-      // let data = JSON.parse(localStorage.getItem("productCart") || "")
+    if (this.getLocalStorageItem("productCart")) {
+      // console.log("if set product cart",this.getLocalStorageItem("productCart"));
+      // let data = JSON.parse(this.getLocalStorageItem("productCart") || "")
       let data = this.cartService.getLocalStorage()
       // console.log("data set product cart",data);
       // Ensure data is always an array

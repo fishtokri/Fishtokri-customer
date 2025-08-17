@@ -26,12 +26,12 @@ import { LazyimgDirective } from './customer/services/lazyimg.directive';
     AppRoutingModule,
     ServiceWorkerModule.register('ngsw-worker.js', {
       enabled: !isDevMode(),
-      registrationStrategy: 'registerWhenStable:30000'
+      registrationStrategy: 'registerWhenStable:5000' // Reduced from 30s to 5s for faster caching
     }),
     FontAwesomeModule,
     BrowserAnimationsModule,
     HttpClientModule,
-    StarRatingModule,
+    StarRatingModule.forRoot(),
     ToastrModule.forRoot()
 
   ],

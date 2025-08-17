@@ -45,6 +45,7 @@ import { WhyFishtokriComponent } from './main-components/why-fishtokri/why-fisht
 import { FssaiCertificateComponent } from './main-components/fssai-certificate/fssai-certificate.component';
 // import { RoundUpPipe } from './services/round-up.pipe';
 import { NewHomePageModule } from './new-home-page/new-home-page.module';
+import { ZipCodePopupComponent } from './components/zip-code-popup/zip-code-popup.component';
 @NgModule({
   declarations: [
     CategoriesComponent,
@@ -80,6 +81,7 @@ import { NewHomePageModule } from './new-home-page/new-home-page.module';
     TermsAndConditionsComponent,
     WhyFishtokriComponent,
     FssaiCertificateComponent,
+    ZipCodePopupComponent,
     // RoundUpPipe,
   ],
   imports: [

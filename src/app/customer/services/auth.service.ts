@@ -3,6 +3,7 @@ import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, Observable,of } from 'rxjs';
+import { timeout, retry, catchError, shareReplay } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
 
 @Injectable({
@@ -24,7 +25,10 @@ export class AuthService implements HttpInterceptor {
     // Initialize pinCodeData safely for SSR
     if (isPlatformBrowser(this.platformId)) {
       this.pinCodeData = localStorage.getItem("pinCode") ? localStorage.getItem('pinCode')! : 'nott';
-      this.pinCode.next(this.pinCodeData);
+      // Use setTimeout to ensure proper initialization order
+      setTimeout(() => {
+        this.pinCode.next(this.pinCodeData);
+      }, 0);
     }
   }
 
@@ -108,7 +112,16 @@ export class AuthService implements HttpInterceptor {
       // Return an empty observable when id is undefined or null
       return of(null);
     }
-    return this.http.get(this.baseURL + `/api/app/best-seller/best-seller-list-for-web-app/${id}`)
+    return this.http.get(this.baseURL + `/api/app/best-seller/best-seller-list-for-web-app/${id}`).pipe(
+      timeout(10000), // 10 second timeout for best-seller API
+      retry(2), // Retry up to 2 times on failure
+      catchError(error => {
+        console.error('Best-seller API error:', error);
+        // Return empty data structure to prevent page breaking
+        return of({ data: [] });
+      }),
+      shareReplay(1) // Cache the response for subsequent calls
+    );
   }
 
   //20-02-2024 get catch for the day data using store id inside home page
