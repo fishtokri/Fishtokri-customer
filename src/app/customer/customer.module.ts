@@ -35,7 +35,7 @@ import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { AuthService } from './services/auth.service';
 import { OrderSuccessPageComponent } from './main-components/order-success-page/order-success-page.component';
 import { ToastrModule } from 'ngx-toastr';
-import { NgxStarRatingModule } from 'ngx-star-rating';
+import { StarRatingModule } from 'angular-star-rating';
 import { InvoiceComponent } from './components/invoice/invoice.component';
 import { OffersPageComponent } from './main-components/offers-page/offers-page.component';
 import { LoyaltyProgramPageComponent } from './main-components/loyalty-program-page/loyalty-program-page.component';
@@ -90,7 +90,7 @@ import { NewHomePageModule } from './new-home-page/new-home-page.module';
     ToastrModule.forRoot(),
     HttpClientModule,
     FormsModule,
-    NgxStarRatingModule,
+    StarRatingModule,
     NewHomePageModule
   ],
   exports: [

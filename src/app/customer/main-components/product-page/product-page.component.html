@@ -182,13 +182,13 @@
                   <div class="price-rating">
                     <div class="product-rating custom-rate">
                       <div id="ngx-star-papa">
-                        <ngx-star-rating
+                        <star-rating
                           class="d-flex justify-content-center star-rating"
                           [disabled]="true"
                           *ngIf="productRating"
                           [(ngModel)]="productRating"
                           [id]="'rating'"
-                        ></ngx-star-rating>
+                        ></star-rating>
                       </div>
                     </div>
                   </div>
@@ -409,12 +409,12 @@
             </div>
           </div>
           <div class="starRow mb-2">
-            <ngx-star-rating
+            <star-rating
               class="d-flex justify-content-start star-rating"
               [disabled]="true"
               [(ngModel)]="item.ratings"
               [id]="'rating'"
-            ></ngx-star-rating>
+            ></star-rating>
           </div>
           <div class="cardBody">
             <p>{{ item.comments }}</p>

@@ -7,7 +7,7 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { HttpClientModule } from '@angular/common/http';
 import { ToastrModule } from 'ngx-toastr';
-import { NgxStarRatingModule } from 'ngx-star-rating';
+import { StarRatingModule } from 'angular-star-rating';
 import { SpinnerComponent } from './customer/components/spinner/spinner.component';
 import { LoadingInterceptor } from './customer/services/loading.interceptor';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
@@ -31,7 +31,7 @@ import { LazyimgDirective } from './customer/services/lazyimg.directive';
     FontAwesomeModule,
     BrowserAnimationsModule,
     HttpClientModule,
-    NgxStarRatingModule,
+    StarRatingModule,
     ToastrModule.forRoot()
 
   ],

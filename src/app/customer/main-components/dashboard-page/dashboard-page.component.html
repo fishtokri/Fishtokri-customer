@@ -589,18 +589,18 @@
                                 <div class="product-rating ms-2">
                                   <ul class="rating">
                                     <div style="display: flex">
-                                      <ngx-star-rating
+                                      <star-rating
                                         class="d-flex justify-content-center"
                                         [disabled]="true"
                                         [(ngModel)]="elem.ratings"
                                         [id]="'ratingg'"
-                                      ></ngx-star-rating>
+                                      ></star-rating>
                                     </div>
                                     <div style="display: flex">
-                                      <ngx-star-rating
+                                      <star-rating
                                         class="d-flex justify-content-center"
                                         [id]="'rating'"
-                                      ></ngx-star-rating>
+                                      ></star-rating>
                                       <input type="text" #ratingComment />
                                       <!-- <button (click)="getFeedback(elem.productSKU, ratingComment)">Submit</button> -->
                                     </div>
@@ -2110,11 +2110,11 @@
           (ngSubmit)="onRatingCommentForm()"
         >
           <div class="mb-4">
-            <ngx-star-rating
+            <star-rating
               class="d-flex justify-content-center"
               [id]="'ratingg'"
               formControlName="ratings"
-            ></ngx-star-rating>
+            ></star-rating>
             <div
               *ngIf="
                 ratingCommentForm.get('ratings')?.invalid &&
