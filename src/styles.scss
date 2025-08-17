@@ -1,8 +1,7 @@
 /* Importing Bootstrap CSS */
 @import './assets/css/vendors/bootstrap.css';
 
-/* Importing Font Awesome */
-@import './assets/css/vendors/font-awesome.css';
+/* FontAwesome is handled by @fortawesome/angular-fontawesome package */
 
 /* Importing Feather Icon */
 @import './assets/css/vendors/feather-icon.css';
@@ -19,8 +18,7 @@
 /* Importing Animations */
 @import './assets/css/animate.min.css';
 
-/* Importing Font Awesome All Styles */
-@import './assets/css/all.min.css';
+/* FontAwesome All Styles - handled by Angular FontAwesome package */
 
 /* Importing Main Styles */
 @import './assets/css/main.css';

@@ -227,7 +227,6 @@ $('.slider-3-product').slick({
     centerMode: true,
     centerPadding: '160px',
     dots: true,
-    arrows: false,
     autoplay: true,
     autoplaySpeed: 2500,
     responsive: [{
@@ -277,10 +276,8 @@ $('.slider-3_1').slick({
             settings: {
                 slidesToShow: 2,
                 autoplay: true,
-                autoplaySpeed: 3500,
-                dots: true,
-                autoplay: true,
                 autoplaySpeed: 2800,
+                dots: true,
             }
         },
         {
@@ -305,10 +302,8 @@ $('.slider-3_2').slick({
             settings: {
                 slidesToShow: 2,
                 autoplay: true,
-                autoplaySpeed: 3500,
-                dots: true,
-                autoplay: true,
                 autoplaySpeed: 2800,
+                dots: true,
             }
         },
         {
@@ -349,10 +344,8 @@ $('.slider-3_3').slick({
             settings: {
                 slidesToShow: 2,
                 autoplay: true,
-                autoplaySpeed: 3500,
-                dots: true,
-                autoplay: true,
                 autoplaySpeed: 2800,
+                dots: true,
             }
         },
         {
