@@ -1,15 +1,46 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, Inject, PLATFORM_ID } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
+import { isPlatformBrowser } from '@angular/common';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ProductCartService {
-  orderSuccessData: any = signal(localStorage.getItem("orderData"))
-
-  constructor() { }
-  localStorageCheck = localStorage.getItem("cartItem") ? JSON.parse(localStorage.getItem('cartItem') || '') : localStorage.setItem("cartItem", "[]")
+  orderSuccessData: any = signal(null);
+  localStorageCheck: any = [];
   cartItem = new BehaviorSubject<any>(this.localStorageCheck);
+
+  constructor(@Inject(PLATFORM_ID) private platformId: Object) {
+    // Initialize localStorage-dependent properties safely for SSR
+    if (isPlatformBrowser(this.platformId)) {
+      this.orderSuccessData.set(localStorage.getItem("orderData"));
+      this.localStorageCheck = localStorage.getItem("cartItem") ? JSON.parse(localStorage.getItem('cartItem') || '') : [];
+      if (!localStorage.getItem("cartItem")) {
+        localStorage.setItem("cartItem", "[]");
+      }
+      this.cartItem.next(this.localStorageCheck);
+    }
+  }
+
+  // Helper methods for safe localStorage access
+  private getLocalStorageItem(key: string): string | null {
+    if (isPlatformBrowser(this.platformId)) {
+      return localStorage.getItem(key);
+    }
+    return null;
+  }
+
+  private setLocalStorageItem(key: string, value: string): void {
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem(key, value);
+    }
+  }
+
+  private removeLocalStorageItem(key: string): void {
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.removeItem(key);
+    }
+  }
 
   // productCartData = localStorage.getItem("productCart") ? JSON.parse(localStorage.getItem('productCart') || '') : localStorage.setItem("productCart", "[]")
   productCartData = this.getLocalStorage()
@@ -27,7 +58,7 @@ export class ProductCartService {
   setOrderData() {
     // let productsdata = JSON.parse(localStorage.getItem("productCart") || '')
     let productsdata = this.getLocalStorage()
-    localStorage.setItem("orderData", JSON.stringify(productsdata))
+    this.setLocalStorageItem("orderData", JSON.stringify(productsdata))
     this.orderSuccessData.set(JSON.stringify(productsdata))
   }
 
@@ -47,7 +78,8 @@ export class ProductCartService {
   }
 
   ProductCount(data: any, count: any) {
-    let productsdata = JSON.parse(localStorage.getItem("cartItem") || '')
+    let cartData = this.getLocalStorageItem("cartItem");
+    let productsdata = cartData ? JSON.parse(cartData) : null;
     if (productsdata) {
       let array = productsdata.map((res: any) => {
         if (res.id == data) {
@@ -56,10 +88,10 @@ export class ProductCartService {
           return res
         }
       })
-      localStorage.setItem("cartItem", JSON.stringify(array))
+      this.setLocalStorageItem("cartItem", JSON.stringify(array))
       this.cartItem.next(array)
     } else {
-      localStorage.setItem("cartItem", JSON.stringify([{ id: data, count: 1 }]))
+      this.setLocalStorageItem("cartItem", JSON.stringify([{ id: data, count: 1 }]))
       this.cartItem.next([{ id: data, count: 1 }])
     }
   }
@@ -191,39 +223,39 @@ export class ProductCartService {
   // localStorage functions
 
   getLocalStorage() {
-    let localData = localStorage.getItem("productCart") || '[]';
+    let localData = this.getLocalStorageItem("productCart") || '[]';
     try {
       return JSON.parse(localData);
     } catch (error) {
       // Handle legacy encrypted data by clearing it and returning empty array
       console.warn('Found legacy encrypted data in localStorage, clearing it');
-      localStorage.removeItem("productCart");
+      this.removeLocalStorageItem("productCart");
       return [];
     }
   }
 
   setLocalStorage(data: any) {
     if (typeof data === 'string') {
-      localStorage.setItem("productCart", data);
+      this.setLocalStorageItem("productCart", data);
     } else {
-      localStorage.setItem("productCart", JSON.stringify(data));
+      this.setLocalStorageItem("productCart", JSON.stringify(data));
     }
   }
 
   setUserIdLocalStorage(id: any) {
     if (typeof id === 'string') {
-      localStorage.setItem("userId", id);
+      this.setLocalStorageItem("userId", id);
     } else {
-      localStorage.setItem("userId", JSON.stringify(id));
+      this.setLocalStorageItem("userId", JSON.stringify(id));
     }
   }
 
   getUserIdLocalStorage() {
-    let userData = localStorage.getItem("userId") || '';
+    let userData = this.getLocalStorageItem("userId") || '';
     // Check if it's encrypted data (starts with CryptoJS signature)
     if (userData.startsWith('U2FsdGVkX1')) {
       console.warn('Found legacy encrypted userId, clearing it');
-      localStorage.removeItem("userId");
+      this.removeLocalStorageItem("userId");
       return '';
     }
     return userData;
@@ -232,18 +264,18 @@ export class ProductCartService {
 
   setStoreIdLocalStorage(id: any) {
     if (typeof id === 'string') {
-      localStorage.setItem("storId", id);
+      this.setLocalStorageItem("storId", id);
     } else {
-      localStorage.setItem("storId", JSON.stringify(id));
+      this.setLocalStorageItem("storId", JSON.stringify(id));
     }
   }
 
   getStoreIdLocalStorage() {
-    let storeData = localStorage.getItem("storId") || '';
+    let storeData = this.getLocalStorageItem("storId") || '';
     // Check if it's encrypted data (starts with CryptoJS signature)
     if (storeData.startsWith('U2FsdGVkX1')) {
       console.warn('Found legacy encrypted storeId, clearing it');
-      localStorage.removeItem("storId");
+      this.removeLocalStorageItem("storId");
       return '';
     }
     return storeData;
@@ -251,18 +283,18 @@ export class ProductCartService {
 
   setLoginUserLocalStorage(id: any) {
     if (typeof id === 'string') {
-      localStorage.setItem("loginUser", id);
+      this.setLocalStorageItem("loginUser", id);
     } else {
-      localStorage.setItem("loginUser", JSON.stringify(id));
+      this.setLocalStorageItem("loginUser", JSON.stringify(id));
     }
   }
 
   getLoginUserLocalStorage() {
-    let loginData = localStorage.getItem("loginUser") || '';
+    let loginData = this.getLocalStorageItem("loginUser") || '';
     // Check if it's encrypted data (starts with CryptoJS signature)
     if (loginData.startsWith('U2FsdGVkX1')) {
       console.warn('Found legacy encrypted loginUser, clearing it');
-      localStorage.removeItem("loginUser");
+      this.removeLocalStorageItem("loginUser");
       return '';
     }
     return loginData;
