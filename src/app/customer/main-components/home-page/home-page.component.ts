@@ -180,7 +180,7 @@ export class HomePageComponent {
       } else {
         setTimeout(() => {
           this.service.storeProduct(res).subscribe((res: any) => {
-            this.cartService.encryptStoreIdLocalStorage(res.data)
+            this.cartService.setStoreIdLocalStorage(res.data)
             this.service.getComboOffer(res.data).subscribe((item: any) => {
               this.comboOffers = item.data2.map((elem: any) => {
                 return {

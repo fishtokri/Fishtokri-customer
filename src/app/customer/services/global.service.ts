@@ -18,7 +18,7 @@ export class GlobalService {
   categoryId = signal(0)
   loginUserData = signal("")
   searchProduct = signal("")
-  productCartArray = signal("")
+  productCartArray = signal<any[]>([])
 
   calculatedValues = signal({
     subTotal:0,
@@ -58,14 +58,14 @@ export class GlobalService {
   }
 
   orderHistory(): Observable<any> {
-    return this.http.get(this.baseURL + `/api/app/order/order-history-by-user/${this.cartService.decryptUserIdLocalStorage()}`)
+    return this.http.get(this.baseURL + `/api/app/order/order-history-by-user/${this.cartService.getUserIdLocalStorage()}`)
   }
 
 
   setLoginUserData() {
     // console.log("get call setLoginUserData");
-    if (this.cartService.decryptLoginUserLocalStorage()) {
-      let data = (this.cartService.decryptLoginUserLocalStorage() || "")
+    if (this.cartService.getLoginUserLocalStorage()) {
+      let data = (this.cartService.getLoginUserLocalStorage() || "")
       this.loginUserData.set(data)
       this.setProductCart()
     }
@@ -76,10 +76,14 @@ export class GlobalService {
     if (localStorage.getItem("productCart")) {
       // console.log("if set product cart",localStorage.getItem("productCart"));
       // let data = JSON.parse(localStorage.getItem("productCart") || "")
-      let data = this.cartService.decryptLocalStorage()
+      let data = this.cartService.getLocalStorage()
       // console.log("data set product cart",data);
-      this.productCartArray.set(data)
+      // Ensure data is always an array
+      this.productCartArray.set(Array.isArray(data) ? data : [])
       // console.log("productCartArray",this.productCartArray());
+    } else {
+      // Set empty array if no productCart in localStorage
+      this.productCartArray.set([])
     }
   }
 
@@ -88,11 +92,11 @@ export class GlobalService {
   }
 
   getProfileImage(): Observable<any> {
-    return this.http.get(this.baseURL + `/api/app/web-customer-app-image-mapping-master/customer-image/${this.cartService.decryptUserIdLocalStorage()}`)
+    return this.http.get(this.baseURL + `/api/app/web-customer-app-image-mapping-master/customer-image/${this.cartService.getUserIdLocalStorage()}`)
   }
 
   getProfileData(): Observable<any> {
-    return this.http.get(this.baseURL + `/api/app/web-app-customer/record-of-user-to-edit/${this.cartService.decryptUserIdLocalStorage()}`)
+    return this.http.get(this.baseURL + `/api/app/web-app-customer/record-of-user-to-edit/${this.cartService.getUserIdLocalStorage()}`)
   }
 
   getProductSearch(item: any): Observable<any> {
@@ -105,7 +109,7 @@ export class GlobalService {
   }
 
   getDashboardData() {
-    return this.http.get(this.baseURL + `/api/app/web-app-customer/customer-order-records/${this.cartService.decryptUserIdLocalStorage()}`)
+    return this.http.get(this.baseURL + `/api/app/web-app-customer/customer-order-records/${this.cartService.getUserIdLocalStorage()}`)
   }
 
   addAddress(data: any): Observable<any> {
@@ -113,7 +117,7 @@ export class GlobalService {
   }
 
   getAddressById(): Observable<any> {
-    return this.http.get(this.baseURL + `/api/app/address/address-details-by-user/${this.cartService.decryptUserIdLocalStorage()}`)
+    return this.http.get(this.baseURL + `/api/app/address/address-details-by-user/${this.cartService.getUserIdLocalStorage()}`)
   }
 
   removeAddressById(id: any): Observable<any> {
@@ -216,8 +220,11 @@ export class GlobalService {
 
   //12-07-2024
   getCalculationAPI(data:any){
+    // Ensure c_items is an array before mapping
+    const items = Array.isArray(data.c_items) ? data.c_items : [];
+
     const transformedObject = {
-      items: data.c_items.map((item:any) => ({
+      items: items.map((item:any) => ({
         // productId: item.productId,
         productPrice:item.price,
         quantity: item.count

@@ -227,10 +227,10 @@ export class ProductPageComponent implements OnInit, AfterViewInit {
     if (localStorage.getItem("productCart")) {
       this.count++
       // let array = JSON.parse(localStorage.getItem("productCart") || '')
-      let array = this.cartService.decryptLocalStorage()
+      let array = this.cartService.getLocalStorage()
       array.push({ ...this.productDaTa, count: this.count, imagePath: this.firstImageOfProduct, skuCode: this.productDaTa.productSKU })
       // localStorage.setItem("productCart", JSON.stringify(array))
-      this.cartService.encryptLocalStorage(array)
+      this.cartService.setLocalStorage(array)
       this.cartService.addProduct(array)
       //check product cart 25-08-2023
       this.globalService.setProductCart()    
@@ -240,7 +240,7 @@ export class ProductPageComponent implements OnInit, AfterViewInit {
       this.count++
       let array = [{ ...this.productDaTa, count: this.count, imagePath: this.firstImageOfProduct }]
       // localStorage.setItem("productCart", JSON.stringify(array))
-      this.cartService.encryptLocalStorage(array)
+      this.cartService.setLocalStorage(array)
       this.cartService.addProduct(array)
       this.globalService.setProductCart()
 
@@ -362,8 +362,8 @@ export class ProductPageComponent implements OnInit, AfterViewInit {
         c_items:this.globalService.productCartArray(),
         c_redeemPoint:localStorage.getItem("redeemPointChecked") ? localStorage.getItem("redeemPointChecked") : false,
         c_couponApply:localStorage.getItem("appliedCouponCode") ? localStorage.getItem("appliedCouponCode") : null,
-        c_userId:this.cartService.decryptUserIdLocalStorage(),
-        c_storeId:this.cartService.decryptStoreIdLocalStorage()
+        c_userId:this.cartService.getUserIdLocalStorage(),
+        c_storeId:this.cartService.getStoreIdLocalStorage()
       }  
       this.globalService.getCalculationAPI(calculationObject)
     },500)

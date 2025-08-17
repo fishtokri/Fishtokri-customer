@@ -174,7 +174,7 @@ export class DashboardPageComponent implements OnInit {
       
     // })
 
-    let getLocalUserId = this.cartService.decryptUserIdLocalStorage()
+    let getLocalUserId = this.cartService.getUserIdLocalStorage()
 
     this.couponService.getUserRedeemPoint(getLocalUserId).subscribe((res: any) => {
       if(res){
@@ -227,7 +227,7 @@ export class DashboardPageComponent implements OnInit {
       pinCode: new FormControl('', [Validators.required, Validators.minLength(6)]),
       // email: new FormControl('', [Validators.required, Validators.email]),
       isDefault: true,
-      userId: this.cartService.decryptUserIdLocalStorage()
+      userId: this.cartService.getUserIdLocalStorage()
     });
 
     this.orderHistoryCall()
@@ -243,7 +243,7 @@ export class DashboardPageComponent implements OnInit {
   }
 
   getUserWalletBalance(){
-    this.service.getUserWalletBalance(this.cartService.decryptUserIdLocalStorage())
+    this.service.getUserWalletBalance(this.cartService.getUserIdLocalStorage())
     .toPromise()
     .then((resUserWB:any)=>{
       if(resUserWB.status){
@@ -368,7 +368,7 @@ export class DashboardPageComponent implements OnInit {
           phoneNo: String(this.userinfo.value.phoneNo),
           pinCode: this.userinfo.value.pinCode,
           state: this.userinfo.value.state ? this.userinfo.value.state : 'Maharashtra',
-          userId: this.userinfo.value.userId || this.cartService.decryptUserIdLocalStorage(),
+          userId: this.userinfo.value.userId || this.cartService.getUserIdLocalStorage(),
         }
                 
                 this.service.addAddress(data).subscribe((res: any) => {
@@ -410,7 +410,7 @@ export class DashboardPageComponent implements OnInit {
     if (this.selectedFile) {
       const formData = new FormData();
       formData.append('FormFile', this.selectedFile)
-      formData.append('WebAppCustomerId', this.cartService.decryptUserIdLocalStorage() || 'some')
+      formData.append('WebAppCustomerId', this.cartService.getUserIdLocalStorage() || 'some')
       formData.append('ImageName', this.selectedFile.name)
 
       this.service.setProfileImage(formData).subscribe((res: any) => {
@@ -433,7 +433,7 @@ export class DashboardPageComponent implements OnInit {
     if (this.editProfileForm.valid) {
       // console.log("get valid form");
       const data = {
-        "userId": this.cartService.decryptUserIdLocalStorage(),
+        "userId": this.cartService.getUserIdLocalStorage(),
         ...this.editProfileForm.value
       }
       this.service.profileData(data).subscribe((res: any) => {
@@ -511,7 +511,7 @@ export class DashboardPageComponent implements OnInit {
       comments: comment.value,
       adminApprove: true,
       productSKU: elem,
-      userId: this.cartService.decryptUserIdLocalStorage()
+      userId: this.cartService.getUserIdLocalStorage()
     }
 
     this.service.addRating(data).subscribe((res: any) => {
@@ -680,7 +680,7 @@ export class DashboardPageComponent implements OnInit {
     this.ratingProductSKU = elem.productSKU
     // console.log("get SK",this.ratingProductSKU);
 
-    this.service.checkRating(this.cartService.decryptUserIdLocalStorage(), this.ratingProductSKU).subscribe((res: any) => {
+    this.service.checkRating(this.cartService.getUserIdLocalStorage(), this.ratingProductSKU).subscribe((res: any) => {
       // console.log("get res vishaaaal",res,typeof(res),res.status);
 
       if (res.status) {
@@ -701,7 +701,7 @@ export class DashboardPageComponent implements OnInit {
       comments: this.ratingCommentForm.value.comments,
       adminApprove: true,
       productSKU: this.ratingProductSKU,
-      userId: this.cartService.decryptUserIdLocalStorage()
+      userId: this.cartService.getUserIdLocalStorage()
     }
 
     // console.log("get data )000000",this.ratingProductSKU,data);
@@ -784,13 +784,13 @@ export class DashboardPageComponent implements OnInit {
   }
 
   async buyNowClick(value:any){
-    this.razorPayUserInformation= JSON.parse(this.cartService.decryptLoginUserLocalStorage())
+    this.razorPayUserInformation= JSON.parse(this.cartService.getLoginUserLocalStorage())
     console.log("razorPayUserInformation",this.razorPayUserInformation)
     if(this.razorPayUserInformation.email != null && this.razorPayUserInformation.phoneNumber != null){
       if(value.voucherCode){
         const body={
           voucherCode:value.voucherCode,
-          userId:this.cartService.decryptUserIdLocalStorage()
+          userId:this.cartService.getUserIdLocalStorage()
         }
         this.service.postInitiateRecharge(body)
         .toPromise()
@@ -970,7 +970,7 @@ export class DashboardPageComponent implements OnInit {
     this.resetPasswordForm=this.formBuilder.group({
       currentPassword:['',[Validators.required,Validators.minLength(6)]],
       newPassword:['',[Validators.required,Validators.minLength(6)]],
-      id:[this.cartService.decryptUserIdLocalStorage(),[Validators.required]]
+      id:[this.cartService.getUserIdLocalStorage(),[Validators.required]]
     })
   }
 
@@ -1001,7 +1001,7 @@ export class DashboardPageComponent implements OnInit {
 
   resetResetPasswordForm(){
     this.resetPasswordForm.reset()
-    this.resetPasswordForm.controls['id'].setValue(this.cartService.decryptUserIdLocalStorage())
+    this.resetPasswordForm.controls['id'].setValue(this.cartService.getUserIdLocalStorage())
   }
 
 

@@ -46,7 +46,7 @@ export class ContactUsComponent implements OnInit,OnDestroy{
     if (this.contactUsForm.valid) {
       // console.log("get form value",this.contactUsForm.value);
       const data={
-        UserId:this.cartService.decryptUserIdLocalStorage(),
+        UserId:this.cartService.getUserIdLocalStorage(),
         firstName:this.contactUsForm.value.firstname,
         lastName:this.contactUsForm.value.lastname,
         message:this.contactUsForm.value.message,

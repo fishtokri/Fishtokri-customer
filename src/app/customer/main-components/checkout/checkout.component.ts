@@ -175,7 +175,7 @@ export class CheckoutComponent implements OnInit {
   tomorrodate: any;
   dayAfterTomorrowDate: any;
   //11-04-2024 get store id from local storage for quick place order
-  storeId: any=this.cartService.decryptStoreIdLocalStorage();
+  storeId: any=this.cartService.getStoreIdLocalStorage();
   products: any[] = []
   logic: any;
   redeemPoints: number = 0;
@@ -259,7 +259,7 @@ export class CheckoutComponent implements OnInit {
 
 
           if (elm.isDefault) {
-            let storeId = this.cartService.decryptStoreIdLocalStorage()
+            let storeId = this.cartService.getStoreIdLocalStorage()
             this.addressService.getRelatedPinCodes(storeId).subscribe((res: any) => {
               let nogo = true;
               res['getMultiplePinCodes'].map((elem: any) => {
@@ -331,7 +331,7 @@ export class CheckoutComponent implements OnInit {
 
 
         if(this.getAddressValue){
-          let storeId = this.cartService.decryptStoreIdLocalStorage();
+          let storeId = this.cartService.getStoreIdLocalStorage();
           this.addressService.getRelatedPinCodes(storeId).subscribe((res: any) => {
             res['getMultiplePinCodes'].map((elem: any) => {
               //15-04-2024 change session storage to local storage
@@ -353,7 +353,7 @@ export class CheckoutComponent implements OnInit {
               this.addressService.getAddressZipCode(this.getAddressValue.id).subscribe((id: any) => {
                 //26-07-2024 get timeslot from store picode that user enter on pop
                 // this.storeId = id.data
-                this.storeId =  this.cartService.decryptStoreIdLocalStorage()
+                this.storeId =  this.cartService.getStoreIdLocalStorage()
                 this.addressService.getTimeSlot(this.storeId).subscribe((res: any) => {
                   this.timeSlot = res.data;
                   // console.log("the res data of the gettimeslot", res, this.checkAddressValid)
@@ -492,9 +492,9 @@ export class CheckoutComponent implements OnInit {
   }
 
 
-  getUserWalletBalance(){  
+  getUserWalletBalance(){
     setTimeout(()=>{
-      this.service.getUserWalletBalance(this.cartService.decryptUserIdLocalStorage())
+      this.service.getUserWalletBalance(this.cartService.getUserIdLocalStorage())
     .toPromise()
     .then((resUserWB:any)=>{
       if(resUserWB.status){
@@ -536,7 +536,7 @@ export class CheckoutComponent implements OnInit {
 
   //23-04-2024 get shipping charge
   getShippingChargeOfStore(){
-    let getStoreId=this.cartService.decryptStoreIdLocalStorage()
+    let getStoreId=this.cartService.getStoreIdLocalStorage()
     if(getStoreId != null && getStoreId != undefined && getStoreId?.length !=0){
       this.service.getStoreShippingCharge(getStoreId).subscribe((resSC:any)=>{
         if(resSC.status){
@@ -586,7 +586,7 @@ export class CheckoutComponent implements OnInit {
         phoneNo: this.addressForm.value.phoneNo,
         addressType: this.addressForm.value.addressType,
         isDefault: false,
-        userId: this.cartService.decryptUserIdLocalStorage()
+        userId: this.cartService.getUserIdLocalStorage()
       }
       
       this.addressService.addAddress(data).subscribe((res: any) => {
@@ -848,7 +848,7 @@ export class CheckoutComponent implements OnInit {
 
   getSelectedAddress(data: any) {
     let i = false;
-    let storeId = this.cartService.decryptStoreIdLocalStorage()
+    let storeId = this.cartService.getStoreIdLocalStorage()
     this.addressService.getRelatedPinCodes(storeId).subscribe((res: any) => {
       res['getMultiplePinCodes'].map((elem: any) => {
         if (elem.pinCodeId == data.pinCode) {
@@ -874,7 +874,7 @@ export class CheckoutComponent implements OnInit {
             if (id.data) {
                //26-07-2024 get timeslot from store picode that user enter on pop
               // this.storeId = id
-              this.storeId =this.cartService.decryptStoreIdLocalStorage()
+              this.storeId =this.cartService.getStoreIdLocalStorage()
               this.addressService.getTimeSlot(this.storeId).subscribe((res: any) => {
                 this.timeSlot = res.data
                 //11-04-2024 we remove above message from bellow toaster message, please select timeslot!
@@ -1034,8 +1034,8 @@ export class CheckoutComponent implements OnInit {
     //Insert order object
     let objInsert = {
       "customerName": this.getAddressValue.customerName,
-      "timeSlot": this.selectedSlot, 
-      "userId": this.cartService.decryptUserIdLocalStorage(),
+      "timeSlot": this.selectedSlot,
+      "userId": this.cartService.getUserIdLocalStorage(),
       "deliveryDate": this.datepipe.transform(this.selectedDate, 'yyyy-MM-dd'),
       "paymentMode": this.paymentModeType == "COD" ? "POD" : "Online",
       "deliveryType": "Home Delivery",
@@ -1047,7 +1047,7 @@ export class CheckoutComponent implements OnInit {
       "subTotal": this.service.calculatedValues().total,
       "shippingCharge":this.service.calculatedValues().deliveryCharges.toString(),
       "discountAmount":  this.service.calculatedValues().couponDiscount + this.service.calculatedValues().reedemPoints,
-      "storeId": this.cartService.decryptStoreIdLocalStorage(),
+      "storeId": this.cartService.getStoreIdLocalStorage(),
       "orderAttributes": this.productArray,
       // "totalAmount":  this.service.calculatedValues().total,
       "totalAmount":  this.service.calculatedValues().subtotal,
@@ -1119,7 +1119,7 @@ export class CheckoutComponent implements OnInit {
       this.couponService.insertOrder(objInsert).subscribe((res: any) => {
         if (res.status == true) {
           if (this.logic) {
-                let getLocalUserId = this.cartService.decryptUserIdLocalStorage()
+                let getLocalUserId = this.cartService.getUserIdLocalStorage()
                 //Get user all redeem info and totalamout
                 this.couponService.getUserRedeemPoint(getLocalUserId).subscribe((resUST: any) => {
                   if (resUST.status) {
@@ -1169,7 +1169,7 @@ export class CheckoutComponent implements OnInit {
           this.sendWhatsappTemplate(objSendWhatsappMsg)
 
 
-          this.couponService.updateProductQuantity(this.cartService.decryptStoreIdLocalStorage(), this.productInventory).subscribe((elem: any) => {
+          this.couponService.updateProductQuantity(this.cartService.getStoreIdLocalStorage(), this.productInventory).subscribe((elem: any) => {
             if (elem.message == 'Success') {
               this.service.calculatedValues.set(
                 {
@@ -1188,7 +1188,7 @@ export class CheckoutComponent implements OnInit {
 
           })
           this.updateCoupon({
-            "customerId": this.cartService.decryptUserIdLocalStorage(),
+            "customerId": this.cartService.getUserIdLocalStorage(),
             "couponCode": this.isCouponApplied
           })
 
@@ -1216,7 +1216,7 @@ export class CheckoutComponent implements OnInit {
       this.couponService.insertOrder(objInsert).subscribe((res: any) => {
         if (res.status == true) {
           if (this.logic) {
-                let getLocalUserId = this.cartService.decryptUserIdLocalStorage()
+                let getLocalUserId = this.cartService.getUserIdLocalStorage()
                 //Get user all redeem info and totalamout
                 this.couponService.getUserRedeemPoint(getLocalUserId).subscribe((resUST: any) => {
                   if (resUST.status) {
@@ -1266,7 +1266,7 @@ export class CheckoutComponent implements OnInit {
           this.sendWhatsappTemplate(objSendWhatsappMsg)
 
 
-          this.couponService.updateProductQuantity(this.cartService.decryptStoreIdLocalStorage(), this.productInventory).subscribe((elem: any) => {
+          this.couponService.updateProductQuantity(this.cartService.getStoreIdLocalStorage(), this.productInventory).subscribe((elem: any) => {
             if (elem.message == 'Success') {
               this.service.calculatedValues.set(
                 {
@@ -1285,7 +1285,7 @@ export class CheckoutComponent implements OnInit {
 
           })
           this.updateCoupon({
-            "customerId": this.cartService.decryptUserIdLocalStorage(),
+            "customerId": this.cartService.getUserIdLocalStorage(),
             "couponCode": this.isCouponApplied
           })
 
@@ -1312,7 +1312,7 @@ export class CheckoutComponent implements OnInit {
       this.couponService.insertOrder(objInsert).subscribe(async (res: any) => {
         if (res.status == true) {
           if (this.logic) {
-                let getLocalUserId = this.cartService.decryptUserIdLocalStorage()
+                let getLocalUserId = this.cartService.getUserIdLocalStorage()
                 this.couponService.getUserRedeemPoint(getLocalUserId).subscribe((resUST: any) => {
                   if (resUST.status) {
                     let dataTable={
@@ -1341,7 +1341,7 @@ export class CheckoutComponent implements OnInit {
           }
 
 
-          this.couponService.updateProductQuantity(this.cartService.decryptStoreIdLocalStorage(), this.productInventory).subscribe((elem: any) => {
+          this.couponService.updateProductQuantity(this.cartService.getStoreIdLocalStorage(), this.productInventory).subscribe((elem: any) => {
           
           })
 
@@ -1460,7 +1460,7 @@ export class CheckoutComponent implements OnInit {
 
 
                 this.updateCoupon({
-                  "customerId": this.cartService.decryptUserIdLocalStorage(),
+                  "customerId": this.cartService.getUserIdLocalStorage(),
                   "couponCode": this.isCouponApplied
                 })
       
@@ -1977,8 +1977,8 @@ export class CheckoutComponent implements OnInit {
         c_items:this.service.productCartArray(),
         c_redeemPoint:localStorage.getItem("redeemPointChecked") ? localStorage.getItem("redeemPointChecked") : false,
         c_couponApply:localStorage.getItem("appliedCouponCode") ? localStorage.getItem("appliedCouponCode") : null,
-        c_userId:this.cartService.decryptUserIdLocalStorage(),
-        c_storeId:this.cartService.decryptStoreIdLocalStorage()
+        c_userId:this.cartService.getUserIdLocalStorage(),
+        c_storeId:this.cartService.getStoreIdLocalStorage()
       }
       this.service.getCalculationAPI(calculationObject)
     },500)

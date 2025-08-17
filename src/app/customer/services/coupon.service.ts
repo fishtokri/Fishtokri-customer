@@ -15,7 +15,7 @@ export class CouponService {
   constructor(private http: HttpClient,private cardService:ProductCartService) { }
 
   validateCoupon(coupon: any): Observable<any> {
-    return this.http.post(this.baseURL + `/api/app/coupon-master/validate-coupon?couponName=${coupon}&userid=${this.cardService.decryptUserIdLocalStorage()}`, '')
+    return this.http.post(this.baseURL + `/api/app/coupon-master/validate-coupon?couponName=${coupon}&userid=${this.cardService.getUserIdLocalStorage()}`, '')
   }
 
   redeemToken(token: any): Observable<any> {
@@ -63,7 +63,7 @@ export class CouponService {
   }
 
   getTokens(): Observable<any> {
-    let id = this.cardService.decryptUserIdLocalStorage()
+    let id = this.cardService.getUserIdLocalStorage()
     return this.http.get(this.baseURL + `/api/app/redeem-transaction/redeem-value/${id}`)
   }
 

@@ -95,7 +95,7 @@ export class LoyaltyProgramPageComponent implements OnInit {
       } else {
         setTimeout(() => {
           this.service.storeProduct(res).subscribe((res: any) => {
-            this.cartService.encryptStoreIdLocalStorage(res.data)
+            this.cartService.setStoreIdLocalStorage(res.data)
             this.service.getBestSellers(res.data).subscribe((item: any) => {
               this.bestSellers = item.data.map((elem: any) => {
                 return { ...elem, imagePath: elem.image }

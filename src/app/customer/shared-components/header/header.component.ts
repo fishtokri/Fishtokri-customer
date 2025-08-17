@@ -66,7 +66,7 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
 
     userLoginOrNot: boolean = true;
     displaySearchList: boolean = false;
-    searchProduct: any;
+    searchProduct: any = "";
 
     //16-08-2023
     subcategoryList: any[] = []
@@ -273,7 +273,10 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
 
       this.localData = this.cartService.cartItem.getValue()
 
-      this.searchProduct = this.service.searchProduct()
+      // Use setTimeout to avoid ExpressionChangedAfterItHasBeenCheckedError
+      setTimeout(() => {
+        this.searchProduct = this.service.searchProduct()
+      }, 0)
 
       this.service.setLoginUserData()
 
@@ -320,7 +323,7 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
         document.getElementById("closeButn")?.click()
 
         this.authService.storeProduct(event.value).subscribe((res: any) => {
-            this.cartService.encryptStoreIdLocalStorage(res.data)
+            this.cartService.setStoreIdLocalStorage(res.data)
         })
 
         //15-04-2024 change session storage to local storage
@@ -342,7 +345,7 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
             productCount:0,
             couponApplied:false
         })
-        this.cartService.encryptLocalStorage([])
+        this.cartService.setLocalStorage([])
         window.location.reload()
     }
 
@@ -718,8 +721,8 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
                 this.authService.userRegister(String(this.phoneNO), enterOTP).subscribe((res: any) => {
                     let logicObj = JSON.parse(res)
                     if (logicObj.status == true) {
-                        this.cartService.encryptLoginUserLocalStorage(JSON.stringify(logicObj.data))
-                        this.cartService.encryptUserIdLocalStorage(logicObj.data.id)
+                        this.cartService.setLoginUserLocalStorage(JSON.stringify(logicObj.data))
+                        this.cartService.setUserIdLocalStorage(logicObj.data.id)
                         this.service.setLoginUserData()
                     } else {
                         this.toastr.warning("Please try later, server issue occurs!")
@@ -757,9 +760,9 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
                     if (logicObj.status == true) {
 
                        
-                        this.cartService.encryptLoginUserLocalStorage(JSON.stringify(logicObj.data))
-                        this.cartService.encryptUserIdLocalStorage(logicObj.data.id)
-                        if (this.cartService.decryptLocalStorage().length != 0) {
+                        this.cartService.setLoginUserLocalStorage(JSON.stringify(logicObj.data))
+                        this.cartService.setUserIdLocalStorage(logicObj.data.id)
+                        if (this.cartService.getLocalStorage().length != 0) {
                             this.router.navigateByUrl('/checkout')
                         } else {
                             this.toastr.warning("Please add some product into cart!")
@@ -940,7 +943,7 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
 
         // let checkProductCount = JSON.parse(localStorage.getItem("productCart") || '')
         if (localStorage.getItem("productCart")) {
-            let checkProductCount = this.cartService.decryptLocalStorage()
+            let checkProductCount = this.cartService.getLocalStorage()
             // console.log("get length",checkProductCount.length);
 
             if (checkProductCount.length > 0) {
@@ -1015,12 +1018,19 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
 
     callMainFunction(){
         setTimeout(()=>{
+          // Ensure productCartArray is available and is an array
+          const cartItems = this.service.productCartArray();
+          if (!Array.isArray(cartItems)) {
+            console.warn('Cart items not ready yet, skipping calculation');
+            return;
+          }
+
           let calculationObject={
-            c_items:this.service.productCartArray(),
+            c_items: cartItems,
             c_redeemPoint:localStorage.getItem("redeemPointChecked") ? localStorage.getItem("redeemPointChecked") : false,
             c_couponApply:localStorage.getItem("appliedCouponCode") ? localStorage.getItem("appliedCouponCode") : null,
-            c_userId:this.cartService.decryptUserIdLocalStorage(),
-            c_storeId:this.cartService.decryptStoreIdLocalStorage()
+            c_userId:this.cartService.getUserIdLocalStorage(),
+            c_storeId:this.cartService.getStoreIdLocalStorage()
           }
           this.service.getCalculationAPI(calculationObject)
         },500)
@@ -1185,8 +1195,8 @@ export class HeaderComponent implements OnInit,AfterViewInit  {
                     btnone.setAttribute('disabled', 'true');
                     }, 2000)
                     document.getElementById("close-modal")?.click()
-                    this.cartService.encryptLoginUserLocalStorage(JSON.stringify(resProceedViaPassword.data))
-                    this.cartService.encryptUserIdLocalStorage(resProceedViaPassword.data.id)
+                    this.cartService.setLoginUserLocalStorage(JSON.stringify(resProceedViaPassword.data))
+                    this.cartService.setUserIdLocalStorage(resProceedViaPassword.data.id)
                     this.service.setLoginUserData()
                 }else{
                     this.toastr.error(resProceedViaPassword.msg)

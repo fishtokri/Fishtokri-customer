@@ -53,9 +53,9 @@ export class ProductCardComponent implements OnInit {
       //27-03-2024 update only for combo offers quantiry we add quantity variable for user can order multiple combo product
       this.quantity = this.data.quantity?this.data.quantity:0
       this.count++
-      let array = this.cartService.decryptLocalStorage()
+      let array = this.cartService.getLocalStorage()
       array.push({ ...this.data, count: this.count })
-      this.cartService.encryptLocalStorage(array)
+      this.cartService.setLocalStorage(array)
       // localStorage.setItem("productCart", JSON.stringify(array))
       this.cartService.addProduct(array)
       //check product cart 25-08-2023
@@ -68,7 +68,7 @@ export class ProductCardComponent implements OnInit {
       this.count++
       let array = [{ ...this.data, count: this.count }]
       // localStorage.setItem("productCart", JSON.stringify(array))
-      this.cartService.encryptLocalStorage(array)
+      this.cartService.setLocalStorage(array)
       this.cartService.addProduct(array)
       //check product cart 25-08-2023
       this.service.setProductCart()
@@ -127,8 +127,8 @@ export class ProductCardComponent implements OnInit {
         c_items:this.service.productCartArray(),
         c_redeemPoint:localStorage.getItem("redeemPointChecked") ? localStorage.getItem("redeemPointChecked") : false,
         c_couponApply:localStorage.getItem("appliedCouponCode") ? localStorage.getItem("appliedCouponCode") : null,
-        c_userId:this.cartService.decryptUserIdLocalStorage(),
-        c_storeId:this.cartService.decryptStoreIdLocalStorage()
+        c_userId:this.cartService.getUserIdLocalStorage(),
+        c_storeId:this.cartService.getStoreIdLocalStorage()
       }
       this.service.getCalculationAPI(calculationObject)
     },500)
