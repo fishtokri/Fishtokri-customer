@@ -103,10 +103,10 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
             "production": {
-              "browserTarget": "Fish-Tokri:build:production"
+              "buildTarget": "Fish-Tokri:build:production"
             },
             "development": {
-              "browserTarget": "Fish-Tokri:build:development"
+              "buildTarget": "Fish-Tokri:build:development"
             }
           },
           "defaultConfiguration": "development"
@@ -114,7 +114,7 @@
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "browserTarget": "Fish-Tokri:build"
+            "buildTarget": "Fish-Tokri:build"
           }
         },
         "test": {
