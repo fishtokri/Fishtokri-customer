@@ -15,6 +15,17 @@ const app = express();
 const angularApp = new AngularNodeAppEngine();
 
 /**
+ * Health check endpoint for Docker health checks
+ */
+app.get('/health', (req, res) => {
+  res.status(200).json({
+    status: 'OK',
+    timestamp: new Date().toISOString(),
+    uptime: process.uptime()
+  });
+});
+
+/**
  * Example Express Rest API endpoints can be defined here.
  * Uncomment and define endpoints as necessary.
  *

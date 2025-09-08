@@ -8,9 +8,12 @@
     "compressjs": "node ./src/scripts/compress-js.js ",
     "postbuild": "npm run purgecss && npm run compressjs",
     "build": "ng build --configuration production && npm run postbuild",
+    "build:ssr": "ng build --configuration production",
+    "serve:ssr": "node dist/Fish-Tokri/server/server.mjs",
+    "serve:ssr:Fish-Tokri": "node dist/Fish-Tokri/server/server.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "serve:ssr:Fish-Tokri": "node dist/Fish-Tokri/server/server.mjs"
+    "prerender": "ng build --configuration production && node dist/Fish-Tokri/server/server.mjs"
   },
   "private": true,
   "dependencies": {
