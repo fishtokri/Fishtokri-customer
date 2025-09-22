@@ -96,7 +96,20 @@ export class AuthService implements HttpInterceptor {
       // Return an empty observable when id is undefined or null
       return of(null);
     }
-    return this.http.get(this.baseURL + `/api/app/homescreendata?StoreId=${id}`)
+    return this.http.get(this.baseURL + `/api/app/homescreendata?StoreId=${id}`).pipe(
+      timeout(15000), // 15 second timeout for home data API
+      retry(2), // Retry up to 2 times on failure
+      catchError(error => {
+        console.error('Home data API error:', error);
+        // Return empty data structure to prevent page breaking
+        return of({
+          bannerImage: [],
+          catlst: [],
+          data: { bannerImage: [], categoryList: [] }
+        });
+      }),
+      shareReplay(1) // Cache the response for subsequent calls
+    );
   }
 
   getComboOffer(id: any): Observable<any> {
@@ -104,7 +117,16 @@ export class AuthService implements HttpInterceptor {
       // Return an empty observable when id is undefined or null
       return of(null);
     }
-    return this.http.get(this.baseURL + `/api/app/combo-detail/combo-offer-product-from-store-inventory/${id}`)
+    return this.http.get(this.baseURL + `/api/app/combo-detail/combo-offer-product-from-store-inventory/${id}`).pipe(
+      timeout(12000), // 12 second timeout for combo offer API
+      retry(2), // Retry up to 2 times on failure
+      catchError(error => {
+        console.error('Combo offer API error:', error);
+        // Return empty data structure to prevent page breaking
+        return of({ data2: [] });
+      }),
+      shareReplay(1) // Cache the response for subsequent calls
+    );
   }
 
   getBestSellers(id: any): Observable<any> {
@@ -112,7 +134,7 @@ export class AuthService implements HttpInterceptor {
       // Return an empty observable when id is undefined or null
       return of(null);
     }
-    return this.http.get(this.baseURL + `/api/app/best-seller/best-seller-list-for-web-app/${id}`).pipe(
+    return this.http.get(this.baseURL + `/api/app/best-seller/best-seller-list-dapper/${id}`).pipe(
       timeout(10000), // 10 second timeout for best-seller API
       retry(2), // Retry up to 2 times on failure
       catchError(error => {
@@ -130,7 +152,16 @@ export class AuthService implements HttpInterceptor {
       // Return an empty observable when id is undefined or null
       return of(null);
     }
-    return this.http.get(this.baseURL + `/api/app/best-seller/available-stock-product/${id}`)
+    return this.http.get(this.baseURL + `/api/app/best-seller/available-stock-product/${id}`).pipe(
+      timeout(12000), // 12 second timeout for catch for the day API
+      retry(2), // Retry up to 2 times on failure
+      catchError(error => {
+        console.error('Catch for the day API error:', error);
+        // Return empty data structure to prevent page breaking
+        return of({ data: [] });
+      }),
+      shareReplay(1) // Cache the response for subsequent calls
+    );
   }
 
   storeProduct(pinCode: any): Observable<any> {
@@ -139,7 +170,16 @@ export class AuthService implements HttpInterceptor {
       return of(null);
     }
     pinCode = parseInt(pinCode)
-    return this.http.get(this.baseURL + `/api/app/order/store?pincode=${pinCode}`)
+    return this.http.get(this.baseURL + `/api/app/order/store?pincode=${pinCode}`).pipe(
+      timeout(10000), // 10 second timeout for store lookup API
+      retry(2), // Retry up to 2 times on failure
+      catchError(error => {
+        console.error('Store lookup API error:', error);
+        // Return empty data structure to prevent page breaking
+        return of({ data: null, message: 'Service temporarily unavailable' });
+      }),
+      shareReplay(1) // Cache the response for subsequent calls
+    );
   }
 
   userRegister(number: any, otp: any): Observable<any> {

@@ -23,7 +23,7 @@ npm run build:ssr
 # After building, run the SSR server
 npm run serve:ssr
 
-# Application will be available at http://localhost:4000
+# Application will be available at http://localhost:4200
 ```
 
 ## 🐳 Docker Deployment
@@ -93,7 +93,7 @@ Options:
 ### Environment Variables
 ```bash
 NODE_ENV=production
-PORT=4000
+PORT=4200
 ```
 
 ### Docker Compose Profiles

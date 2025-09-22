@@ -42,6 +42,7 @@
             "scripts": [
               "node_modules/jquery/dist/jquery.min.js",
               "src/assets/js/jquery-shim.js",
+              "src/assets/js/jquery.elevateZoom-3.0.8.min.js",
               "src/assets/js/bootstrap/bootstrap.bundle.min.js",
               "src/assets/js/feather/feather.min.js",
               "src/assets/js/bootstrap/bootstrap-notify.min.js",

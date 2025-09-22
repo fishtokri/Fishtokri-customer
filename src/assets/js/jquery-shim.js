@@ -87,19 +87,16 @@ if (typeof window !== 'undefined' && typeof window.jQuery !== 'undefined') {
         index: function() { return -1; },
         data: function() { return this; },
         trigger: function() { return this; },
-        // Add elevateZoom method to each jQuery object
-        elevateZoom: function(options) {
-          console.log('elevateZoom called with options:', options);
+        // removeData method for jQuery compatibility
+        removeData: function(key) {
           return this.each(function() {
-            // Basic zoom functionality placeholder
-            if (this && this.style) {
-              this.style.cursor = 'zoom-in';
+            if (this.removeAttribute) {
+              // Remove data attributes
+              if (key) {
+                this.removeAttribute('data-' + key);
+              }
             }
           });
-        },
-        removeData: function(key) {
-          console.log('removeData called for:', key);
-          return this;
         }
       };
 
@@ -155,7 +152,7 @@ if (typeof window !== 'undefined' && typeof window.jQuery !== 'undefined') {
     return window.$.ajax();
   };
 
-  // elevateZoom is already implemented in the jQuery object above
+  // elevateZoom is provided by the separate elevateZoom plugin
 
-  console.log('jQuery compatibility shim with elevateZoom loaded');
+  console.log('jQuery compatibility shim loaded');
 }

@@ -39,15 +39,15 @@ RUN npm ci --only=production --silent && npm cache clean --force
 USER angular
 
 # Expose port
-EXPOSE 4000
+EXPOSE 4200
 
 # Set environment variables
 ENV NODE_ENV=production
-ENV PORT=4000
+ENV PORT=4200
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD node -e "require('http').get('http://localhost:4000/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1) })"
+  CMD node -e "require('http').get('http://localhost:4200/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1) })"
 
 # Start the SSR server
 CMD ["node", "dist/Fish-Tokri/server/server.mjs"]
