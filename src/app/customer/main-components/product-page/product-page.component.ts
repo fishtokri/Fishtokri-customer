@@ -3,7 +3,7 @@ import { OwlOptions } from 'ngx-owl-carousel-o';
 import { GlobalService } from '../../services/global.service';
 import { ProductCartService } from '../../services/product-cart.service';
 import { ToastrService } from 'ngx-toastr';
-import { Observable, Subject, takeUntil, forkJoin, switchMap } from 'rxjs';
+import { Observable, Subject, takeUntil, forkJoin, switchMap, EMPTY } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
@@ -208,6 +208,12 @@ export class ProductPageComponent implements OnInit, AfterViewInit, OnDestroy {
       } else {
         this.authService.storeProduct(ress).pipe(
           switchMap((store: any) => {
+            // Check if store is null or doesn't have data property
+            if (!store || !store.data) {
+              console.warn('Store data is null or invalid in product page:', store);
+              return EMPTY;
+            }
+
             const storeID = store.data;
             const productID = this.getLocalStorageItem("productId");
 
@@ -280,6 +286,8 @@ export class ProductPageComponent implements OnInit, AfterViewInit, OnDestroy {
       //check product cart 25-08-2023
       this.globalService.setProductCart()
 
+      // Trigger immediate change detection
+      this.cdr.markForCheck()
       this.callMainFunction()
     } else {
       this.count++
@@ -289,6 +297,8 @@ export class ProductPageComponent implements OnInit, AfterViewInit, OnDestroy {
       this.cartService.addProduct(array)
       this.globalService.setProductCart()
 
+      // Trigger immediate change detection
+      this.cdr.markForCheck()
       this.callMainFunction()
     }
   }
@@ -301,6 +311,8 @@ export class ProductPageComponent implements OnInit, AfterViewInit, OnDestroy {
       this.cartService.increaseProductCount(this.productDaTa.productId, this.count)
       this.globalService.setProductCart()
 
+      // Trigger immediate change detection
+      this.cdr.markForCheck()
       this.callMainFunction()
       //19-03-2024 add message when product is not available
       if(this.productDaTa.quantity == this.count){
@@ -315,6 +327,8 @@ export class ProductPageComponent implements OnInit, AfterViewInit, OnDestroy {
     //check product cart 25-08-2023
     this.globalService.setProductCart()
 
+    // Trigger immediate change detection
+    this.cdr.markForCheck()
     this.callMainFunction()
   }
 

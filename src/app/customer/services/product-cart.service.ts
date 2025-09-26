@@ -131,12 +131,9 @@ export class ProductCartService {
   }
 
   addProduct(data: any) {
+    // The data passed here should already be the complete updated array
+    // Just update the BehaviorSubject to notify all subscribers
     this.productCart.next(data)
-    // let localProductCart = JSON.parse(localStorage.getItem("productCart") || '')
-    let localProductCart = this.getLocalStorage()
-    if (localProductCart) {
-      localProductCart.push(data)
-    }
   }
 
   increaseProductCount(id: any, count: any) {

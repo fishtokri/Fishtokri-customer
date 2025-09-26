@@ -145,9 +145,9 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
           this.productItem = false;
         }
 
+        // Only update calculated values (coupon, delivery charges) from signals
+        // Let BehaviorSubject handle items count and basic price for immediate updates
         if(this.service.calculatedValues()){
-            this.items = this.service.calculatedValues().productCount
-            this.totalPrice=this.service.calculatedValues().subtotal
             this.couponDiscount=this.service.calculatedValues().couponDiscount
             this.remainingValue=this.service.calculatedValues().total
             this.cDeliveryCharge=this.service.calculatedValues().deliveryCharges
@@ -262,6 +262,8 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
       this.cartService.productCart.pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
         if (res) {
           // console.log("cehK_responseeeeeee>>>", res)
+
+          // Immediate cart updates - these take priority over signals
           this.items = res.length
           if (res.length > 0) {
             this.isCouponApplied = 'someRandomValueSoICanApplyCouponOnEveryChange'
@@ -1057,6 +1059,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
 
 
     callMainFunction(){
+        // Reduced timeout for faster cart updates
         setTimeout(()=>{
           // Ensure productCartArray is available and is an array
           const cartItems = this.service.productCartArray();
@@ -1073,7 +1076,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
             c_storeId:this.cartService.getStoreIdLocalStorage()
           }
           this.service.getCalculationAPI(calculationObject)
-        },500)
+        },100) // Reduced from 500ms to 100ms for faster response
     }
 
 

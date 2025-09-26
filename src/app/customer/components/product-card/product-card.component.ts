@@ -72,6 +72,8 @@ export class ProductCardComponent implements OnInit, OnDestroy {
       //check product cart 25-08-2023
       this.service.setProductCart()
 
+      // Trigger immediate change detection
+      this.cdr.markForCheck()
       this.callMainFunction()
     } else {
       //27-03-2024 update only for combo offers quantiry we add quantity variable for user can order multiple combo product
@@ -84,6 +86,8 @@ export class ProductCardComponent implements OnInit, OnDestroy {
       //check product cart 25-08-2023
       this.service.setProductCart()
 
+      // Trigger immediate change detection
+      this.cdr.markForCheck()
       this.callMainFunction()
     }
   }
@@ -96,6 +100,8 @@ export class ProductCardComponent implements OnInit, OnDestroy {
       this.cartService.increaseProductCount(this.data.productId, this.count)
       this.service.setProductCart()
 
+      // Trigger immediate change detection
+      this.cdr.markForCheck()
       this.callMainFunction()
       //19-03-2024 add message when product is not available
       if(this.data.quantity == this.count){
@@ -109,6 +115,8 @@ export class ProductCardComponent implements OnInit, OnDestroy {
     this.cartService.decrementProductCount(this.data.productId, this.count)
     this.service.setProductCart()
 
+    // Trigger immediate change detection
+    this.cdr.markForCheck()
     this.callMainFunction()
   }
 

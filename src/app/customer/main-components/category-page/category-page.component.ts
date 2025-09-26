@@ -1,10 +1,11 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, Inject, PLATFORM_ID } from '@angular/core';
 import { Router } from '@angular/router';
 import { GlobalService } from '../../services/global.service';
 import { AuthService } from '../../services/auth.service';
 import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
-import { Subject, takeUntil, forkJoin, switchMap } from 'rxjs';
+import { Subject, takeUntil, switchMap, EMPTY } from 'rxjs';
+import { isPlatformBrowser } from '@angular/common';
 @Component({
     selector: 'app-category-page',
     templateUrl: './category-page.component.html',
@@ -26,7 +27,8 @@ export class CategoryPageComponent implements OnInit, OnDestroy {
     private authService: AuthService,
     private meta: Meta,
     private readonly titleService: Title,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    @Inject(PLATFORM_ID) private platformId: Object
   ) { }
 
 
@@ -45,6 +47,16 @@ export class CategoryPageComponent implements OnInit, OnDestroy {
       } else {
         this.authService.storeProduct(ress).pipe(
           switchMap((store: any) => {
+            // Check if store is null or doesn't have data property
+            if (!store || !store.data) {
+              console.warn('Store data is null or invalid:', store);
+              this.categoryList = [];
+              this.displayCategories = false;
+              this.cdr.markForCheck();
+              // Return empty observable to complete the chain
+              return EMPTY;
+            }
+
             const storeId = store.data;
 
             // Get category and fetch category list in parallel
@@ -116,12 +128,14 @@ export class CategoryPageComponent implements OnInit, OnDestroy {
 
   onReload() {
     // Optimized: Reduced timeout and improved DOM access
-    setTimeout(() => {
-      const scrollupC = document.getElementById("categoryPageTop");
-      if (scrollupC) {
-        scrollupC.scrollIntoView({ behavior: 'smooth' });
-      }
-    }, 300) // Reduced from 1000ms to 300ms for better responsiveness
+    if (isPlatformBrowser(this.platformId)) {
+      setTimeout(() => {
+        const scrollupC = document.getElementById("categoryPageTop");
+        if (scrollupC) {
+          scrollupC.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 300) // Reduced from 1000ms to 300ms for better responsiveness
+    }
   }
 
   
