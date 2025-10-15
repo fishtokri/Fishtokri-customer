@@ -48,9 +48,7 @@
         "maxSize": 20,
         "timeout": "5s"
       }
-    }
-  ],
-  "dataGroups": [
+    },
     {
       "name": "api-performance",
       "urls": [

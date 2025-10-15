@@ -83,11 +83,18 @@ export class AuthService implements HttpInterceptor {
   }
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    const userToken = this.getLocalStorageItem('token')
-    const modifiedReq = req.clone({
-      headers: req.headers.set('Authorization', `Bearer ${userToken}`),
-    });
-    return next.handle(modifiedReq);
+    const userToken = this.getLocalStorageItem('token');
+
+    // Only add Authorization header if token exists and is not null/empty
+    if (userToken && userToken.trim() !== '' && userToken !== 'null') {
+      const modifiedReq = req.clone({
+        headers: req.headers.set('Authorization', `Bearer ${userToken}`),
+      });
+      return next.handle(modifiedReq);
+    }
+
+    // If no valid token, proceed with original request
+    return next.handle(req);
   }
 
 

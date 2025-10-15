@@ -1,7 +1,7 @@
 import { HttpClient, HttpEvent, HttpHandler, HttpHeaders, HttpInterceptor, HttpRequest } from '@angular/common/http';
 import { Injectable, signal, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { BehaviorSubject, Observable, single } from 'rxjs';
+import { BehaviorSubject, Observable, single, of, timeout, retry, catchError } from 'rxjs';
 import { ProductCartService } from './product-cart.service';
 import { environment } from 'src/environments/environment';
 import { CouponService } from './coupon.service';
@@ -210,32 +210,54 @@ export class GlobalService {
   // whatsapp api with template for order details and tracking
 
   sendTemplate(data: any): Observable<any> {
+    // Validate required data before sending
+    if (!data.phone || !data.name || !data.orderNumber) {
+      console.error('WhatsApp template missing required data:', data);
+      throw new Error('Missing required WhatsApp template data');
+    }
 
-    
-    // return this.http.post('https://backend.aisensy.com/campaign/t1/api/v2', obj)
- 
+    // Format phone number - ensure it's a string and remove any non-numeric characters except +
+    const formattedPhone = String(data.phone).replace(/[^\d+]/g, '');
+
     //10-04-2024 added order number inside whatsapp message
-
     let obj = {
-      "apiKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY1OWQ0YWM1NGU2Yjk3NDViMGE3N2E1ZiIsIm5hbWUiOiJhdGhhIGZvb2RzICIsImFwcE5hbWUiOiJBaVNlbnN5IiwiY2xpZW50SWQiOiI2NTlkNGFjNTRlNmI5NzQ1YjBhNzdhNWEiLCJhY3RpdmVQbGFuIjoiQkFTSUNfTU9OVEhMWSIsImlhdCI6MTcwNDgwNzEwOX0.A0HukgeJNBWIMeUfmaXIKamlrZ5IhyVivfL5qVlXIoY",
+      "apiKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4MTcxOTAzYjYyZWI0MGMwMGZkMzNhZiIsIm5hbWUiOiJBVEhBIEZPT0RTIFBSSVZBVEUgTElNSVRFRCIsImFwcE5hbWUiOiJBaVNlbnN5IiwiY2xpZW50SWQiOiI2ODE3MTkwM2I2MmViNDBjMDBmZDMzYWEiLCJhY3RpdmVQbGFuIjoiRlJFRV9GT1JFVkVSIiwiaWF0IjoxNzQ2MzQ0MTk1fQ.NLo_rY9qgxbrE9c3iKRJPcd8mPc5l2NCr-5XdsRUiqM",
       "campaignName": "whatsapp_order_details_send",
-      "destination": "+91" + data.phone,
+      "destination": "+91" + formattedPhone,
       "userName": data.name,
       "templateParams": [
-        data.orderNumber,
-        data.deliveryDate,
-        data.deliveryTime,
-        data.name,
-        data.address,
-        data.city,
-        data.phone,
-        data.products,
-        data.price + '',
-        data.paymentMethod,
+        data.orderNumber || '',
+        data.deliveryDate || '',
+        data.deliveryTime || '',
+        data.name || '',
+        data.address || '',
+        data.city || '',
+        formattedPhone || '',
+        data.products || '',
+        String(data.price || '0'),
+        data.paymentMethod || '',
       ]
     }
 
-    return this.http.post('https://backend.aisensy.com/campaign/t1/api/v2', obj)
+    console.log('Sending WhatsApp API request to AiSensy:', {
+      destination: obj.destination,
+      campaignName: obj.campaignName,
+      orderNumber: data.orderNumber
+    });
+
+    return this.http.post('https://backend.aisensy.com/campaign/t1/api/v2', obj).pipe(
+      timeout(15000), // 15 second timeout for WhatsApp API
+      retry(1), // Retry once on failure
+      catchError(error => {
+        console.error('WhatsApp API Error:', error);
+        // Don't throw error to prevent order completion failure
+        return of({
+          success: false,
+          error: error.message || 'WhatsApp delivery failed',
+          orderNumber: data.orderNumber
+        });
+      })
+    );
   }
 
   //12-07-2024
@@ -384,5 +406,11 @@ export class GlobalService {
     return this.http.post(this.baseURL + `/api/account/ForgotPasswordFlow?phoneNumber=${data.phoneno}&otpNumber=${data.otp}&newPassword=${data.password}`,data)
   }
    //login via password end
+
+  // Delete user profile - Account deletion functionality
+  deleteUserProfile(userId: any): Observable<any> {
+    // Remove manual header setting to allow interceptor to handle authentication
+    return this.http.delete(this.baseURL + `/api/app/web-app-customer/${userId}/soft-delete-user-profile`)
+  }
 
 }

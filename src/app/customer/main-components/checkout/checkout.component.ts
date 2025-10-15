@@ -116,6 +116,9 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   userWalletBalance:any=0;
   showWallet:boolean=true;
 
+  // Store WhatsApp data for online payments (sent after payment verification)
+  pendingWhatsappData:any=null;
+
   constructor(
     private formBuilder: FormBuilder,
     private addressService: AddressService,
@@ -213,16 +216,65 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     }
   }
 
-  loadRazorpayScript() {
-    const script = document.createElement('script');
-    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-    script.async = true;
-    script.defer = true;
-    document.body.appendChild(script);
+  loadRazorpayScript(): Promise<boolean> {
+    return new Promise((resolve, reject) => {
+      // Check if Razorpay is already loaded
+      if (typeof (window as any).Razorpay !== 'undefined') {
+        console.log('Razorpay script already loaded');
+        resolve(true);
+        return;
+      }
+
+      // Check if script is already being loaded
+      const existingScript = document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
+      if (existingScript) {
+        existingScript.addEventListener('load', () => {
+          console.log('Razorpay script loaded successfully');
+          resolve(true);
+        });
+        existingScript.addEventListener('error', () => {
+          console.error('Failed to load Razorpay script');
+          reject(false);
+        });
+        return;
+      }
+
+      // Create and load the script
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.async = true;
+      script.defer = true;
+
+      script.onload = () => {
+        console.log('Razorpay script loaded successfully');
+        resolve(true);
+      };
+
+      script.onerror = () => {
+        console.error('Failed to load Razorpay script');
+        reject(false);
+      };
+
+      document.body.appendChild(script);
+    });
+  }
+
+  // Utility method to check if Razorpay is available
+  isRazorpayAvailable(): boolean {
+    return typeof (window as any).Razorpay !== 'undefined';
   }
 
   ngOnInit() {
+    // Load Razorpay script with proper error handling
     this.loadRazorpayScript()
+      .then(() => {
+        console.log('Razorpay script loaded and ready');
+      })
+      .catch(() => {
+        console.error('Failed to load Razorpay script. Payment functionality may not work.');
+        this.toastr.warning('Payment system is loading. Please try again in a moment.');
+      });
+
     this.getShippingChargeOfStore()
     this.updateMetaTags()
 
@@ -679,6 +731,13 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       this.setLocalStorageItem("appliedCouponCode",coupon.value)
       this.coupenInput.nativeElement.value = this.getLocalStorageItem("appliedCouponCode") || ""
       this.isCouponApplied=this.getLocalStorageItem("appliedCouponCode")
+
+      // Trigger immediate change detection for coupon application
+      this.cdr.markForCheck()
+
+      // Call the calculation API immediately without timeout for instant coupon calculation
+      this.callMainFunctionImmediate()
+
       if(this.service.calculatedValues().couponDiscount != 0){
           // this.toastr.warning("Coupon has already been applied.")
       }
@@ -686,6 +745,15 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       this.coupenInput.nativeElement.value = null
       this.isCouponApplied=null
       this.removeLocalStorageItem("appliedCouponCode")
+
+      // Reset coupon discount immediately when removing coupon
+      this.couponDiscount = 0
+
+      // Trigger immediate change detection
+      this.cdr.markForCheck()
+
+      // Recalculate without coupon immediately
+      this.callMainFunctionImmediate()
     }
   }
 
@@ -1403,11 +1471,13 @@ export class CheckoutComponent implements OnInit, OnDestroy {
             orderNumber:res.data.number
           }
 
-          this.sendWhatsappTemplate(objSendWhatsappMsg)
+          // For online payments, send WhatsApp message after successful payment verification
+          // Store WhatsApp data for later use after payment success
+          this.pendingWhatsappData = objSendWhatsappMsg;
 
           //add razor pay validation
-        
-          
+
+
           await this.razorPayValidationFunction(res)
           // console.log("get value------------>",getRazorPayValidationStatus);
 
@@ -1434,7 +1504,23 @@ export class CheckoutComponent implements OnInit, OnDestroy {
 
 
   async razorPayValidationFunction(objInsert: any): Promise<{ msg: string, status: boolean }> {
+    // Ensure Razorpay script is loaded before proceeding
+    try {
+      await this.loadRazorpayScript();
+    } catch (error) {
+      console.error('Razorpay script failed to load:', error);
+      this.toastr.error('Payment system is not available. Please try again or use Cash on Delivery.');
+      this.emptyProductArrayAndProductInventory();
+      return { msg: "Payment system unavailable. Please try again or use COD.", status: false };
+    }
 
+    // Verify Razorpay object is available
+    if (typeof (window as any).Razorpay === 'undefined') {
+      console.error('Razorpay object not found');
+      this.toastr.error('Payment system is not ready. Please refresh the page and try again.');
+      this.emptyProductArrayAndProductInventory();
+      return { msg: "Payment system not ready. Please refresh and try again.", status: false };
+    }
 
     let dataOrder = {
       amount: objInsert.data.subTotal * 100,
@@ -1442,13 +1528,12 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       receipt: "Fishtokri",
       notes: {"orderNumber":objInsert.data.number},
     };
-    // console.log("create razor pay order send data 1",dataOrder);
-    
+    console.log("Creating Razorpay order with data:", dataOrder);
+
     try {
       const resrazorpayOrder = await this.service.razorpayOrder(dataOrder).toPromise();
+      console.log("Razorpay order created:", resrazorpayOrder);
 
-      
-      
       if (resrazorpayOrder.id) {
         const RozarpayOptions = {
           description: 'Thank You For Ordering for FishTokri.',
@@ -1473,6 +1558,13 @@ export class CheckoutComponent implements OnInit, OnDestroy {
                   }
                   this.couponService.checkUserOnlinePaymentValidation(updateOnlinePaymentObject).subscribe((res:any)=>{
                     if(res.status){
+                      // Send WhatsApp message after successful payment verification
+                      if(this.pendingWhatsappData){
+                        console.log('Sending WhatsApp message after successful online payment verification');
+                        this.sendWhatsappTemplate(this.pendingWhatsappData);
+                        this.pendingWhatsappData = null; // Clear pending data
+                      }
+
                       this.service.calculatedValues.set(
                         {
                           subTotal:0,
@@ -1492,6 +1584,8 @@ export class CheckoutComponent implements OnInit, OnDestroy {
                    
                   })
                 }else{
+                  // Clear pending WhatsApp data on payment failure
+                  this.pendingWhatsappData = null;
                   this.toastr.warning('Payment not verifyed, server issue occurs!')
                   setTimeout(()=>{
                     this.router.navigateByUrl("/checkout")
@@ -1516,7 +1610,8 @@ export class CheckoutComponent implements OnInit, OnDestroy {
                 return {msg:result.msg, status:true}
               })
               .catch((error) => {
-                // Handle error
+                // Handle error - clear pending WhatsApp data on payment error
+                this.pendingWhatsappData = null;
                 console.error(error.msg);
                 return {msg:error.msg, status:false}
               });
@@ -1537,14 +1632,25 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         };
   
         const successCallback = (paymentid: any) => {
-          // console.log("Payment successfully happened", paymentid);
+          console.log("Payment successfully happened", paymentid);
         };
-  
+
         const failureCallback = (e: any) => {
-          // console.log("Payment failed", e);
+          console.error("Payment failed", e);
+          this.toastr.error('Payment failed. Please try again or use Cash on Delivery.');
         };
-  
-        Razorpay.open(RozarpayOptions, successCallback, failureCallback);
+
+        try {
+          console.log("Opening Razorpay payment modal with options:", RozarpayOptions);
+          const razorpayInstance = new (window as any).Razorpay(RozarpayOptions);
+          razorpayInstance.open();
+          console.log("Razorpay modal opened successfully");
+        } catch (razorpayError) {
+          console.error("Error opening Razorpay modal:", razorpayError);
+          this.toastr.error('Unable to open payment page. Please try again or use Cash on Delivery.');
+          this.emptyProductArrayAndProductInventory();
+          return { msg: "Unable to open payment page. Please try again or use COD.", status: false };
+        }
   
         // Return a promise that resolves when Razorpay completes the payment flow
         return new Promise((resolve, reject) => {
@@ -1951,7 +2057,8 @@ export class CheckoutComponent implements OnInit, OnDestroy {
 
 
   sendWhatsappTemplate(data: any) {
-    // console.log("get data whastapp",data);
+    console.log("Preparing WhatsApp message for order:", data);
+
     //29-04-2024 view product on separate line for whatsapp
     // let dataProducts:any = data.products.split(", ")
     // let newdataProducts =dataProducts.join('\\n');
@@ -1971,16 +2078,30 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       products:  newdataProducts,
       price: data.price,
       paymentMethod: data.paymentMethod,
-      orderNumber: data.orderNumber 
+      orderNumber: data.orderNumber
     }
-    // this.service.sendTemplate(objWhatsappSendTemplate).subscribe({
-    //   next: (res: any) => {
-    //     // console.log(res)
-    //   },
-    //   error: (err: any) => {
-    //     console.log(err)
-    //   }
-    // })
+
+    console.log("Sending WhatsApp template with data:", objWhatsappSendTemplate);
+
+    // Send WhatsApp message with proper error handling
+    this.service.sendTemplate(objWhatsappSendTemplate).subscribe({
+      next: (res: any) => {
+        console.log("WhatsApp message sent successfully:", res);
+        // Optional: Show success message to user
+        // this.toastr.success("Order confirmation sent via WhatsApp");
+      },
+      error: (err: any) => {
+        console.error("Failed to send WhatsApp message:", err);
+        // Log the error but don't show to user as it's not critical for order completion
+        console.error("WhatsApp API Error Details:", {
+          status: err.status,
+          message: err.message,
+          error: err.error,
+          orderNumber: data.orderNumber,
+          phone: data.phone
+        });
+      }
+    })
   }
 
   //30-04-2024 added dyanamic state list
@@ -2033,6 +2154,28 @@ export class CheckoutComponent implements OnInit, OnDestroy {
 
       this.service.getCalculationAPI(calculationObject);
     }, 100) // Reduced from 500ms to 100ms for better responsiveness
+  }
+
+  // Immediate calculation for coupon application - no timeout delay
+  callMainFunctionImmediate(){
+    this.getUserWalletBalance()
+
+    // Ensure productCartArray is available and is an array
+    const cartItems = this.service.productCartArray();
+    if (!Array.isArray(cartItems)) {
+      console.warn('Cart items not ready yet, skipping calculation');
+      return;
+    }
+
+    const calculationObject = {
+      c_items: cartItems,
+      c_redeemPoint: this.getLocalStorageItem("redeemPointChecked") || false,
+      c_couponApply: this.getLocalStorageItem("appliedCouponCode") || null,
+      c_userId: this.cartService.getUserIdLocalStorage(),
+      c_storeId: this.cartService.getStoreIdLocalStorage()
+    };
+
+    this.service.getCalculationAPI(calculationObject);
   }
 
   ngOnDestroy(): void {

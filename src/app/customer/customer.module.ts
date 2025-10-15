@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, DecimalPipe } from '@angular/common';
 import { CarouselModule } from 'ngx-owl-carousel-o';
 import { CustomerRoutingModule } from './customer-routing.module';
 import { CategoriesComponent } from './components/categories/categories.component';
@@ -102,11 +102,12 @@ import { ZipCodePopupComponent } from './components/zip-code-popup/zip-code-popu
   providers: [
     // HeaderComponent,
     // FooterComponent,
-  //   {
-  //     provide: HTTP_INTERCEPTORS,
-  //     useClass: AuthService,
-  //     multi: true,
-  // },
+    DecimalPipe,
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: AuthService,
+      multi: true,
+    },
   ]
 })
 export class CustomerModule { }

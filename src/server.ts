@@ -38,13 +38,31 @@ app.get('/health', (req, res) => {
  */
 
 /**
- * Serve static files from /browser
+ * Serve static files from /browser with optimized caching
  */
 app.use(
   express.static(browserDistFolder, {
     maxAge: '1y',
     index: false,
     redirect: false,
+    setHeaders: (res, path) => {
+      // Set immutable cache for versioned assets (JS, CSS with hashes)
+      if (path.match(/\.(js|css)$/)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      }
+      // Set long cache for fonts
+      else if (path.match(/\.(woff|woff2|ttf|eot|otf)$/)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      }
+      // Set medium cache for images
+      else if (path.match(/\.(png|jpg|jpeg|gif|ico|svg|webp|avif)$/)) {
+        res.setHeader('Cache-Control', 'public, max-age=2592000'); // 30 days
+      }
+      // Set short cache for HTML files
+      else if (path.match(/\.html$/)) {
+        res.setHeader('Cache-Control', 'public, max-age=3600'); // 1 hour
+      }
+    },
   }),
 );
 

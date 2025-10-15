@@ -14,6 +14,7 @@ import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { DatePipe, HashLocationStrategy, LocationStrategy } from '@angular/common';
 import { SecurityInterceptor } from './_core/_interceptors/security.interceptor';
 import { LazyimgDirective } from './customer/services/lazyimg.directive';
+import { AuthService } from './customer/services/auth.service';
 
 @NgModule({
   declarations: [
@@ -38,6 +39,7 @@ import { LazyimgDirective } from './customer/services/lazyimg.directive';
   providers: [
     DatePipe,
     provideHttpClient(withFetch()),
+    { provide: HTTP_INTERCEPTORS, useClass: AuthService, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: LoadingInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: SecurityInterceptor, multi: true },
   ],

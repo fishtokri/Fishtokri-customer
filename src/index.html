@@ -45,16 +45,31 @@
 
 <body>
   <app-root></app-root>
+
+  <!-- Suppress Angular DevTools errors in production -->
+  <script>
+    window.addEventListener('error', function(e) {
+      if (e.message && e.message.includes('Angular DevTools')) {
+        e.preventDefault();
+        return false;
+      }
+    });
+  </script>
+
   <!--chats-->
 <script 
       type="text/javascript"
       src="https://d3mkw6s8thqya7.cloudfront.net/integration-plugin.js"
       id="aisensy-wa-widget"
-      widget-id="FxrHPZ"
+      widget-id="aaa5st"
     >
     </script>
   <noscript>Please enable JavaScript to continue using this application.</noscript>
   <!-- <script async defer src="https://checkout.razorpay.com/v1/checkout.js"></script> -->
+
+  <!-- Debug Helpers (for development) -->
+  <script src="./assets/js/razorpay-debug.js"></script>
+  <script src="./assets/js/whatsapp-debug.js"></script>
 
 </body>
 

@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <system.webServer>
+    
+    <!-- 1) URL Rewrite for Angular routing -->
+    <rewrite>
+      <rules>
+        <!-- Angular routing fallback -->
+        <rule name="Angular Routes" stopProcessing="true">
+          <match url=".*" />
+          <conditions logicalGrouping="MatchAll">
+            <add input="{REQUEST_FILENAME}" matchType="IsFile" negate="true" />
+            <add input="{REQUEST_FILENAME}" matchType="IsDirectory" negate="true" />
+            <add input="{REQUEST_URI}" pattern="^/(api)" negate="true" />
+          </conditions>
+          <action type="Rewrite" url="/index.html" />
+        </rule>
+      </rules>
+
+      <!-- Essential caching outbound rules -->
+      <outboundRules rewriteBeforeCache="true">
+        
+        <!-- Cache Angular JavaScript chunks -->
+        <rule name="Cache JS Chunks" preCondition="IsJavaScriptResponse">
+          <match serverVariable="RESPONSE_Cache-Control" pattern=".*" />
+          <conditions>
+            <add input="{URL}" pattern="/(chunk-[A-Z0-9]+\.js|main-[A-Z0-9]+\.js|scripts-[A-Z0-9]+\.js|polyfills-[A-Z0-9]+\.js)$" ignoreCase="true" />
+          </conditions>
+          <action type="Rewrite" value="public, max-age=31536000, immutable" />
+        </rule>
+
+        <!-- Cache CSS files -->
+        <rule name="Cache CSS Files" preCondition="IsCSSResponse">
+          <match serverVariable="RESPONSE_Cache-Control" pattern=".*" />
+          <conditions>
+            <add input="{URL}" pattern="/(styles-[A-Z0-9]+\.css)$" ignoreCase="true" />
+          </conditions>
+          <action type="Rewrite" value="public, max-age=31536000, immutable" />
+        </rule>
+
+        <!-- Cache font files -->
+        <rule name="Cache Font Files" preCondition="IsFontResponse">
+          <match serverVariable="RESPONSE_Cache-Control" pattern=".*" />
+          <conditions>
+            <add input="{URL}" pattern="\.(woff|woff2|ttf|eot|otf)$" ignoreCase="true" />
+          </conditions>
+          <action type="Rewrite" value="public, max-age=31536000, immutable" />
+        </rule>
+
+        <!-- Cache images -->
+        <rule name="Cache Images" preCondition="IsImageResponse">
+          <match serverVariable="RESPONSE_Cache-Control" pattern=".*" />
+          <conditions>
+            <add input="{URL}" pattern="\.(png|jpg|jpeg|gif|ico|svg|webp|avif)$" ignoreCase="true" />
+          </conditions>
+          <action type="Rewrite" value="public, max-age=2592000" />
+        </rule>
+
+        <!-- No cache for HTML files -->
+        <rule name="No Cache HTML" preCondition="IsHtmlResponse">
+          <match serverVariable="RESPONSE_Cache-Control" pattern=".*" />
+          <conditions>
+            <add input="{URL}" pattern="/(index\.html|ngsw-worker\.js|manifest\.webmanifest)$" ignoreCase="true" />
+          </conditions>
+          <action type="Rewrite" value="no-store, no-cache, must-revalidate" />
+        </rule>
+
+        <!-- Content Security Policy (Service Worker compatible) -->
+        <rule name="Content-Security-Policy" preCondition="Always">
+          <match serverVariable="RESPONSE_Content-Security-Policy" pattern=".*" />
+          <action type="Rewrite" value="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com https://d3mkw6s8thqya7.cloudfront.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://fonts.googleapis.com; img-src 'self' data: https:; connect-src 'self' https://fishapi.antllp.com https://backend.aisensy.com https://wa.aisensy.com https://d3mkw6s8thqya7.cloudfront.net https://fonts.gstatic.com https://fonts.googleapis.com; frame-src https://checkout.razorpay.com;" />
+        </rule>
+
+        <!-- Remove X-Powered-By -->
+        <rule name="Remove X-Powered-By" preCondition="HasXPoweredBy">
+          <match serverVariable="RESPONSE_X-Powered-By" pattern=".*" />
+          <action type="Rewrite" value="" />
+        </rule>
+
+        <!-- Preconditions -->
+        <preConditions>
+          <preCondition name="IsJavaScriptResponse">
+            <add input="{RESPONSE_CONTENT_TYPE}" pattern="^(application/javascript|text/javascript|application/x-javascript)" />
+          </preCondition>
+          <preCondition name="IsCSSResponse">
+            <add input="{RESPONSE_CONTENT_TYPE}" pattern="^text/css" />
+          </preCondition>
+          <preCondition name="IsFontResponse">
+            <add input="{RESPONSE_CONTENT_TYPE}" pattern="^(application/font-woff|application/font-woff2|font/woff|font/woff2|application/vnd.ms-fontobject|font/ttf|font/otf)" />
+          </preCondition>
+          <preCondition name="IsImageResponse">
+            <add input="{RESPONSE_CONTENT_TYPE}" pattern="^image/" />
+          </preCondition>
+          <preCondition name="IsHtmlResponse">
+            <add input="{RESPONSE_CONTENT_TYPE}" pattern="^text/html" />
+          </preCondition>
+          <preCondition name="Always">
+            <add input="{RESPONSE_STATUS}" pattern=".*" />
+          </preCondition>
+          <preCondition name="HasXPoweredBy">
+            <add input="{RESPONSE_X-Powered-By}" pattern=".+"/>
+          </preCondition>
+        </preConditions>
+      </outboundRules>
+    </rewrite>
+
+    <!-- Basic compression (if not locked) -->
+    <urlCompression doStaticCompression="true" doDynamicCompression="true" />
+
+    <!-- Static content and MIME types -->
+    <staticContent>
+      <remove fileExtension=".mjs" />
+      <mimeMap fileExtension=".mjs" mimeType="application/javascript" />
+      <mimeMap fileExtension=".webmanifest" mimeType="application/manifest+json" />
+      <mimeMap fileExtension=".json" mimeType="application/json" />
+      <mimeMap fileExtension=".wasm" mimeType="application/wasm" />
+      <mimeMap fileExtension=".svg" mimeType="image/svg+xml" />
+      <mimeMap fileExtension=".avif" mimeType="image/avif" />
+      <mimeMap fileExtension=".webp" mimeType="image/webp" />
+      <mimeMap fileExtension=".woff" mimeType="font/woff" />
+      <mimeMap fileExtension=".woff2" mimeType="font/woff2" />
+      <mimeMap fileExtension=".ttf" mimeType="font/ttf" />
+      <mimeMap fileExtension=".otf" mimeType="font/otf" />
+      <mimeMap fileExtension=".eot" mimeType="application/vnd.ms-fontobject" />
+      
+      <!-- Default cache for static files -->
+      <clientCache cacheControlMode="UseMaxAge" cacheControlMaxAge="1.00:00:00" />
+    </staticContent>
+
+    <!-- Basic HTTP headers -->
+    <httpProtocol>
+      <customHeaders>
+        <remove name="X-Powered-By" />
+        <add name="Cache-Control" value="public, max-age=3600" />
+        <add name="X-DNS-Prefetch-Control" value="on" />
+        <add name="X-UA-Compatible" value="IE=edge" />
+      </customHeaders>
+    </httpProtocol>
+
+    <!-- Custom error pages -->
+    <httpErrors errorMode="Custom" existingResponse="Replace">
+      <remove statusCode="404" subStatusCode="-1" />
+      <remove statusCode="500" subStatusCode="-1" />
+      <error statusCode="404" path="/404.html" responseMode="ExecuteURL" />
+      <error statusCode="500" path="/500.html" responseMode="ExecuteURL" />
+    </httpErrors>
+
+    <!-- Default document -->
+    <defaultDocument>
+      <files>
+        <clear />
+        <add value="index.html" />
+      </files>
+    </defaultDocument>
+
+  </system.webServer>
+
+  <!-- Minimal system.web configuration -->
+  <system.web>
+    <compilation debug="false" targetFramework="4.8" />
+  </system.web>
+
+</configuration>

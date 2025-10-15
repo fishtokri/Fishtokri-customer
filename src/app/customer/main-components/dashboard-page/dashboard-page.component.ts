@@ -44,6 +44,9 @@ export class DashboardPageComponent implements OnInit, OnDestroy {
   hidePen: boolean = false;
   displauDefaultAdd: boolean = false;
 
+  // Delete profile confirmation
+  isDeleteConfirmed: boolean = false;
+
   //order details
   orderDetails: any = []
   orderProductList: any = []
@@ -181,12 +184,52 @@ export class DashboardPageComponent implements OnInit, OnDestroy {
   redeemPoints: any
 
 
-  loadRazorpayScript() {
-    const script = document.createElement('script');
-    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-    script.async = true;
-    script.defer = true;
-    document.body.appendChild(script);
+  loadRazorpayScript(): Promise<boolean> {
+    return new Promise((resolve, reject) => {
+      // Check if Razorpay is already loaded
+      if (typeof (window as any).Razorpay !== 'undefined') {
+        console.log('Razorpay script already loaded');
+        resolve(true);
+        return;
+      }
+
+      // Check if script is already being loaded
+      const existingScript = document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
+      if (existingScript) {
+        existingScript.addEventListener('load', () => {
+          console.log('Razorpay script loaded successfully');
+          resolve(true);
+        });
+        existingScript.addEventListener('error', () => {
+          console.error('Failed to load Razorpay script');
+          reject(false);
+        });
+        return;
+      }
+
+      // Create and load the script
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.async = true;
+      script.defer = true;
+
+      script.onload = () => {
+        console.log('Razorpay script loaded successfully');
+        resolve(true);
+      };
+
+      script.onerror = () => {
+        console.error('Failed to load Razorpay script');
+        reject(false);
+      };
+
+      document.body.appendChild(script);
+    });
+  }
+
+  // Utility method to check if Razorpay is available
+  isRazorpayAvailable(): boolean {
+    return typeof (window as any).Razorpay !== 'undefined';
   }
   ngOnInit(): void {
    
@@ -278,7 +321,15 @@ export class DashboardPageComponent implements OnInit, OnDestroy {
 
     this.getWalletVouchers()
 
+    // Load Razorpay script with proper error handling
     this.loadRazorpayScript()
+      .then(() => {
+        console.log('Razorpay script loaded and ready for wallet recharge');
+      })
+      .catch(() => {
+        console.error('Failed to load Razorpay script. Wallet recharge functionality may not work.');
+        this.toastr.warning('Payment system is loading. Please try again in a moment.');
+      });
 
     this.getUserWalletBalance()
 
@@ -530,9 +581,59 @@ export class DashboardPageComponent implements OnInit, OnDestroy {
       this.getAddressList()
       this.toastr.success("Address remove successfully")
 
-    
+
 
     })
+  }
+
+  // Delete user profile functionality
+  deleteUserProfile() {
+    const userId = this.cartService.getUserIdLocalStorage();
+    if (!userId) {
+      this.toastr.error("User not found. Please login again.");
+      return;
+    }
+
+    this.service.deleteUserProfile(userId).subscribe({
+      next: (res: any) => {
+        if (res.status || res.success) {
+          this.toastr.success("Profile deleted successfully");
+          // Clear all user data from localStorage
+          this.clearUserData();
+          // Redirect to home page
+          this.router.navigate(['/']);
+        } else {
+          this.toastr.error(res.message || "Failed to delete profile. Please try again.");
+        }
+      },
+      error: (error: any) => {
+        console.error('Delete profile error:', error);
+        this.toastr.error("Failed to delete profile. Please try again later.");
+      }
+    });
+  }
+
+  // Clear all user data from localStorage
+  private clearUserData() {
+    if (isPlatformBrowser(this.platformId)) {
+      // Clear all user-related data
+      localStorage.removeItem('token');
+      localStorage.removeItem('userId');
+      localStorage.removeItem('userInfo');
+      localStorage.removeItem('appliedCouponCode');
+      localStorage.removeItem('redeemPointChecked');
+      localStorage.removeItem('productCart');
+      localStorage.removeItem('pinCode');
+
+      // Clear any other user-specific data
+      localStorage.clear();
+    }
+  }
+
+  // Handle delete confirmation input
+  onDeleteConfirmInput(event: any) {
+    const inputValue = event.target.value.trim();
+    this.isDeleteConfirmed = inputValue === 'DELETE';
   }
 
 
@@ -864,22 +965,34 @@ export class DashboardPageComponent implements OnInit, OnDestroy {
 
 
   async razorPayValidationFunction(objInsert: any): Promise<{ msg: string, status: boolean }> {
+    // Ensure Razorpay script is loaded before proceeding
+    try {
+      await this.loadRazorpayScript();
+    } catch (error) {
+      console.error('Razorpay script failed to load:', error);
+      this.toastr.error('Payment system is not available. Please try again later.');
+      return { msg: "Payment system unavailable. Please try again later.", status: false };
+    }
 
-    
+    // Verify Razorpay object is available
+    if (typeof (window as any).Razorpay === 'undefined') {
+      console.error('Razorpay object not found');
+      this.toastr.error('Payment system is not ready. Please refresh the page and try again.');
+      return { msg: "Payment system not ready. Please refresh and try again.", status: false };
+    }
+
     let dataOrder = {
       amount: objInsert.rechargeAmount * 100,
       currency: "INR",
       receipt: "Fishtokri",
       notes: {"orderNumber":objInsert.id},
     };
-    // console.log("create razor pay order send data 1",dataOrder);
-    
+    console.log("Creating Razorpay order for wallet recharge with data:", dataOrder);
+
     try {
-     
       const resrazorpayOrder = await this.service.razorpayOrder(dataOrder).toPromise();
-     
-   
-      
+      console.log("Razorpay wallet recharge order created:", resrazorpayOrder);
+
       if (resrazorpayOrder.id) {
         const RozarpayOptions = {
           description: 'Thank You For Ordering for FishTokri.',
@@ -928,14 +1041,24 @@ export class DashboardPageComponent implements OnInit, OnDestroy {
         };
   
         const successCallback = (paymentid: any) => {
-          // console.log("Payment successfully happened", paymentid);
+          console.log("Wallet recharge payment successfully happened", paymentid);
         };
-  
+
         const failureCallback = (e: any) => {
-          // console.log("Payment failed", e);
+          console.error("Wallet recharge payment failed", e);
+          this.toastr.error('Wallet recharge payment failed. Please try again.');
         };
-  
-        Razorpay.open(RozarpayOptions, successCallback, failureCallback);
+
+        try {
+          console.log("Opening Razorpay wallet recharge modal with options:", RozarpayOptions);
+          const razorpayInstance = new (window as any).Razorpay(RozarpayOptions);
+          razorpayInstance.open();
+          console.log("Razorpay wallet recharge modal opened successfully");
+        } catch (razorpayError) {
+          console.error("Error opening Razorpay wallet recharge modal:", razorpayError);
+          this.toastr.error('Unable to open payment page for wallet recharge. Please try again.');
+          return { msg: "Unable to open payment page. Please try again.", status: false };
+        }
   
         // Return a promise that resolves when Razorpay completes the payment flow
         return new Promise((resolve, reject) => {

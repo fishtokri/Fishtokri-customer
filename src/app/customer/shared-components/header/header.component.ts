@@ -570,12 +570,28 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
         if(coupon.value != null && coupon.value != "" && coupon.value != undefined){
             this.setLocalStorageItem("appliedCouponCode",coupon.value)
             this.couponCodeValue = this.getLocalStorageItem("appliedCouponCode")
+
+            // Trigger immediate change detection for coupon application
+            this.cdr.markForCheck()
+
+            // Call the calculation API immediately without timeout for instant coupon calculation
+            this.callMainFunctionImmediate()
+
             if(this.service.calculatedValues().couponDiscount != 0){
                 // this.toastr.warning("Coupon has already been applied.")
             }
         }else{
             this.couponCodeValue = null
             this.removeLocalStorageItem("appliedCouponCode")
+
+            // Reset coupon discount immediately when removing coupon
+            this.couponDiscount = 0
+
+            // Trigger immediate change detection
+            this.cdr.markForCheck()
+
+            // Recalculate without coupon immediately
+            this.callMainFunctionImmediate()
         }
 
         // if (this.isCouponApplied === coupon.value) {
@@ -761,6 +777,14 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
                     if (logicObj.status == true) {
                         this.cartService.setLoginUserLocalStorage(JSON.stringify(logicObj.data))
                         this.cartService.setUserIdLocalStorage(logicObj.data.id)
+
+                        // Get JWT token after successful login
+                        this.authService.getToken('admin', '1q2w3E*').subscribe((tokenRes: any) => {
+                            if (tokenRes && tokenRes.access_token) {
+                                this.setLocalStorageItem('token', tokenRes.access_token);
+                            }
+                        });
+
                         this.service.setLoginUserData()
                     } else {
                         this.toastr.warning("Please try later, server issue occurs!")
@@ -797,9 +821,17 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
                     let logicObj = JSON.parse(res)
                     if (logicObj.status == true) {
 
-                       
+
                         this.cartService.setLoginUserLocalStorage(JSON.stringify(logicObj.data))
                         this.cartService.setUserIdLocalStorage(logicObj.data.id)
+
+                        // Get JWT token after successful login
+                        this.authService.getToken('admin', '1q2w3E*').subscribe((tokenRes: any) => {
+                            if (tokenRes && tokenRes.access_token) {
+                                this.setLocalStorageItem('token', tokenRes.access_token);
+                            }
+                        });
+
                         if (this.cartService.getLocalStorage().length != 0) {
                             this.router.navigateByUrl('/checkout')
                         } else {
@@ -924,7 +956,13 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
         })
 
         if (isPlatformBrowser(this.platformId)) {
+            // Store pinCode before clearing localStorage
+            const pinCode = this.getLocalStorageItem("pinCode");
             localStorage.clear()
+            // Restore pinCode after clearing
+            if (pinCode) {
+                this.setLocalStorageItem("pinCode", pinCode);
+            }
         }
 
         //15-04-2024 change session storage to local storage
@@ -1077,6 +1115,25 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
           }
           this.service.getCalculationAPI(calculationObject)
         },100) // Reduced from 500ms to 100ms for faster response
+    }
+
+    // Immediate calculation for coupon application - no timeout delay
+    callMainFunctionImmediate(){
+        // Ensure productCartArray is available and is an array
+        const cartItems = this.service.productCartArray();
+        if (!Array.isArray(cartItems)) {
+          console.warn('Cart items not ready yet, skipping calculation');
+          return;
+        }
+
+        let calculationObject={
+          c_items: cartItems,
+          c_redeemPoint:this.getLocalStorageItem("redeemPointChecked") ? this.getLocalStorageItem("redeemPointChecked") : false,
+          c_couponApply:this.getLocalStorageItem("appliedCouponCode") ? this.getLocalStorageItem("appliedCouponCode") : null,
+          c_userId:this.cartService.getUserIdLocalStorage(),
+          c_storeId:this.cartService.getStoreIdLocalStorage()
+        }
+        this.service.getCalculationAPI(calculationObject)
     }
 
 
@@ -1240,6 +1297,14 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
                     document.getElementById("close-modal")?.click()
                     this.cartService.setLoginUserLocalStorage(JSON.stringify(resProceedViaPassword.data))
                     this.cartService.setUserIdLocalStorage(resProceedViaPassword.data.id)
+
+                    // Get JWT token after successful password login
+                    this.authService.getToken('admin', '1q2w3E*').subscribe((tokenRes: any) => {
+                        if (tokenRes && tokenRes.access_token) {
+                            this.setLocalStorageItem('token', tokenRes.access_token);
+                        }
+                    });
+
                     this.service.setLoginUserData()
                 }else{
                     this.toastr.error(resProceedViaPassword.msg)
