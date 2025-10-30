@@ -129,9 +129,10 @@
                                                                             <h5 class="modal-title"
                                                                                 id="selectSlotModalLabel">Select Slot
                                                                                 for Shipment </h5>
-                                                                            <button type="button" class="btn-close"
+                                                                            <!--26-07-2024 remove cross btn from time slot pop-->
+                                                                            <!-- <button type="button" class="btn-close"
                                                                                 data-bs-dismiss="modal"
-                                                                                aria-label="Close"></button>
+                                                                                aria-label="Close"></button> -->
                                                                         </div>
                                                                         <div class="modal-body">
 
@@ -171,7 +172,7 @@
 
                                                                                     <div class="d-flex flex-wrap">
                                                                                         <div class="slot-shipment d-flex "
-                                                                                            *ngFor="let item of todayTimeSlot;let i = index">
+                                                                                            *ngFor="let item of todayTimeSlot;let i = index; trackBy: trackByTimeSlotIndex">
                                                                                             <button type="button"
                                                                                                 [disabled]="item.isDisabled"
                                                                                                 class="btn btn-outline-secondary"
@@ -192,7 +193,7 @@
                                                                                     aria-labelledby="pills-profile-tab">
                                                                                     <div class="d-flex flex-wrap">
                                                                                         <div class="slot-shipment d-flex"
-                                                                                            *ngFor="let item of timeSlot;let i = index">
+                                                                                            *ngFor="let item of timeSlot;let i = index; trackBy: trackByTimeSlotIndex">
                                                                                             <button type="button"
                                                                                                 class="btn btn-outline-secondary"
                                                                                                 (click)="getSelectSlot(item)"
@@ -203,8 +204,10 @@
                                                                             </div>
                                                                         </div>
                                                                         <div class="modal-footer">
-                                                                            <button type="button" class="btn cancel-btn"
-                                                                                data-bs-dismiss="modal">Cancel</button>
+                                                                            <!--26-07-2024 remove button from time slot pop -->
+                                                                            <!-- <button type="button" class="btn cancel-btn"
+                                                                                data-bs-dismiss="modal">Cancel</button> -->
+
                                                                             <!-- <button type="button" class="btn btn-primary" (click)="getDeliverySlot()" data-bs-dismiss="modal">Select and Proceed</button> -->
                                                                         </div>
                                                                     </div>
@@ -230,7 +233,7 @@
                                                             <div class="delivery-items">
                                                                 <div>
                                                                     <h5 class="items text-content"><span>3
-                                                                            Items</span>@
+                                                                            Items</span>
                                                                         $693.48</h5>
                                                                     <h5 class="charge text-content">Delivery Charge
                                                                         $34.67
@@ -287,7 +290,8 @@
                                                             <label class="form-check-label" for="cash"><input
                                                                     class="form-check-input mt-0" type="radio"
                                                                     value="COD" name="flexRadioDefault" id="cash"
-                                                                    checked (change)="paymentMode($event)"> Payment On
+                                                                    checked (change)="paymentMode($event)"
+                                                                    checked > Payment On
                                                                 Delivery</label>
                                                         </div>
                                                     </div>
@@ -311,7 +315,8 @@
                                                             <label class="form-check-label" for="cash"><input
                                                                     class="form-check-input mt-0" type="radio"
                                                                     value="Online" name="flexRadioDefault" id="pay_now"
-                                                                    (change)="paymentMode($event)">Pay Now</label>
+                                                                    (change)="paymentMode($event)"
+                                                                   >Pay Now</label>
                                                         </div>
 
 
@@ -330,6 +335,32 @@
                                                 </div>
                                             </div>
 
+                                            <div class="accordion-item" [hidden]="showWallet">
+                                                <div class="accordion-header" id="flush-headingFive">
+                                                    <div class="accordion-button collapsed" data-bs-toggle="collapse"
+                                                        data-bs-target="#flush-collapsewallet">
+                                                        <div class="custom-form-check form-check mb-0">
+                                                            <label class="form-check-label" for="wallet"><input
+                                                                    class="form-check-input mt-0" type="radio"
+                                                                    value="Wallet" name="flexRadioDefault" id="wallet"
+                                                                   >Pay Using Wallet</label>
+                                                        </div>
+
+
+                                                    </div>
+                                                    <div id="flush-collapsewallet" class="accordion-collapse collapse"
+                                                        data-bs-parent="#accordionFlushExample">
+                                                        <div class="accordion-body">
+                                                            <!--15-04-2024 remove message from-->
+                                                            <p class="cod-review">
+                                                                Pay seamlessly with your wallet!
+                                                                <!-- <a href="javascript:void(0)">Know more.</a> -->
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
                                         </div>
                                     </div>
                                 </div>
@@ -350,11 +381,11 @@
 
                             <table class="table">
                                 <tbody>
-                                    <tr class="product-box-contain w-100" *ngFor="let item of cartItems">
+                                    <tr class="product-box-contain w-100" *ngFor="let item of cartItems; trackBy: trackByCartItemId">
                                         <td class="product-detail">
                                             <div class="product border-0 d-flex">
                                                 <a class="product-image">
-                                                    <img loading="lazy"  [src]="item.image?item.image:'https://api.fishtokri.in/ProductImage/ProductImages/DefaultImage.png'"
+                                                    <img loading="lazy"  [src]="item.image?item.image:'https://api.fishtokri.com/ProductImage/ProductImages/DefaultImage.png'"
                                                         class="img-fluid blur-up lazyload checkout-image" alt="">
                                                 </a>
                                             </div>
@@ -378,7 +409,7 @@
                                                         <i class="fa fa-minus" aria-hidden="true"></i>
                                                     </button>
                                                     <input class="form-control input-number qty-input" #itemValue
-                                                        type="text" name="quantity" [value]="item.count" tabindex="0">
+                                                        type="text" name="quantity" [value]="item.count" tabindex="0" readonly>
                                                     <button type="button"
                                                         [title]="item.quantity <= item.count? 'Maximum Limit Reached':'Add'"
                                                         [disabled]="item.quantity <= item.count" (click)="
@@ -424,6 +455,9 @@
                                         id="exampleFormControlInput1" placeholder="Enter Coupon Code Here...">
                                     <button class="btn-apply" (click)="applyCoupon(coupen, true)">Apply</button>
                                 </div>
+                                <div class="alert alert-info py-1 small coupon-info" role="alert">
+                                    <i class="fa fa-info-circle me-1"></i>Don't forget to click 'Apply' to activate your coupon
+                                </div>
                             </div>
                             <ul>
                                 <li>
@@ -439,7 +473,7 @@
                                 <li *ngIf="showRedeemPoint">
                                     <h4>Redeem Points</h4>
                                     <input type="checkbox" class="mx-3" id="redeemPoint" [(ngModel)]="redeemPoint"
-                                        [checked]="redeemPoint" (change)="getUserTokens($event)">
+                                        [checked]="redeemPoint" (change)="getUserTokens($event)" (change)="callMainFunction()">
                                     <h4 class="price">{{redeemPoints | number: '1.2-2'}}</h4>
                                 </li>
 
@@ -456,7 +490,8 @@
                             <li class="list-total border-top-0">
                                 <h4>Total</h4>
                                 <!--23-02-2024 added shipping charge with remainingValue-->
-                                <h4 class="price dark-pink">₹{{(remainingValue + storeShippingCharge) | roundUp}}</h4>
+                                <!-- <h4 class="price dark-pink">₹{{(remainingValue + storeShippingCharge) | roundUp}}</h4> -->
+                                <h4 class="price dark-pink">₹{{(cTotalAmount) | roundUp}}</h4>
                             </li>
                         </ul>
 
@@ -610,8 +645,8 @@
 
                                         <!--30-04-2024 add city from apis-->
                                         <select class="form-control" formControlName="city">
-                                            <option value="">Select City</option>
-                                            <option *ngFor="let city of citylist" [value]="city.name">
+                                            <option value="" disabled>Select City</option>
+                                            <option *ngFor="let city of citylist; trackBy: trackByCityName" [value]="city.name">
                                                 {{ city.name }}
                                             </option>
                                         </select>
@@ -659,7 +694,7 @@
                                             aria-placeholder="Enter Your Address Type ">
                                             <!-- <option selected>Select Address Type</option> -->
                                             <option value="Select">Select Address Type</option>
-                                            <option *ngFor="let dt of addressTypeArray" [value]="dt.location">
+                                            <option *ngFor="let dt of addressTypeArray; trackBy: trackByAddressTypeId" [value]="dt.location">
                                                 {{dt.location}}</option>
                                         </select>
                                     </div>
@@ -682,7 +717,7 @@
                 <div *ngIf="addressBox">
                     <h3>Oops! Address box is empty</h3>
                 </div>
-                <div class="card add-list-card" *ngFor="let loc of deliveryAddressList" id="changeAddID">
+                <div class="card add-list-card" *ngFor="let loc of deliveryAddressList; trackBy: trackByAddressId" id="changeAddID">
                     <div class="card-body">
                         <div class="row" data-bs-dismiss="modal" (click)="getSelectedAddress(loc)">
                             <div class="col-9">

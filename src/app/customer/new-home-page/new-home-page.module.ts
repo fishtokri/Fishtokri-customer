@@ -8,7 +8,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CarouselModule } from 'ngx-owl-carousel-o';
 import { ToastrModule } from 'ngx-toastr';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { NgxStarRatingModule } from 'ngx-star-rating';
+import { StarRatingModule } from 'angular-star-rating';
 import { HeaderComponent } from '../shared-components/header/header.component';
 import { FooterComponent } from '../shared-components/footer/footer.component';
 import { ProductCardComponent } from '../components/product-card/product-card.component';
@@ -32,7 +32,7 @@ import { RoundUpPipe } from '../services/round-up.pipe';
     ToastrModule.forRoot(),
     HttpClientModule,
     FormsModule,
-    NgxStarRatingModule,
+    StarRatingModule,
   ],
   exports:[
     HeaderComponent,

@@ -10,7 +10,7 @@
           (click)="getProductDetails()"
         />
       </a>
-      <div class="discount" *ngIf="data.productDiscount != 0">
+      <div class="discount" *ngIf="data.productDiscount && data.productDiscount != 0">
         <p>{{ data.productDiscount }}% OFF</p>
       </div>
     </div>
@@ -37,6 +37,10 @@
       </div>
       <div class="blog-list" *ngIf="data.serve">
         <span>{{ data.serve }}</span>
+        <!-- <span>Serve: {{serve}}</span> -->
+      </div>
+      <div class="blog-list" *ngIf="data.comboId">
+        <span>{{ data.productDescription }}</span>
         <!-- <span>Serve: {{serve}}</span> -->
       </div>
       <div class="blog-price-add">

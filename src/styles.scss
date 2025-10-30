@@ -1,31 +1,15 @@
-/* Importing Bootstrap CSS */
+/* Critical CSS - Load immediately */
 @import './assets/css/vendors/bootstrap.css';
-
-/* Importing Font Awesome */
-@import './assets/css/vendors/font-awesome.css';
-
-/* Importing Feather Icon */
-@import './assets/css/vendors/feather-icon.css';
-
-/* Importing Slick Carousel Theme */
-@import './assets/css/vendors/slick/slick-theme.css';
-
-/* Importing Bulk Styles */
-@import './assets/css/bulk-style.css';
-
-/* Importing Main Style Sheet */
 @import './assets/css/style.css';
-
-/* Importing Animations */
-@import './assets/css/animate.min.css';
-
-/* Importing Font Awesome All Styles */
-@import './assets/css/all.min.css';
-
-/* Importing Main Styles */
 @import './assets/css/main.css';
 
-/* Importing Responsive Styles */
+/* FontAwesome Icons - Critical for UI */
+@import './assets/css/fontawesome-complete.css';
+
+/* Non-critical CSS - Can be lazy loaded */
+@import './assets/css/vendors/feather-icon.css';
+@import './assets/css/bulk-style.css';
+@import './assets/css/animate.min.css';
 @import './assets/css/responsive.css';
 
 /* You can add global styles to this file, and also import other style files */

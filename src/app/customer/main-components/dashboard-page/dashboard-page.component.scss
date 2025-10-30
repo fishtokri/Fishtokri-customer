@@ -42,3 +42,95 @@
 .feedbackBox .btn {
     font-size: 12px !important;
 }
+
+//wallet css
+.card-container {
+    max-width: 400px;
+    margin: 50px auto;
+    border: 1px solid #d9d9d9;
+    border-radius: 15px;
+    padding: 15px;
+    cursor: pointer;
+  }
+
+  .recharge-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px;
+    background: linear-gradient(to right, #0a4d8ead, #fff);
+    border-radius: 10px;
+    margin-bottom: 10px;
+  }
+
+  .cashback {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #fff;
+    background: #0a4d8e;
+    padding: 10px;
+    border-radius: 10px;
+    min-width: 120px;
+    text-align: center;
+  }
+
+  .recharge-text {
+    text-align: center;
+    padding-right: 20px;
+    margin-right: 10px;
+    border-right: 2px dashed #ccc;
+    font-weight: bold; /* Bold text */
+  }
+
+  .recharge-text p {
+    margin: 0;
+  }
+
+  .avail-now {
+    text-align: center;
+  }
+
+  .avail-now a {
+    font-weight: bold;
+    color: #fff;
+    background: #0a4d8e;  //blue #0a4d8e  orange #f05343
+    padding: 10px 15px;
+    border-radius: 5px;
+    text-decoration: none;
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .recharge-card .avail-now a:hover {
+    background-color: #0a4d8e;
+  }
+
+  @media (max-width: 576px) {
+    .recharge-card {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 10px;
+    }
+
+    .cashback, .recharge-text, .avail-now {
+      width: 100%;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .recharge-text {
+      border-right: none;
+      padding: 0;
+      margin: 0;
+    }
+  }
+.extra-money{
+  text-align: center;
+  font-weight: 600;
+  padding-bottom: 10px;
+  color: #0a4d8e;
+}
+.wallet-card{
+  margin: 10px 2px !important;
+}
+//wallet css

@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, DecimalPipe } from '@angular/common';
 import { CarouselModule } from 'ngx-owl-carousel-o';
 import { CustomerRoutingModule } from './customer-routing.module';
 import { CategoriesComponent } from './components/categories/categories.component';
@@ -35,7 +35,7 @@ import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { AuthService } from './services/auth.service';
 import { OrderSuccessPageComponent } from './main-components/order-success-page/order-success-page.component';
 import { ToastrModule } from 'ngx-toastr';
-import { NgxStarRatingModule } from 'ngx-star-rating';
+import { StarRatingModule } from 'angular-star-rating';
 import { InvoiceComponent } from './components/invoice/invoice.component';
 import { OffersPageComponent } from './main-components/offers-page/offers-page.component';
 import { LoyaltyProgramPageComponent } from './main-components/loyalty-program-page/loyalty-program-page.component';
@@ -45,6 +45,7 @@ import { WhyFishtokriComponent } from './main-components/why-fishtokri/why-fisht
 import { FssaiCertificateComponent } from './main-components/fssai-certificate/fssai-certificate.component';
 // import { RoundUpPipe } from './services/round-up.pipe';
 import { NewHomePageModule } from './new-home-page/new-home-page.module';
+import { ZipCodePopupComponent } from './components/zip-code-popup/zip-code-popup.component';
 @NgModule({
   declarations: [
     CategoriesComponent,
@@ -80,6 +81,7 @@ import { NewHomePageModule } from './new-home-page/new-home-page.module';
     TermsAndConditionsComponent,
     WhyFishtokriComponent,
     FssaiCertificateComponent,
+    ZipCodePopupComponent,
     // RoundUpPipe,
   ],
   imports: [
@@ -90,7 +92,7 @@ import { NewHomePageModule } from './new-home-page/new-home-page.module';
     ToastrModule.forRoot(),
     HttpClientModule,
     FormsModule,
-    NgxStarRatingModule,
+    StarRatingModule,
     NewHomePageModule
   ],
   exports: [
@@ -100,11 +102,12 @@ import { NewHomePageModule } from './new-home-page/new-home-page.module';
   providers: [
     // HeaderComponent,
     // FooterComponent,
-  //   {
-  //     provide: HTTP_INTERCEPTORS,
-  //     useClass: AuthService,
-  //     multi: true,
-  // },
+    DecimalPipe,
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: AuthService,
+      multi: true,
+    },
   ]
 })
 export class CustomerModule { }

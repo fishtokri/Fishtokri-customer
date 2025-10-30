@@ -1,22 +1,26 @@
-import { Component, OnInit, effect } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, effect, Renderer2, ElementRef, Inject, PLATFORM_ID } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { GlobalService } from '../../services/global.service';
 import { ToastrService } from 'ngx-toastr';
 import { Router } from '@angular/router';
-import { DatePipe } from '@angular/common';
+import { DatePipe, isPlatformBrowser } from '@angular/common';
 import { CouponService } from '../../services/coupon.service';
 import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
 import { environment } from 'src/environments/environment.development';
-declare var $: any;
+import { ProductCartService } from '../../services/product-cart.service';
+import { Subject, takeUntil, forkJoin, switchMap } from 'rxjs';
+declare var Razorpay: any;
 
 @Component({
-  selector: 'app-dashboard-page',
-  templateUrl: './dashboard-page.component.html',
-  styleUrls: ['./dashboard-page.component.scss']
+    selector: 'app-dashboard-page',
+    templateUrl: './dashboard-page.component.html',
+    styleUrls: ['./dashboard-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    standalone: false
 })
-export class DashboardPageComponent implements OnInit {
-
+export class DashboardPageComponent implements OnInit, OnDestroy {
+  private destroy$ = new Subject<void>();
 
   editProfileForm!: FormGroup;
   ratingCommentForm!: FormGroup;
@@ -40,6 +44,9 @@ export class DashboardPageComponent implements OnInit {
   hidePen: boolean = false;
   displauDefaultAdd: boolean = false;
 
+  // Delete profile confirmation
+  isDeleteConfirmed: boolean = false;
+
   //order details
   orderDetails: any = []
   orderProductList: any = []
@@ -53,11 +60,22 @@ export class DashboardPageComponent implements OnInit {
   ratingProductSKU: any;
 
   baseUrl=environment.apiUrl
+  razorpayKey=environment.razorpaykey;
 
   //30-04-2024 add city and state
   statelist: any = [];
   citylist: any = [];
 
+  //25-09-2024
+  walletVouchersList:any=[]
+  razorPayUserInformation:any;
+  userWalletBalance:any=0;
+
+  //reset password 
+  resetPasswordForm !:FormGroup;
+  isOldPasswordVisible:boolean = false;
+  isNewPasswordVisible:boolean = false;
+ 
   constructor(
     private formBuilder: FormBuilder,
     private router: Router,
@@ -66,7 +84,13 @@ export class DashboardPageComponent implements OnInit {
     private toastr: ToastrService,
     private datePipe: DatePipe,
     private meta: Meta,
-    private readonly titleService: Title) {
+    private readonly titleService: Title,
+    private cartService:ProductCartService,
+    private renderer: Renderer2,
+    private elementRef: ElementRef,
+    private cdr: ChangeDetectorRef,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {
 
     this.hidePen = true;
     this.addressTypeArray = [
@@ -78,9 +102,10 @@ export class DashboardPageComponent implements OnInit {
     //17-08-2023
     this.getDashProfile()
 
-    //dashboard data
-    this.service.getDashboardData().subscribe((res: any) => {
+    //dashboard data - optimized with takeUntil
+    this.service.getDashboardData().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
       this.orderCount = res;
+      this.cdr.markForCheck();
       // console.log("get customer dashboard",this.orderCount);
     })
 
@@ -90,41 +115,124 @@ export class DashboardPageComponent implements OnInit {
 
 
   ngAfterViewInit() {
-    $(".left-dashboard-show").click(function () {
-      $(".dashboard-left-sidebar").addClass("show");
-    });
+    if (isPlatformBrowser(this.platformId)) {
+      this.setupDashboardInteractions();
+    }
+  }
 
-    $(".close-button, .user-nav-pills .nav-item .nav-link").click(function () {
-      $(".dashboard-left-sidebar").removeClass("show");
-    });
+  private setupDashboardInteractions() {
+    // Setup left dashboard show button
+    const leftDashboardShowBtn = this.elementRef.nativeElement.querySelector('.left-dashboard-show');
+    if (leftDashboardShowBtn) {
+      this.renderer.listen(leftDashboardShowBtn, 'click', () => {
+        this.showDashboardSidebar();
+      });
+    }
 
-    // Dashboard Sidebar
-    $('.user-nav-pills .nav-item .nav-link').on('click', function () {
-      setTimeout(() => {
-        $("html, body").animate({
-          scrollTop: 0
-        }, 250);
-        return false;
-      }, 10);
+    // Setup close buttons and nav links
+    const closeButtons = this.elementRef.nativeElement.querySelectorAll('.close-button, .user-nav-pills .nav-item .nav-link');
+    closeButtons.forEach((button: Element) => {
+      this.renderer.listen(button, 'click', () => {
+        this.hideDashboardSidebar();
+
+        // Scroll to top for nav links
+        if (button.classList.contains('nav-link')) {
+          setTimeout(() => {
+            this.scrollToTop();
+          }, 10);
+        }
+      });
     });
+  }
+
+  private showDashboardSidebar() {
+    const sidebar = this.elementRef.nativeElement.querySelector('.dashboard-left-sidebar');
+    if (sidebar) {
+      this.renderer.addClass(sidebar, 'show');
+    }
+  }
+
+  private hideDashboardSidebar() {
+    const sidebar = this.elementRef.nativeElement.querySelector('.dashboard-left-sidebar');
+    if (sidebar) {
+      this.renderer.removeClass(sidebar, 'show');
+    }
+  }
+
+  private scrollToTop() {
+    if (isPlatformBrowser(this.platformId)) {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+    }
   }
 
 
   getDashProfile() {
-    this.service.getProfileData().subscribe((res: any) => {
+    this.service.getProfileData().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
       // console.log(res.data.data,"Edit userdata");
 
       this.editUserData = res.data.data
       this.editUserData.birthday = this.datePipe.transform(this.editUserData.birthday, 'yyyy-MM-dd')
       // console.log("the editUserData", this.editUserData)
       this.editProfileForm.patchValue(this.editUserData)
+      this.cdr.markForCheck();
     })
   }
 
   redeemPoints: any
 
 
+  loadRazorpayScript(): Promise<boolean> {
+    return new Promise((resolve, reject) => {
+      // Check if Razorpay is already loaded
+      if (typeof (window as any).Razorpay !== 'undefined') {
+        console.log('Razorpay script already loaded');
+        resolve(true);
+        return;
+      }
+
+      // Check if script is already being loaded
+      const existingScript = document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
+      if (existingScript) {
+        existingScript.addEventListener('load', () => {
+          console.log('Razorpay script loaded successfully');
+          resolve(true);
+        });
+        existingScript.addEventListener('error', () => {
+          console.error('Failed to load Razorpay script');
+          reject(false);
+        });
+        return;
+      }
+
+      // Create and load the script
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.async = true;
+      script.defer = true;
+
+      script.onload = () => {
+        console.log('Razorpay script loaded successfully');
+        resolve(true);
+      };
+
+      script.onerror = () => {
+        console.error('Failed to load Razorpay script');
+        reject(false);
+      };
+
+      document.body.appendChild(script);
+    });
+  }
+
+  // Utility method to check if Razorpay is available
+  isRazorpayAvailable(): boolean {
+    return typeof (window as any).Razorpay !== 'undefined';
+  }
   ngOnInit(): void {
+   
     this.updateMetaTags()
 
     this.service.setSearchProduct("")
@@ -138,15 +246,32 @@ export class DashboardPageComponent implements OnInit {
 
     });
 
-    this.couponService.getTokens().subscribe((res: any) => {
-      // console.log("get reem point",res);
+    // changes for redeem point - sagar(13-02-2025)
+
+
+    // this.couponService.getTokens().subscribe((res: any) => {
+    //   // console.log("get reem point",res);
+    //   if(res){
+    //     this.redeemPoints = res[0]?.redeemPoint
+    //   }else{
+    //     this.redeemPoints=0;
+    //   }
+      
+    // })
+
+    let getLocalUserId = this.cartService.getUserIdLocalStorage()
+
+    this.couponService.getUserRedeemPoint(getLocalUserId).pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
       if(res){
-        this.redeemPoints = res[0]?.redeemPoint
+        this.redeemPoints = res.userFinalRedeemPoint
       }else{
         this.redeemPoints=0;
       }
-      
+      this.cdr.markForCheck();
     })
+
+    // End changes for redeem point - sagar(13-02-2025)
+
 
     this.imageForm = this.formBuilder.group({
       image: this.formBuilder.control('')
@@ -155,8 +280,9 @@ export class DashboardPageComponent implements OnInit {
     this.getImage()
 
 
-    this.service.getProfileData().subscribe((res: any) => {
+    this.service.getProfileData().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
       this.editUserData = res.data.data
+      this.cdr.markForCheck();
       // console.log("the editUserData", this.editUserData)
     })
 
@@ -187,19 +313,53 @@ export class DashboardPageComponent implements OnInit {
       pinCode: new FormControl('', [Validators.required, Validators.minLength(6)]),
       // email: new FormControl('', [Validators.required, Validators.email]),
       isDefault: true,
-      userId: localStorage.getItem("userId")
+      userId: this.cartService.getUserIdLocalStorage()
     });
 
     this.orderHistoryCall()
 
 
+    this.getWalletVouchers()
+
+    // Load Razorpay script with proper error handling
+    this.loadRazorpayScript()
+      .then(() => {
+        console.log('Razorpay script loaded and ready for wallet recharge');
+      })
+      .catch(() => {
+        console.error('Failed to load Razorpay script. Wallet recharge functionality may not work.');
+        this.toastr.warning('Payment system is loading. Please try again in a moment.');
+      });
+
+    this.getUserWalletBalance()
+
+    this.createResetPasswordForm()
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  getUserWalletBalance(){
+    this.service.getUserWalletBalance(this.cartService.getUserIdLocalStorage())
+    .toPromise()
+    .then((resUserWB:any)=>{
+      if(resUserWB.status){
+        this.userWalletBalance=resUserWB.walletBalance
+      }else{
+        // this.toastr.warning('User wallet balance not found')
+      }
+    })
+    .catch((errorUserWB:any)=>{
+      console.log(errorUserWB)
+    })
   }
 
   orderHistoryCall() {
-    this.service.orderHistory().subscribe((res: any) => {
+    this.service.orderHistory().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
 
       if (res.data.length == undefined || res.data.length == 0) {
-
         this.orderHistoryImg = true;
       } else {
         this.orderHistoryImg = false;
@@ -215,7 +375,8 @@ export class DashboardPageComponent implements OnInit {
         })
       })
 
-      this.orderHistory=this.orderHistory.reverse()
+      this.orderHistory = this.orderHistory.reverse()
+      this.cdr.markForCheck();
     })
   }
 
@@ -223,9 +384,10 @@ export class DashboardPageComponent implements OnInit {
 
 
   getImage() {
-    this.service.getProfileImage().subscribe((res: any) => {
+    this.service.getProfileImage().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
       // console.log("The images of get call", res)
       this.image = `${this.baseUrl}${res.data}`
+      this.cdr.markForCheck();
     })
   }
 
@@ -237,7 +399,7 @@ export class DashboardPageComponent implements OnInit {
 
 
   getAddressList() {
-    this.service.getAddressById().subscribe((res: any) => {
+    this.service.getAddressById().pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
 
       this.userAddressList = res.useraddlst.sort((a: any, b: any) => b.isDefault - a.isDefault);
       if (this.userAddressList.length > 0) {
@@ -245,6 +407,7 @@ export class DashboardPageComponent implements OnInit {
       } else {
         this.displauDefaultAdd = false;
       }
+      this.cdr.markForCheck();
 
     })
   }
@@ -306,7 +469,7 @@ export class DashboardPageComponent implements OnInit {
           phoneNo: String(this.userinfo.value.phoneNo),
           pinCode: this.userinfo.value.pinCode,
           state: this.userinfo.value.state ? this.userinfo.value.state : 'Maharashtra',
-          userId: this.userinfo.value.userId || localStorage.getItem("userId"),
+          userId: this.userinfo.value.userId || this.cartService.getUserIdLocalStorage(),
         }
                 
                 this.service.addAddress(data).subscribe((res: any) => {
@@ -348,7 +511,7 @@ export class DashboardPageComponent implements OnInit {
     if (this.selectedFile) {
       const formData = new FormData();
       formData.append('FormFile', this.selectedFile)
-      formData.append('WebAppCustomerId', localStorage.getItem("userId") || 'some')
+      formData.append('WebAppCustomerId', this.cartService.getUserIdLocalStorage() || 'some')
       formData.append('ImageName', this.selectedFile.name)
 
       this.service.setProfileImage(formData).subscribe((res: any) => {
@@ -371,7 +534,7 @@ export class DashboardPageComponent implements OnInit {
     if (this.editProfileForm.valid) {
       // console.log("get valid form");
       const data = {
-        "userId": localStorage.getItem("userId"),
+        "userId": this.cartService.getUserIdLocalStorage(),
         ...this.editProfileForm.value
       }
       this.service.profileData(data).subscribe((res: any) => {
@@ -418,23 +581,70 @@ export class DashboardPageComponent implements OnInit {
       this.getAddressList()
       this.toastr.success("Address remove successfully")
 
-    
+
 
     })
+  }
+
+  // Delete user profile functionality
+  deleteUserProfile() {
+    const userId = this.cartService.getUserIdLocalStorage();
+    if (!userId) {
+      this.toastr.error("User not found. Please login again.");
+      return;
+    }
+
+    this.service.deleteUserProfile(userId).subscribe({
+      next: (res: any) => {
+        if (res.status || res.success) {
+          this.toastr.success("Profile deleted successfully");
+          // Clear all user data from localStorage
+          this.clearUserData();
+          // Redirect to home page
+          this.router.navigate(['/']);
+        } else {
+          this.toastr.error(res.message || "Failed to delete profile. Please try again.");
+        }
+      },
+      error: (error: any) => {
+        console.error('Delete profile error:', error);
+        this.toastr.error("Failed to delete profile. Please try again later.");
+      }
+    });
+  }
+
+  // Clear all user data from localStorage
+  private clearUserData() {
+    if (isPlatformBrowser(this.platformId)) {
+      // Clear all user-related data
+      localStorage.removeItem('token');
+      localStorage.removeItem('userId');
+      localStorage.removeItem('userInfo');
+      localStorage.removeItem('appliedCouponCode');
+      localStorage.removeItem('redeemPointChecked');
+      localStorage.removeItem('productCart');
+      localStorage.removeItem('pinCode');
+
+      // Clear any other user-specific data
+      localStorage.clear();
+    }
+  }
+
+  // Handle delete confirmation input
+  onDeleteConfirmInput(event: any) {
+    const inputValue = event.target.value.trim();
+    this.isDeleteConfirmed = inputValue === 'DELETE';
   }
 
 
   editAddress(edit: any) {
     //30-04-2024 added dyanamic state list
     this.getStateAndCities();
-    // console.log("get edit data", edit);
-    this.editRequestId = edit.id
-    // console.log("edit request id",this.editRequestId);
-    console.log(edit)
-
-    this.userinfo.patchValue({...edit, country : "India", state : "Maharashtra"})
-
-    this.editRequest = true;
+    setTimeout(()=>{
+      this.editRequestId = edit.id
+      this.userinfo.patchValue({...edit})
+      this.editRequest = true;
+    },1000)
 
 
   }
@@ -452,7 +662,7 @@ export class DashboardPageComponent implements OnInit {
       comments: comment.value,
       adminApprove: true,
       productSKU: elem,
-      userId: localStorage.getItem("userId")
+      userId: this.cartService.getUserIdLocalStorage()
     }
 
     this.service.addRating(data).subscribe((res: any) => {
@@ -621,7 +831,7 @@ export class DashboardPageComponent implements OnInit {
     this.ratingProductSKU = elem.productSKU
     // console.log("get SK",this.ratingProductSKU);
 
-    this.service.checkRating(localStorage.getItem("userId"), this.ratingProductSKU).subscribe((res: any) => {
+    this.service.checkRating(this.cartService.getUserIdLocalStorage(), this.ratingProductSKU).subscribe((res: any) => {
       // console.log("get res vishaaaal",res,typeof(res),res.status);
 
       if (res.status) {
@@ -642,7 +852,7 @@ export class DashboardPageComponent implements OnInit {
       comments: this.ratingCommentForm.value.comments,
       adminApprove: true,
       productSKU: this.ratingProductSKU,
-      userId: localStorage.getItem("userId")
+      userId: this.cartService.getUserIdLocalStorage()
     }
 
     // console.log("get data )000000",this.ratingProductSKU,data);
@@ -682,62 +892,293 @@ export class DashboardPageComponent implements OnInit {
 
   //30-04-2024 added dyanamic state list
   getStateAndCities(){
-    var headers = new Headers();
-    headers.append('X-CSCAPI-KEY', 'Y21qelgyakRacXFBdUF4OEVTWHl5eExFdzNMZDVEWmVtbkZ3QXBBRQ==');
+    this.service.getAllIndiaState().subscribe((resAllIndiaState:any)=>{
+      if(resAllIndiaState.items.length > 0){
+        this.statelist=resAllIndiaState.items
+        if (this.statelist.length > 0) {
+          this.getCities('Maharashtra');
+        } 
+      }else{
+        this.toastr.error("State not found")
+      }
+    })
 
-    var requestOptions: any = {
-      method: 'GET',
-      headers: headers,
-      redirect: 'follow',
-    };
-
-    fetch('https://api.countrystatecity.in/v1/countries/IN/states', requestOptions)
-      .then(response => response.text())
-      .then(result => this.statelist=JSON.parse(result)
-      )
-      .catch(error => 
-        console.log('error', error)
-        );
-
-        setTimeout(() => {
-          // console.log("get state list",this.statelist);
-          if (this.statelist.length > 0) {
-            this.getCities('Maharashtra');
-          } else {
-          }
-        }, 1500);
   }
 
-  getCities(statecode:any){
-      // console.log('get State code', statecode);
-      var bac = this.statelist.filter((val: any) => {
-        return val.name.includes(statecode);
-      });
+  getCities(stateName:any){
+      let getStateId=this.statelist.filter((ele:any)=>ele.name == stateName)
+      this.service.getCitiesByStateId(getStateId[0].id).subscribe((resCitiesByStateId:any)=>{
+        if(resCitiesByStateId.items.length > 0){
+          this.citylist=resCitiesByStateId.items
+        }else{
+          this.toastr.error("Cities not found")
+        }
+      })
+  }
+
+
+
   
-      var headers = new Headers();
-      headers.append('X-CSCAPI-KEY', 'Y21qelgyakRacXFBdUF4OEVTWHl5eExFdzNMZDVEWmVtbkZ3QXBBRQ==');
+
+  //25-09-2024 wallet
+  getWalletVouchers(){
+    this.service.getAllWalletVouchers()
+    .toPromise()
+    .then((resWalletVouchers:any)=>{
+      if(resWalletVouchers.length > 0 ){
+        this.walletVouchersList=resWalletVouchers
+      }
+    })
+    .catch((error:any)=>{
+      // console.log("get error",error);
+    })
+  }
+
+  async buyNowClick(value:any){
+    this.razorPayUserInformation= JSON.parse(this.cartService.getLoginUserLocalStorage())
+    console.log("razorPayUserInformation",this.razorPayUserInformation)
+    if(this.razorPayUserInformation.email != null && this.razorPayUserInformation.phoneNumber != null){
+      if(value.voucherCode){
+        const body={
+          voucherCode:value.voucherCode,
+          userId:this.cartService.getUserIdLocalStorage()
+        }
+        this.service.postInitiateRecharge(body)
+        .toPromise()
+        .then(async (resVocherOrderId:any)=>{
+          await this.razorPayValidationFunction(resVocherOrderId)
+        })
+        .catch((error:any)=>{
+          this.toastr.error(error.message)
+          return { msg: error.message, status: false };
+        })
+      }
+
+    }else{
+      this.toastr.error("User information not found, please login again")
+      return 
+    }
+
+   
+    
+  }
+
+
+  async razorPayValidationFunction(objInsert: any): Promise<{ msg: string, status: boolean }> {
+    // Ensure Razorpay script is loaded before proceeding
+    try {
+      await this.loadRazorpayScript();
+    } catch (error) {
+      console.error('Razorpay script failed to load:', error);
+      this.toastr.error('Payment system is not available. Please try again later.');
+      return { msg: "Payment system unavailable. Please try again later.", status: false };
+    }
+
+    // Verify Razorpay object is available
+    if (typeof (window as any).Razorpay === 'undefined') {
+      console.error('Razorpay object not found');
+      this.toastr.error('Payment system is not ready. Please refresh the page and try again.');
+      return { msg: "Payment system not ready. Please refresh and try again.", status: false };
+    }
+
+    let dataOrder = {
+      amount: objInsert.rechargeAmount * 100,
+      currency: "INR",
+      receipt: "Fishtokri",
+      notes: {"orderNumber":objInsert.id},
+    };
+    console.log("Creating Razorpay order for wallet recharge with data:", dataOrder);
+
+    try {
+      const resrazorpayOrder = await this.service.razorpayOrder(dataOrder).toPromise();
+      console.log("Razorpay wallet recharge order created:", resrazorpayOrder);
+
+      if (resrazorpayOrder.id) {
+        const RozarpayOptions = {
+          description: 'Thank You For Ordering for FishTokri.',
+          currency: 'INR',
+          name: 'Fish Tokri',
+          key: this.razorpayKey,
+          image: './assets/images/logo/favicon.png',
+          order_id: resrazorpayOrder.id,
+          handler: (respon: any) => {
+            console.log("respon",respon,"resrazorpayOrder.id",resrazorpayOrder.id,"objInsert",objInsert)
+            this.handleRazorpayResponse(respon, resrazorpayOrder.id, objInsert)
+              .then((result) => {
+                // Handle success
+               
+                let getOrderRes:any=result.msg
+               
+                
+                if(getOrderRes.data.razorpayPaymentId != null || getOrderRes.data.razorpayOrderId != null){
+                  this.toastr.success(getOrderRes.message)
+                  this.getUserWalletBalance()
+                }else{
+                 
+                  this.toastr.warning( getOrderRes)
+                }
+                return {msg:result.msg, status:true}
+              })
+              .catch((error) => {
+                // Handle error
+             
+                return {msg:error.msg, status:false}
+              });
+          },
+          prefill: {
+            name: this.razorPayUserInformation.phoneNumber,
+            email:this.razorPayUserInformation.email,
+            phone: this.razorPayUserInformation.phoneNumber,
+          },
+          theme: {
+            color: '#6466e3',
+          },
+          modal: {
+            ondismiss: () => {
+              alert("If you have any query regarding wallet, please contact us at- 9220200100")
+            },
+          },
+        };
   
-      var requestOptions: any = {
-        method: 'GET',
-        headers: headers,
-        redirect: 'follow',
+        const successCallback = (paymentid: any) => {
+          console.log("Wallet recharge payment successfully happened", paymentid);
+        };
+
+        const failureCallback = (e: any) => {
+          console.error("Wallet recharge payment failed", e);
+          this.toastr.error('Wallet recharge payment failed. Please try again.');
+        };
+
+        try {
+          console.log("Opening Razorpay wallet recharge modal with options:", RozarpayOptions);
+          const razorpayInstance = new (window as any).Razorpay(RozarpayOptions);
+          razorpayInstance.open();
+          console.log("Razorpay wallet recharge modal opened successfully");
+        } catch (razorpayError) {
+          console.error("Error opening Razorpay wallet recharge modal:", razorpayError);
+          this.toastr.error('Unable to open payment page for wallet recharge. Please try again.');
+          return { msg: "Unable to open payment page. Please try again.", status: false };
+        }
+  
+        // Return a promise that resolves when Razorpay completes the payment flow
+        return new Promise((resolve, reject) => {
+          RozarpayOptions.handler = async (respon: any) => {
+            try {
+              const result = await this.handleRazorpayResponse(respon, resrazorpayOrder.id, objInsert);
+              resolve(result);
+            } catch (error) {
+              reject(error);
+            }
+          };
+        });
+      } else {
+        return { msg: "Order Id not created, Please try again or Make order on POD!", status: false };
+      }
+    } catch (error) {
+      return { msg: "Error during Razorpay process, Please try again later!", status: false };
+    }
+  }
+
+
+
+  async handleRazorpayResponse(respon: any, orderId: string, objInsert: any): Promise<{ msg: string, status: boolean }> {
+   
+  
+    if (objInsert.id != null && respon.razorpay_order_id != null && respon.razorpay_payment_id) {
+      const updateWalletData = {
+        razorpayOrderId: respon.razorpay_order_id,
+        razorpayPaymentId: respon.razorpay_payment_id
       };
   
-      fetch(
-        `https://api.countrystatecity.in/v1/countries/IN/states/${bac[0]?.iso2}/cities`,
-        requestOptions
-      )
-        .then(response => response.text())
-        .then(result => {
-          this.citylist = JSON.parse(result);
-          this.citylist.sort((a:any, b:any) => a.name.localeCompare(b.name)); // Sort the citylist alphabetically
-          // console.log("get cities",this.citylist);
-        })
-        .catch(error => console.log('error', error));
+      try {
+        const resWalletUpdate: any = await this.service.WalletUpdate(objInsert.id, updateWalletData).toPromise();
+        if (resWalletUpdate.status) {
+          if (respon.razorpay_payment_id) {
+            let dataSignature = {
+              razorpayOrderId: orderId,
+              razorpayPaymentId: respon.razorpay_payment_id,
+              razorpaySignature: respon.razorpay_signature,
+            };
+            objInsert.razorpayOrderId = orderId;
+            objInsert.razorpayPaymentId = respon.razorpay_payment_id;
+           
+  
+            try {
+              const resrazorpayVerifySignature: any = await this.service.walletVerifySignature(dataSignature).toPromise();
+              if (resrazorpayVerifySignature.data.isValid) {
+               
+                if (!objInsert.razorpayPaymentId) {
+                  return { msg: "Payment Unsuccessful, Payment Id not found, Please try later!", status: false };
+                } else if (!objInsert.razorpayOrderId) {
+                  return { msg: "Payment Unsuccessful, Order Id not found, Please try later!", status: false };
+                } else {
+                  return { msg: resrazorpayVerifySignature, status: true };
+                }
+              } else {
+                return { msg: "Signature not verified, Please try again", status: false };
+              }
+            } catch (error) {
+              return { msg: "Error verifying signature, Please try again later!", status: false };
+            }
+          } else {
+            return { msg: "Payment Id not created, Please try again", status: false };
+          }
+        } else {
+          this.toastr.error('Wallet update request failed');
+          return { msg: "Wallet update request failed", status: false };
+        }
+      } catch (errorWallet) {
+        this.toastr.error('Wallet update request response failed');
+        return { msg: "Error during wallet update", status: false };
+      }
+    } else {
+      return { msg: "Order Id, Razorpay Payment Id, Razorpay Order Id not found, Please try again or Make order on POD!", status: false };
+    }
   }
 
 
 
+
+  createResetPasswordForm(){
+    this.resetPasswordForm=this.formBuilder.group({
+      currentPassword:['',[Validators.required,Validators.minLength(6)]],
+      newPassword:['',[Validators.required,Validators.minLength(6)]],
+      id:[this.cartService.getUserIdLocalStorage(),[Validators.required]]
+    })
+  }
+
+  toggleOldPasswordVisibility(): void {
+    this.isOldPasswordVisible = !this.isOldPasswordVisible;
+  }
+
+  toggleNewPasswordVisibility(): void {
+    this.isNewPasswordVisible = !this.isNewPasswordVisible;
+  }
+
+
+  resetPasswordFormSubmit(){
+    if(this.resetPasswordForm.valid){
+      this.service.resetPasswordCall(this.resetPasswordForm.value)
+      .toPromise()
+      .then((resPasswordForm:any)=>{
+        this.toastr.success('Password reset successfully')
+        this.resetResetPasswordForm()
+      })
+      .catch((error:any)=>{
+        this.toastr.error(error.error.message)
+      })
+    }else{
+      this.resetPasswordForm.markAllAsTouched()
+    }
+  }
+
+  resetResetPasswordForm(){
+    this.resetPasswordForm.reset()
+    this.resetPasswordForm.controls['id'].setValue(this.cartService.getUserIdLocalStorage())
+  }
+
+
+ 
 
 
 }

@@ -1,20 +1,50 @@
-import { Injectable, signal } from '@angular/core';
-import { BehaviorSubject, Observable, single } from 'rxjs';
-import * as CryptoJS from 'crypto-js';
+import { Injectable, signal, Inject, PLATFORM_ID } from '@angular/core';
+import { BehaviorSubject } from 'rxjs';
+import { isPlatformBrowser } from '@angular/common';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ProductCartService {
-  orderSuccessData: any = signal(localStorage.getItem("orderData"))
-
-  constructor() { }
-  localStorageCheck = localStorage.getItem("cartItem") ? JSON.parse(localStorage.getItem('cartItem') || '') : localStorage.setItem("cartItem", "[]")
+  orderSuccessData: any = signal(null);
+  localStorageCheck: any = [];
   cartItem = new BehaviorSubject<any>(this.localStorageCheck);
 
+  constructor(@Inject(PLATFORM_ID) private platformId: Object) {
+    // Initialize localStorage-dependent properties safely for SSR
+    if (isPlatformBrowser(this.platformId)) {
+      this.orderSuccessData.set(localStorage.getItem("orderData"));
+      this.localStorageCheck = localStorage.getItem("cartItem") ? JSON.parse(localStorage.getItem('cartItem') || '') : [];
+      if (!localStorage.getItem("cartItem")) {
+        localStorage.setItem("cartItem", "[]");
+      }
+      this.cartItem.next(this.localStorageCheck);
+    }
+  }
+
+  // Helper methods for safe localStorage access
+  private getLocalStorageItem(key: string): string | null {
+    if (isPlatformBrowser(this.platformId)) {
+      return localStorage.getItem(key);
+    }
+    return null;
+  }
+
+  private setLocalStorageItem(key: string, value: string): void {
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem(key, value);
+    }
+  }
+
+  private removeLocalStorageItem(key: string): void {
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.removeItem(key);
+    }
+  }
+
   // productCartData = localStorage.getItem("productCart") ? JSON.parse(localStorage.getItem('productCart') || '') : localStorage.setItem("productCart", "[]")
-  productCartData = localStorage.getItem("productCart") ? this.decryptLocalStorage() : []
-  // productCartData = this.decryptLocalStorage()
+  productCartData = this.getLocalStorage()
+  // productCartData = this.getLocalStorage()
   productCart = new BehaviorSubject<any>(this.productCartData);
 
   updateArray(newArray: string[]) {
@@ -27,8 +57,8 @@ export class ProductCartService {
 
   setOrderData() {
     // let productsdata = JSON.parse(localStorage.getItem("productCart") || '')
-    let productsdata = this.decryptLocalStorage()
-    localStorage.setItem("orderData", JSON.stringify(productsdata))
+    let productsdata = this.getLocalStorage()
+    this.setLocalStorageItem("orderData", JSON.stringify(productsdata))
     this.orderSuccessData.set(JSON.stringify(productsdata))
   }
 
@@ -38,17 +68,18 @@ export class ProductCartService {
 
   orderSuccess() {
     // let productsdata = JSON.parse(localStorage.getItem("productCart") || '')
-    let productsdata = this.decryptLocalStorage();
+    let productsdata = this.getLocalStorage();
     if (productsdata) {
       let array: any = []
       // localStorage.setItem("productCart", JSON.stringify(array))
-      this.encryptLocalStorage(array)
+      this.setLocalStorage(array)
       this.productCart.next(array)
     }
   }
 
   ProductCount(data: any, count: any) {
-    let productsdata = JSON.parse(localStorage.getItem("cartItem") || '')
+    let cartData = this.getLocalStorageItem("cartItem");
+    let productsdata = cartData ? JSON.parse(cartData) : null;
     if (productsdata) {
       let array = productsdata.map((res: any) => {
         if (res.id == data) {
@@ -57,17 +88,17 @@ export class ProductCartService {
           return res
         }
       })
-      localStorage.setItem("cartItem", JSON.stringify(array))
+      this.setLocalStorageItem("cartItem", JSON.stringify(array))
       this.cartItem.next(array)
     } else {
-      localStorage.setItem("cartItem", JSON.stringify([{ id: data, count: 1 }]))
+      this.setLocalStorageItem("cartItem", JSON.stringify([{ id: data, count: 1 }]))
       this.cartItem.next([{ id: data, count: 1 }])
     }
   }
 
   removeProduct(id: any) {
     // let productsdata = JSON.parse(localStorage.getItem("productCart") || '')
-    let productsdata = this.decryptLocalStorage()
+    let productsdata = this.getLocalStorage()
     if (productsdata) {
       let array = productsdata.map((res: any) => {
         if (res.productId == id) {
@@ -78,7 +109,7 @@ export class ProductCartService {
       })
 
       // localStorage.setItem("productCart", JSON.stringify(array))
-      this.encryptLocalStorage(array)
+      this.setLocalStorage(array)
       this.productCart.next(array)
 
       let array2 = productsdata.map((res: any) => {
@@ -94,18 +125,15 @@ export class ProductCartService {
       })
 
       // localStorage.setItem("productCart", JSON.stringify(array2))
-      this.encryptLocalStorage(array2)
+      this.setLocalStorage(array2)
       this.productCart.next(array2)
     }
   }
 
   addProduct(data: any) {
+    // The data passed here should already be the complete updated array
+    // Just update the BehaviorSubject to notify all subscribers
     this.productCart.next(data)
-    // let localProductCart = JSON.parse(localStorage.getItem("productCart") || '')
-    let localProductCart = this.decryptLocalStorage()
-    if (localProductCart) {
-      localProductCart.push(data)
-    }
   }
 
   increaseProductCount(id: any, count: any) {
@@ -114,7 +142,7 @@ export class ProductCartService {
     if (count > 10) {
       alert("For bulk order call us on +91 9220200100")
     } else if(count <= 10){
-      let productsdata = this.decryptLocalStorage()
+      let productsdata = this.getLocalStorage()
       if (productsdata) {
         let array = productsdata.map((res: any) => {
           if (res.productId == id) {
@@ -124,12 +152,12 @@ export class ProductCartService {
           }
         })
         // localStorage.setItem("productCart", JSON.stringify(array))
-        this.encryptLocalStorage(array)
+        this.setLocalStorage(array)
 
         this.productCart.next(array)
       } else {
         // localStorage.setItem("productCart", JSON.stringify([]))
-        this.encryptLocalStorage('[]')
+        this.setLocalStorage('[]')
       }
     }
   }
@@ -137,7 +165,7 @@ export class ProductCartService {
   decrementProductCount(id: any, count: any) {
     if (count >= 1) {
       // let productsdata = JSON.parse(localStorage.getItem("productCart") || '')
-      let productsdata = this.decryptLocalStorage()
+      let productsdata = this.getLocalStorage()
       if (productsdata) {
         let array = productsdata.map((res: any) => {
           if (res.productId == id) {
@@ -147,15 +175,15 @@ export class ProductCartService {
           }
         })
         // localStorage.setItem("productCart", JSON.stringify(array))
-        this.encryptLocalStorage(array)
+        this.setLocalStorage(array)
         this.productCart.next(array)
       } else {
         // localStorage.setItem("productCart", JSON.stringify([]))
-        this.encryptLocalStorage('[]')
+        this.setLocalStorage('[]')
       }
     } else if (count <= 0) {
       // let productsdata = JSON.parse(localStorage.getItem("productCart") || '')
-      let productsdata = this.decryptLocalStorage()
+      let productsdata = this.getLocalStorage()
       if (productsdata) {
         let array = productsdata.map((res: any) => {
           if (res.productId == id) {
@@ -166,7 +194,7 @@ export class ProductCartService {
         })
 
         // localStorage.setItem("productCart", JSON.stringify(array))
-        this.encryptLocalStorage(array)
+        this.setLocalStorage(array)
         this.productCart.next(array)
 
         let array2 = productsdata.map((res: any) => {
@@ -182,42 +210,92 @@ export class ProductCartService {
         })
 
         // localStorage.setItem("productCart", JSON.stringify(array2))
-        this.encryptLocalStorage(array2)
+        this.setLocalStorage(array2)
         this.productCart.next(array2)
 
       }
     }
   }
 
-  // secure data functions : encrypt and decrypt
+  // localStorage functions
 
-  secretKey = "Password@12345#"
-
-  encrypt(data: string) {
-    return CryptoJS.AES.encrypt(data, "Password@12345#").toString();
-  }
-
-  decrypt(data: string) {
-    const decryptedBytes = CryptoJS.AES.decrypt(data, "Password@12345#");
-    return decryptedBytes.toString(CryptoJS.enc.Utf8);
-  }
-
-  decryptLocalStorage() {
-    let localData = localStorage.getItem("productCart") || '';
-    const decryptedBytes = CryptoJS.AES.decrypt(localData, "Password@12345#")
-    let data = decryptedBytes.toString(CryptoJS.enc.Utf8);
-    return JSON.parse(data)
-  }
-
-  encryptLocalStorage(data: any) {
-    if (typeof data == typeof 'String') {
-      let encryptedData = CryptoJS.AES.encrypt(data, "Password@12345#").toString();
-      localStorage.setItem("productCart", encryptedData)
-    } else {
-      data = JSON.stringify(data)
-      let encryptedData = CryptoJS.AES.encrypt(data, "Password@12345#").toString();
-      localStorage.setItem("productCart", encryptedData)
+  getLocalStorage() {
+    let localData = this.getLocalStorageItem("productCart") || '[]';
+    try {
+      return JSON.parse(localData);
+    } catch (error) {
+      // Handle legacy encrypted data by clearing it and returning empty array
+      console.warn('Found legacy encrypted data in localStorage, clearing it');
+      this.removeLocalStorageItem("productCart");
+      return [];
     }
   }
+
+  setLocalStorage(data: any) {
+    if (typeof data === 'string') {
+      this.setLocalStorageItem("productCart", data);
+    } else {
+      this.setLocalStorageItem("productCart", JSON.stringify(data));
+    }
+  }
+
+  setUserIdLocalStorage(id: any) {
+    if (typeof id === 'string') {
+      this.setLocalStorageItem("userId", id);
+    } else {
+      this.setLocalStorageItem("userId", JSON.stringify(id));
+    }
+  }
+
+  getUserIdLocalStorage() {
+    let userData = this.getLocalStorageItem("userId") || '';
+    // Check if it's encrypted data (starts with CryptoJS signature)
+    if (userData.startsWith('U2FsdGVkX1')) {
+      console.warn('Found legacy encrypted userId, clearing it');
+      this.removeLocalStorageItem("userId");
+      return '';
+    }
+    return userData;
+  }
+
+
+  setStoreIdLocalStorage(id: any) {
+    if (typeof id === 'string') {
+      this.setLocalStorageItem("storId", id);
+    } else {
+      this.setLocalStorageItem("storId", JSON.stringify(id));
+    }
+  }
+
+  getStoreIdLocalStorage() {
+    let storeData = this.getLocalStorageItem("storId") || '';
+    // Check if it's encrypted data (starts with CryptoJS signature)
+    if (storeData.startsWith('U2FsdGVkX1')) {
+      console.warn('Found legacy encrypted storeId, clearing it');
+      this.removeLocalStorageItem("storId");
+      return '';
+    }
+    return storeData;
+  }
+
+  setLoginUserLocalStorage(id: any) {
+    if (typeof id === 'string') {
+      this.setLocalStorageItem("loginUser", id);
+    } else {
+      this.setLocalStorageItem("loginUser", JSON.stringify(id));
+    }
+  }
+
+  getLoginUserLocalStorage() {
+    let loginData = this.getLocalStorageItem("loginUser") || '';
+    // Check if it's encrypted data (starts with CryptoJS signature)
+    if (loginData.startsWith('U2FsdGVkX1')) {
+      console.warn('Found legacy encrypted loginUser, clearing it');
+      this.removeLocalStorageItem("loginUser");
+      return '';
+    }
+    return loginData;
+  }
+
 
 }

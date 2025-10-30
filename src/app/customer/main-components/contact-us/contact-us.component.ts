@@ -1,21 +1,32 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl,FormBuilder, FormControl, FormGroup,Validators } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { GlobalService } from '../../services/global.service';
 import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
-
+import { ProductCartService } from '../../services/product-cart.service';
+import { Router } from '@angular/router';
 @Component({
-  selector: 'app-contact-us',
-  templateUrl: './contact-us.component.html',
-  styleUrls: ['./contact-us.component.scss']
+    selector: 'app-contact-us',
+    templateUrl: './contact-us.component.html',
+    styleUrls: ['./contact-us.component.scss'],
+    standalone: false
 })
-export class ContactUsComponent implements OnInit{
+export class ContactUsComponent implements OnInit,OnDestroy{
   contactUsForm!: FormGroup;
 
 
-  constructor(private formBuilder: FormBuilder,private toastr: ToastrService,private globalservice:GlobalService,private meta: Meta, private readonly titleService: Title){
+  constructor(private formBuilder: FormBuilder,private toastr: ToastrService,private globalservice:GlobalService,private meta: Meta, private readonly titleService: Title
+    ,private cartService:ProductCartService,private router:Router
+  ){
 
+  }
+  ngOnDestroy(): void {
+    let getPincode=localStorage.getItem('pinCode')
+    if(getPincode == null || getPincode === "" || getPincode === undefined){
+      this.router.navigateByUrl("/")
+      location.reload()
+    }
   }
 
   ngOnInit(): void {
@@ -36,7 +47,7 @@ export class ContactUsComponent implements OnInit{
     if (this.contactUsForm.valid) {
       // console.log("get form value",this.contactUsForm.value);
       const data={
-        UserId:localStorage.getItem("userId"),
+        UserId:this.cartService.getUserIdLocalStorage(),
         firstName:this.contactUsForm.value.firstname,
         lastName:this.contactUsForm.value.lastname,
         message:this.contactUsForm.value.message,
@@ -46,7 +57,6 @@ export class ContactUsComponent implements OnInit{
       // console.log("get data",data);
       
       this.globalservice.addContactUs(data).subscribe((res:any)=>{
-        // console.log("get res--->",res);
         if(res){
           this.contactUsForm.reset()
           this.toastr.success("Fishtokri contact you soon!")
@@ -54,7 +64,15 @@ export class ContactUsComponent implements OnInit{
           this.toastr.error("Contact us form not submited, please try later")
         }
         
-      })
+      },
+      (error: any) => {
+        if (error.status === 500 || error.error.message === "ModelState is not valid! See ValidationErrors for details.") {
+          this.toastr.error("Contact us form not submitted due to login creadentials. Please check your you are logged in.");
+        } else {
+          this.toastr.error("An error occurred. Please try again later.");
+        }
+      }
+    )
      
      
 

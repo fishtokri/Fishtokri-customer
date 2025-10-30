@@ -1,11 +1,16 @@
 {
-  "name": "Fish-Tokri",
-  "short_name": "Fish-Tokri",
+  "name": "FishTokri - Fresh Fish & Seafood Delivery",
+  "short_name": "FishTokri",
+  "description": "Premium fresh fish and seafood delivery service with quality guarantee",
   "theme_color": "#1976d2",
-  "background_color": "#fafafa",
+  "background_color": "#ffffff",
   "display": "standalone",
-  "scope": "./",
-  "start_url": "./",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "start_url": "/",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["food", "shopping", "lifestyle"],
   "icons": [
     {
       "src": "assets/favicon/fishtokrifavicon.png",
@@ -54,6 +59,60 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Browse Products",
+      "short_name": "Products",
+      "description": "Browse fresh fish and seafood",
+      "url": "/customer/category-page",
+      "icons": [
+        {
+          "src": "assets/favicon/fishtokrifavicon.png",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "My Orders",
+      "short_name": "Orders",
+      "description": "View your order history",
+      "url": "/customer/dashboard-page",
+      "icons": [
+        {
+          "src": "assets/favicon/fishtokrifavicon.png",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "Cart",
+      "short_name": "Cart",
+      "description": "View your shopping cart",
+      "url": "/customer/checkout",
+      "icons": [
+        {
+          "src": "assets/favicon/fishtokrifavicon.png",
+          "sizes": "96x96"
+        }
+      ]
+    }
+  ],
+  "share_target": {
+    "action": "/share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
+  "protocol_handlers": [
+    {
+      "protocol": "web+fishtokri",
+      "url": "/product/%s"
     }
   ]
 }

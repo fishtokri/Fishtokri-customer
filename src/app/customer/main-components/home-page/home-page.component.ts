@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, AfterViewInit } from '@angular/core';
 import { OwlOptions } from 'ngx-owl-carousel-o';
 import { AuthService } from '../../services/auth.service';
 import { Router } from '@angular/router';
@@ -7,14 +7,19 @@ import { ToastrService } from 'ngx-toastr';
 import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
 import { environment } from 'src/environments/environment.development';
-declare var $: any;
+import { ProductCartService } from '../../services/product-cart.service';
+import { LocationPopupService } from '../../services/location-popup.service';
+import { Subject, takeUntil, forkJoin, switchMap } from 'rxjs';
 
 @Component({
-  selector: 'app-home-page',
-  templateUrl: './home-page.component.html',
-  styleUrls: ['./home-page.component.scss']
+    selector: 'app-home-page',
+    templateUrl: './home-page.component.html',
+    styleUrls: ['./home-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    standalone: false
 })
-export class HomePageComponent {
+export class HomePageComponent implements OnInit, OnDestroy, AfterViewInit {
+  private destroy$ = new Subject<void>();
 
   title = 'ng-carousel-demo';
   bannerImage !: any[]
@@ -24,6 +29,13 @@ export class HomePageComponent {
 
   //20-02-2024
   catchForTheDayArray !: any[]
+  hasValidPincode: boolean = false;
+  showZipCodePopup: boolean = false;
+  isLoading: boolean = true;
+
+  // Individual loading states for better UX
+  isBestSellersLoading: boolean = false;
+  bestSellersError: boolean = false;
 
   baseUrl=environment.apiUrl
 
@@ -142,8 +154,17 @@ export class HomePageComponent {
     nav: false
   }
 
-  constructor(private service: AuthService, private router: Router, private toastr: ToastrService, private categoryService: GlobalService,
-    private meta: Meta, private readonly titleService: Title) { }
+  constructor(
+    private service: AuthService,
+    private router: Router,
+    private toastr: ToastrService,
+    private categoryService: GlobalService,
+    private meta: Meta,
+    private readonly titleService: Title,
+    private cdr: ChangeDetectorRef,
+    private cartService: ProductCartService,
+    private locationPopupService: LocationPopupService,
+  ) { }
 
   textToCopy: string = "AUG10";
 
@@ -160,85 +181,116 @@ export class HomePageComponent {
 
   ngOnInit(): void {
     this.updateMetaTags()
-
-
     this.onReload()
-  
+    this.checkPincodeStatus()
 
-    this.service.pinCode.subscribe((res: any) => {
-      if (res === "not") {
+    // Initialize arrays to prevent undefined errors
+    this.bannerImage = [];
+    this.categoryList = [];
+    this.bestSellers = [];
+    this.comboOffers = [];
+    this.catchForTheDayArray = [];
+
+    this.service.pinCode.pipe(takeUntil(this.destroy$)).subscribe((res: any) => {
+      // Update pincode status whenever it changes
+      this.checkPincodeStatus();
+
+      if (res === "not" || res === "nott") {
+        this.isLoading = false;
         this.bannerImage = []
         this.categoryList = []
         this.bestSellers = []
         this.comboOffers = []
         this.catchForTheDayArray = []
+        // Trigger change detection for OnPush strategy
+        this.cdr.markForCheck();
         return;
       } else {
+        this.isLoading = true;
+        this.cdr.markForCheck();
+        // Optimized: Use parallel API calls instead of nested subscriptions
+        // Reduced timeout to improve initial loading
         setTimeout(() => {
-          this.service.storeProduct(res).subscribe((res: any) => {
-            localStorage.setItem("storId", res.data)
+          this.service.storeProduct(res).pipe(
+            switchMap((storeRes: any) => {
+              if (storeRes?.data) {
+                this.cartService.setStoreIdLocalStorage(storeRes.data);
 
-            this.service.getComboOffer(res.data).subscribe((item: any) => {
-              this.comboOffers = item.data2.map((elem: any) => {
-                return {
+                // Execute critical API calls in parallel (excluding best-sellers for faster page load)
+                // Load best-sellers separately to prevent blocking page load
+                this.loadBestSellersAsync(storeRes.data);
+
+                return forkJoin({
+                  comboOffers: this.service.getComboOffer(storeRes.data),
+                  catchForTheDay: this.service.storeCatchForTheDayProduct(storeRes.data),
+                  homeData: this.service.getHomeData(storeRes.data)
+                });
+              }
+              throw new Error('No store data available');
+            }),
+            takeUntil(this.destroy$)
+          ).subscribe({
+            next: (results: any) => {
+              // Process combo offers
+              if (results.comboOffers?.data2) {
+                this.comboOffers = results.comboOffers.data2.map((elem: any) => ({
                   productId: elem[0].comboId,
                   productName: elem[0].comboName,
                   productDescription: elem[0].comboDescription,
-                  productAndProMapp: elem.map((id: any) => {
-                    return id['prodAndAttrMapId']
-                  }),
+                  productAndProMapp: elem.map((id: any) => id['prodAndAttrMapId']),
                   combo: true,
                   imagePath: elem[0].imgPath,
                   ComboMasterId: elem[0].comboId,
                   price: elem[0].comboPrice,
                   productDiscount: elem[0].comboDiscount,
                   mrp: elem[0].comboMRP,
-                  productSKU: elem.map((sku: any) => {
-                    return sku['sku'].sku
-                  }),
-                  // quantity : elem[0].quantity
-                  quantity: Math.min.apply(Math, elem.map(function (event: any) {
-                    return event.quantity;
-                  }))
-                }
-              })
-              // console.log("**************",this.comboOffers)
-            })
+                  productSKU: elem.map((sku: any) => sku['sku'].sku),
+                  productBatchNumber: elem.map((sku: any) => sku['sku'].batchNumber),
+                  quantity: Math.min(...elem.map((event: any) => event.quantity))
+                }));
+              }
 
-            this.service.getBestSellers(res.data).subscribe((item: any) => {
-              this.bestSellers = item.data.map((elem: any) => {
-                return { ...elem, imagePath: elem.image, skuCode: elem.productSKU }
-              })
-            })
+              // Best sellers are loaded separately via loadBestSellersAsync()
 
-            //20-02-2024 catch for the day
-            // console.log("apis ic called",res.data);
-            this.service.storeCatchForTheDayProduct(res.data).subscribe((item: any) => {
-              // console.log("get item store Catch For The Day Product",item);
-              this.catchForTheDayArray = item.freshCatchfortheDay.map((elem: any) => {
-                return { ...elem, imagePath: elem.image, skuCode: elem.productSKU }
-              })
-            })
+              // Process catch for the day
+              if (results.catchForTheDay?.freshCatchfortheDay) {
+                this.catchForTheDayArray = results.catchForTheDay.freshCatchfortheDay.map((elem: any) => ({
+                  ...elem,
+                  imagePath: elem.image,
+                  skuCode: elem.productSKU
+                }));
+              }
 
-            this.service.getHomeData(res.data).subscribe((res: any) => {
-              this.bannerImage = res.bannerImage.map((resp: any) => {
-                return this.baseUrl + resp
-              })
-
-              this.categoryList = res.catlst.map((item: any) => {
-                return {
+              // Process home data
+              if (results.homeData) {
+                this.bannerImage = results.homeData.bannerImage?.map((resp: any) => this.baseUrl + resp) || [];
+                this.categoryList = results.homeData.catlst?.map((item: any) => ({
                   id: item.id,
                   categoryName: item.categoryName,
                   categoryImageName: item.categoryImageName,
                   categoryImagePath: this.baseUrl + item.categoryImagePath
-                }
-              })
+                })) || [];
+              }
 
-             
+              // Data loading complete
+              this.isLoading = false;
 
-            })
-          })
-        }, 300);
+              // Trigger change detection for OnPush
+              this.cdr.markForCheck();
+            },
+            error: (error) => {
+              console.error('Error loading home page data:', error);
+              this.isLoading = false;
+              // Set default empty values on error
+              this.bannerImage = [];
+              this.categoryList = [];
+              this.bestSellers = [];
+              this.comboOffers = [];
+              this.catchForTheDayArray = [];
+              this.cdr.markForCheck();
+            }
+          });
+        }, 100); // Reduced from 300ms to 100ms for faster loading
       }
 
     })
@@ -246,11 +298,60 @@ export class HomePageComponent {
 
   }
 
+  ngAfterViewInit(): void {
+    // Check if we should show the custom zip code popup
+    setTimeout(() => {
+      if (!this.hasValidPincode) {
+        this.showZipCodePopup = true;
+        this.cdr.markForCheck();
+      }
+      // Also trigger the service popup as fallback
+      this.locationPopupService.smartTriggerPopup();
+    }, 2000); // Delay to ensure page is fully loaded
+
+    // Fallback: If data hasn't loaded after 3 seconds, try to reload
+    setTimeout(() => {
+      if (this.isLoading || (!this.bannerImage?.length && !this.categoryList?.length)) {
+        console.log('Fallback: Attempting to reload home data');
+        this.reloadHomeData();
+      }
+    }, 3000);
+  }
+
+  checkPincodeStatus(): void {
+    const pinCode = localStorage.getItem('pinCode');
+    this.hasValidPincode = !!(pinCode && pinCode.length === 6);
+    this.cdr.markForCheck();
+  }
+
+  onPincodeSelected(pincode: string): void {
+    console.log('Pincode selected:', pincode);
+    this.hasValidPincode = true;
+    this.showZipCodePopup = false;
+    this.cdr.markForCheck();
+
+    // Reload data with new pincode
+    this.onReload();
+  }
+
+  onZipCodePopupClosed(): void {
+    this.showZipCodePopup = false;
+    this.cdr.markForCheck();
+  }
+
   onReload() {
     setTimeout(() => {
       var scrollupH: any = document.getElementById("homePageTop")
       scrollupH.scrollIntoView();
     }, 1000)
+  }
+
+  // Method to manually reload data
+  reloadHomeData() {
+    const currentPincode = localStorage.getItem('pinCode');
+    if (currentPincode && currentPincode !== 'nott') {
+      this.service.pinCode.next(currentPincode);
+    }
   }
 
   getCategoryList(item: any) {
@@ -275,6 +376,58 @@ export class HomePageComponent {
     this.meta.updateTag(
       { property: 'og:determiner', content: 'fish' },
     );
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  /**
+   * Load best-sellers asynchronously to prevent blocking main page load
+   */
+  private loadBestSellersAsync(storeId: any): void {
+    this.isBestSellersLoading = true;
+    this.bestSellersError = false;
+    this.cdr.markForCheck();
+
+    this.service.getBestSellers(storeId).pipe(
+      takeUntil(this.destroy$)
+    ).subscribe({
+      next: (result: any) => {
+        this.isBestSellersLoading = false;
+        if (result?.data) {
+          this.bestSellers = result.data.map((elem: any) => ({
+            ...elem,
+            imagePath: elem.image,
+            skuCode: elem.productSKU
+          }));
+        } else {
+          this.bestSellers = [];
+        }
+        this.cdr.markForCheck();
+      },
+      error: (error) => {
+        console.error('Error loading best sellers:', error);
+        this.isBestSellersLoading = false;
+        this.bestSellersError = true;
+        this.bestSellers = [];
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  // TrackBy functions for performance optimization
+  trackByBannerImage(index: number, item: string): string {
+    return item || index.toString();
+  }
+
+  trackByCategoryId(index: number, item: any): any {
+    return item?.id || item?.categoryId || index;
+  }
+
+  trackByProductId(index: number, item: any): any {
+    return item?.productId || item?.comboId || item?.id || index;
   }
 
 }

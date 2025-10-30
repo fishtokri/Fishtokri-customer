@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const terser = require('terser');
 //bellow is local dist path
-const distPath = path.join('D:', 'vishal','fishtokri-customer-DOCS', '10-07-2024','Archive 2', 'dist', 'Fish-Tokri', 'browser');
+const distPath = path.join('D:', 'vishal','fishtokri-revamp', 'dist', 'Fish-Tokri', 'browser');
 
 async function analyzeFile(filePath) {
     const content = fs.readFileSync(filePath, 'utf8');

@@ -1,15 +1,14 @@
 import { CanActivateFn, Router } from '@angular/router';
 import { inject } from '@angular/core';
-
+import { ProductCartService } from '../../services/product-cart.service';
 export const commonGuard: CanActivateFn = (route, state) => {
-  let userId=localStorage.getItem('userId');
-  console.log(userId,"Token in Guard");
-  
-  
-  const router=inject(Router) 
-   
+  const productCartService = inject(ProductCartService);
+  let userId=productCartService.getUserIdLocalStorage();
+
+
+  const router=inject(Router)
+
       if(userId){
-        console.log("Authguards Applied Sucessfully");
         return true
       }
       else{

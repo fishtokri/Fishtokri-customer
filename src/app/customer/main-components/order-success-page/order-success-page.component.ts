@@ -10,9 +10,10 @@ import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
 
 @Component({
-  selector: 'app-order-success-page',
-  templateUrl: './order-success-page.component.html',
-  styleUrls: ['./order-success-page.component.scss']
+    selector: 'app-order-success-page',
+    templateUrl: './order-success-page.component.html',
+    styleUrls: ['./order-success-page.component.scss'],
+    standalone: false
 })
 export class OrderSuccessPageComponent implements OnInit {
   cartItems: any[] = []
@@ -48,6 +49,16 @@ export class OrderSuccessPageComponent implements OnInit {
 
 
   redirectHome(){
+    this.service.calculatedValues.set({
+      subTotal:0,
+      couponDiscount:0,
+      reedemPoints:0,
+      deliveryCharges:0,
+      subtotal:0,
+      total:0,
+      productCount:0,
+      couponApplied:false
+    })
     this.router.navigateByUrl("/")
   }
 

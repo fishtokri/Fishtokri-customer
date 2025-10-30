@@ -5,31 +5,35 @@
     {
       "name": "app",
       "installMode": "prefetch",
+      "updateMode": "prefetch",
       "resources": {
         "files": [
           "/favicon.ico",
           "/index.html",
-          "/styles.css",
-          "/src/assets/**/**",
           "/manifest.webmanifest",
           "/*.css",
-          "/*.js",
-          "/**/*.css",
-          "/**/*.js"
+          "/*.js"
         ]
       }
     },
     {
       "name": "assets",
-      "installMode": "prefetch",
+      "installMode": "lazy",
       "updateMode": "lazy",
       "resources": {
         "files": [
           "/assets/**",
-          "/src/assets/**/**",
-          "/src/assets/**/*.css",
-          "/src/assets/**/*.js",
           "/*.(svg|cur|jpg|jpeg|png|apng|webp|avif|gif|otf|ttf|woff|woff2)"
+        ]
+      }
+    },
+    {
+      "name": "fonts",
+      "installMode": "lazy",
+      "updateMode": "lazy",
+      "resources": {
+        "files": [
+          "/*.(otf|ttf|woff|woff2)"
         ]
       }
     }
@@ -42,6 +46,36 @@
         "strategy": "freshness",
         "maxAge": "1h",
         "maxSize": 20,
+        "timeout": "5s"
+      }
+    },
+    {
+      "name": "api-performance",
+      "urls": [
+        "https://api.fishtokri.com/api/app/product/**",
+        "https://api.fishtokri.com/api/app/category/**",
+        "https://api.fishtokri.com/api/app/home/**",
+        "https://api.fishtokri.com/api/app/best-seller/**",
+        "https://api.fishtokri.com/api/app/combo-detail/**"
+      ],
+      "cacheConfig": {
+        "strategy": "performance",
+        "maxSize": 100,
+        "maxAge": "1h",
+        "timeout": "10s"
+      }
+    },
+    {
+      "name": "api-freshness",
+      "urls": [
+        "https://api.fishtokri.com/api/app/cart/**",
+        "https://api.fishtokri.com/api/app/order/**",
+        "https://api.fishtokri.com/api/app/user/**"
+      ],
+      "cacheConfig": {
+        "strategy": "freshness",
+        "maxSize": 50,
+        "maxAge": "5m",
         "timeout": "5s"
       }
     }

@@ -1,16 +1,24 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
-
+import { Router } from '@angular/router';
 @Component({
-  selector: 'app-terms-and-conditions',
-  templateUrl: './terms-and-conditions.component.html',
-  styleUrls: ['./terms-and-conditions.component.scss']
+    selector: 'app-terms-and-conditions',
+    templateUrl: './terms-and-conditions.component.html',
+    styleUrls: ['./terms-and-conditions.component.scss'],
+    standalone: false
 })
-export class TermsAndConditionsComponent implements OnInit{
+export class TermsAndConditionsComponent implements OnInit,OnDestroy{
 
-  constructor(private meta: Meta,private readonly titleService: Title){
+  constructor(private meta: Meta,private readonly titleService: Title,private router:Router){
 
+  }
+  ngOnDestroy(): void {
+    let getPincode=localStorage.getItem('pinCode')
+    if(getPincode == null || getPincode === "" || getPincode === undefined){
+      this.router.navigateByUrl("/")
+      location.reload()
+    }
   }
 
   ngOnInit(): void {

@@ -1,16 +1,24 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
-
+import { Router } from '@angular/router';
 @Component({
-  selector: 'app-faq-page',
-  templateUrl: './faq-page.component.html',
-  styleUrls: ['./faq-page.component.scss']
+    selector: 'app-faq-page',
+    templateUrl: './faq-page.component.html',
+    styleUrls: ['./faq-page.component.scss'],
+    standalone: false
 })
-export class FaqPageComponent implements OnInit{
+export class FaqPageComponent implements OnInit,OnDestroy{
 
-  constructor(private meta: Meta,private readonly titleService: Title){
+  constructor(private meta: Meta,private readonly titleService: Title,private router:Router){
 
+  }
+  ngOnDestroy(): void {
+    let getPincode=localStorage.getItem('pinCode')
+    if(getPincode == null || getPincode === "" || getPincode === undefined){
+      this.router.navigateByUrl("/")
+      location.reload()
+    }
   }
 
   ngOnInit(): void {

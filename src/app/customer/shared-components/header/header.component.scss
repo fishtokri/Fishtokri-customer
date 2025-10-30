@@ -47,3 +47,29 @@
     z-index: 999;
 }
 
+//forgot password model css start
+.forgot-btn{
+    background-color: #0a4d8e;
+    color:white;
+}
+//forgot password model css end
+
+.input-container {
+    position: relative;
+  }
+  
+  .input-field {
+    width: 100%;
+    padding-right: 40px; /* Leave space for the eye icon */
+  }
+  
+  .input-container i {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #007bff;
+    font-size: 18px;
+    /* Optional: Adjust height to match input field */
+  }

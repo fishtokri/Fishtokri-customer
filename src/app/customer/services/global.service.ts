@@ -1,24 +1,55 @@
 import { HttpClient, HttpEvent, HttpHandler, HttpHeaders, HttpInterceptor, HttpRequest } from '@angular/common/http';
-import { Injectable, signal } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { Injectable, signal, Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { BehaviorSubject, Observable, single, of, timeout, retry, catchError } from 'rxjs';
 import { ProductCartService } from './product-cart.service';
 import { environment } from 'src/environments/environment';
-
-
+import { CouponService } from './coupon.service';
+import { ToastrService } from 'ngx-toastr';
 @Injectable({
   providedIn: 'root'
 })
 export class GlobalService {
   baseURL = environment.apiUrl
+  category = new BehaviorSubject<any>(null);
 
-  constructor(private http: HttpClient, private cartService: ProductCartService) { }
+  constructor(
+    private http: HttpClient,
+    private cartService: ProductCartService,
+    private couponService: CouponService,
+    private toastrService: ToastrService,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {
+    // Initialize category safely for SSR
+    if (isPlatformBrowser(this.platformId)) {
+      const categoryData = localStorage.getItem("category");
+      this.category.next(categoryData);
+    }
+  }
 
-  category = new BehaviorSubject<any>(localStorage.getItem("category"));
+  // Helper method for safe localStorage access
+  private getLocalStorageItem(key: string): string | null {
+    if (isPlatformBrowser(this.platformId)) {
+      return localStorage.getItem(key);
+    }
+    return null;
+  }
 
   categoryId = signal(0)
   loginUserData = signal("")
   searchProduct = signal("")
-  productCartArray = signal("")
+  productCartArray = signal<any[]>([])
+
+  calculatedValues = signal({
+    subTotal:0,
+    couponDiscount:0,
+    reedemPoints:0,
+    deliveryCharges:0,
+    subtotal:0,
+    total:0,
+    productCount:0,
+    couponApplied:false
+  })
 
   setSearchProduct(data: any) {
     this.searchProduct.set(data)
@@ -47,16 +78,14 @@ export class GlobalService {
   }
 
   orderHistory(): Observable<any> {
-    return this.http.get(this.baseURL + `/api/app/order/order-history-by-user/${localStorage.getItem("userId")}`)
+    return this.http.get(this.baseURL + `/api/app/order/order-history-by-user/${this.cartService.getUserIdLocalStorage()}`)
   }
 
 
   setLoginUserData() {
     // console.log("get call setLoginUserData");
-    if (localStorage.getItem("loginUser")) {
-      // let data = JSON.parse(localStorage.getItem("loginUser") || "")
-      let data = (localStorage.getItem("loginUser") || "")
-      // console.log("get data global service",data,"dsads",localStorage.getItem("loginUser"));
+    if (this.cartService.getLoginUserLocalStorage()) {
+      let data = (this.cartService.getLoginUserLocalStorage() || "")
       this.loginUserData.set(data)
       this.setProductCart()
     }
@@ -64,13 +93,17 @@ export class GlobalService {
   }
 
   setProductCart() {
-    if (localStorage.getItem("productCart")) {
-      // console.log("if set product cart",localStorage.getItem("productCart"));
-      // let data = JSON.parse(localStorage.getItem("productCart") || "")
-      let data = this.cartService.decryptLocalStorage()
+    if (this.getLocalStorageItem("productCart")) {
+      // console.log("if set product cart",this.getLocalStorageItem("productCart"));
+      // let data = JSON.parse(this.getLocalStorageItem("productCart") || "")
+      let data = this.cartService.getLocalStorage()
       // console.log("data set product cart",data);
-      this.productCartArray.set(data)
+      // Ensure data is always an array
+      this.productCartArray.set(Array.isArray(data) ? data : [])
       // console.log("productCartArray",this.productCartArray());
+    } else {
+      // Set empty array if no productCart in localStorage
+      this.productCartArray.set([])
     }
   }
 
@@ -79,11 +112,11 @@ export class GlobalService {
   }
 
   getProfileImage(): Observable<any> {
-    return this.http.get(this.baseURL + `/api/app/web-customer-app-image-mapping-master/customer-image/${localStorage.getItem("userId")}`)
+    return this.http.get(this.baseURL + `/api/app/web-customer-app-image-mapping-master/customer-image/${this.cartService.getUserIdLocalStorage()}`)
   }
 
   getProfileData(): Observable<any> {
-    return this.http.get(this.baseURL + `/api/app/web-app-customer/record-of-user-to-edit/${localStorage.getItem("userId")}`)
+    return this.http.get(this.baseURL + `/api/app/web-app-customer/record-of-user-to-edit/${this.cartService.getUserIdLocalStorage()}`)
   }
 
   getProductSearch(item: any): Observable<any> {
@@ -96,7 +129,7 @@ export class GlobalService {
   }
 
   getDashboardData() {
-    return this.http.get(this.baseURL + `/api/app/web-app-customer/customer-order-records/${localStorage.getItem("userId")}`)
+    return this.http.get(this.baseURL + `/api/app/web-app-customer/customer-order-records/${this.cartService.getUserIdLocalStorage()}`)
   }
 
   addAddress(data: any): Observable<any> {
@@ -104,7 +137,7 @@ export class GlobalService {
   }
 
   getAddressById(): Observable<any> {
-    return this.http.get(this.baseURL + `/api/app/address/address-details-by-user/${localStorage.getItem("userId")}`)
+    return this.http.get(this.baseURL + `/api/app/address/address-details-by-user/${this.cartService.getUserIdLocalStorage()}`)
   }
 
   removeAddressById(id: any): Observable<any> {
@@ -177,32 +210,207 @@ export class GlobalService {
   // whatsapp api with template for order details and tracking
 
   sendTemplate(data: any): Observable<any> {
+    // Validate required data before sending
+    if (!data.phone || !data.name || !data.orderNumber) {
+      console.error('WhatsApp template missing required data:', data);
+      throw new Error('Missing required WhatsApp template data');
+    }
 
-    
-    // return this.http.post('https://backend.aisensy.com/campaign/t1/api/v2', obj)
- 
+    // Format phone number - ensure it's a string and remove any non-numeric characters except +
+    const formattedPhone = String(data.phone).replace(/[^\d+]/g, '');
+
     //10-04-2024 added order number inside whatsapp message
-
     let obj = {
-      "apiKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY1OWQ0YWM1NGU2Yjk3NDViMGE3N2E1ZiIsIm5hbWUiOiJhdGhhIGZvb2RzICIsImFwcE5hbWUiOiJBaVNlbnN5IiwiY2xpZW50SWQiOiI2NTlkNGFjNTRlNmI5NzQ1YjBhNzdhNWEiLCJhY3RpdmVQbGFuIjoiQkFTSUNfTU9OVEhMWSIsImlhdCI6MTcwNDgwNzEwOX0.A0HukgeJNBWIMeUfmaXIKamlrZ5IhyVivfL5qVlXIoY",
-      "campaignName": "whatsapp_order_details",
-      "destination": "+91" + data.phone,
+      "apiKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4MTcxOTAzYjYyZWI0MGMwMGZkMzNhZiIsIm5hbWUiOiJBVEhBIEZPT0RTIFBSSVZBVEUgTElNSVRFRCIsImFwcE5hbWUiOiJBaVNlbnN5IiwiY2xpZW50SWQiOiI2ODE3MTkwM2I2MmViNDBjMDBmZDMzYWEiLCJhY3RpdmVQbGFuIjoiRlJFRV9GT1JFVkVSIiwiaWF0IjoxNzQ2MzQ0MTk1fQ.NLo_rY9qgxbrE9c3iKRJPcd8mPc5l2NCr-5XdsRUiqM",
+      "campaignName": "whatsapp_order_details_send",
+      "destination": "+91" + formattedPhone,
       "userName": data.name,
       "templateParams": [
-        data.orderNumber,
-        data.deliveryDate,
-        data.deliveryTime,
-        data.name,
-        data.address,
-        data.city,
-        data.phone,
-        data.products,
-        data.price + '',
-        data.paymentMethod,
+        data.orderNumber || '',
+        data.deliveryDate || '',
+        data.deliveryTime || '',
+        data.name || '',
+        data.address || '',
+        data.city || '',
+        formattedPhone || '',
+        data.products || '',
+        String(data.price || '0'),
+        data.paymentMethod || '',
       ]
     }
 
-    return this.http.post('https://backend.aisensy.com/campaign/t1/api/v2', obj)
+    console.log('Sending WhatsApp API request to AiSensy:', {
+      destination: obj.destination,
+      campaignName: obj.campaignName,
+      orderNumber: data.orderNumber
+    });
+
+    return this.http.post('https://backend.aisensy.com/campaign/t1/api/v2', obj).pipe(
+      timeout(15000), // 15 second timeout for WhatsApp API
+      retry(1), // Retry once on failure
+      catchError(error => {
+        console.error('WhatsApp API Error:', error);
+        // Don't throw error to prevent order completion failure
+        return of({
+          success: false,
+          error: error.message || 'WhatsApp delivery failed',
+          orderNumber: data.orderNumber
+        });
+      })
+    );
+  }
+
+  //12-07-2024
+  getCalculationAPI(data:any){
+    // Ensure c_items is an array before mapping
+    const items = Array.isArray(data.c_items) ? data.c_items : [];
+
+    const transformedObject = {
+      items: items.map((item:any) => ({
+        // productId: item.productId,
+        productPrice:item.price,
+        quantity: item.count
+      })),
+      couponCode: data.c_couponApply,
+      userId: data.c_userId ? data.c_userId : null,
+      storeId: data.c_storeId,
+      reedemPoints: data.c_redeemPoint
+    };
+    
+    if(transformedObject.items.length == 0){
+      this.calculatedValues.set({
+        subTotal:0,
+        couponDiscount:0,
+        reedemPoints:0,
+        deliveryCharges:0,
+        subtotal:0,
+        total:0,
+        productCount:0,
+        couponApplied:false
+      })
+    }
+
+    this.couponService.getCalculations(transformedObject).subscribe((res:any)=>{
+     
+      if(res.status){
+        // console.log("get data start",res.warningMessage);
+        let couponDiscountIsApply=res.warningMessage.couponDiscount.couponDiscountIsApply
+        
+        let resData:any={
+          ...res.data,
+          productCount:data.c_items.length,
+          couponApplied:couponDiscountIsApply ? couponDiscountIsApply : false
+        }
+
+        this.calculatedValues.set(resData)
+        // console.log("get S",this.calculatedValues());
+        
+        if(res.warningMessage){
+          if(res.warningMessage.couponDiscount.status){
+            this.toastrService.success(res.warningMessage.couponDiscount.msg)
+          }else{
+            //not display message
+          }
+
+          if(res.warningMessage.redeemPoint.status){
+            if(res.warningMessage.redeemPoint.msg == "Please provide at least one item in cart."){
+              //not display message
+            }else{
+              this.toastrService.success(res.warningMessage.redeemPoint.msg)
+            }
+          }else{
+            //not display message
+          }
+        }
+
+      }else{
+        // console.log("get W",this.calculatedValues());
+        this.toastrService.warning('Something went wrong, Please try later!')
+      }
+    },
+    (error:any)=>{
+      // console.log("get E",error);
+      this.calculatedValues.set({
+        subTotal:0,
+        couponDiscount:0,
+        reedemPoints:0,
+        deliveryCharges:0,
+        subtotal:0,
+        total:0,
+        productCount:0,
+        couponApplied:false
+      })
+      this.toastrService.warning('Products not found, Please add products into the cart!')
+    }
+  )
+   
+  }
+
+  //15-07-2024
+  razorpayOrder(data: any): Observable<any> {
+    return this.http.post(this.baseURL + `/api/app/razorpaycreateorder`, data)
+  }
+
+  razorpayVerifySignature(data: any): Observable<any> {
+    return this.http.post(this.baseURL + `/api/app/razorpayverifysignature`, data)
+  }
+
+  //31-08-2024
+  getAllIndiaState(): Observable<any> {
+    return this.http.get(this.baseURL + `/api/app/state/AllState`)
+  }
+
+  getCitiesByStateId(stateId:any){
+    return this.http.get(this.baseURL + `/api/app/city/by-state/${stateId}`)
+  }
+
+  //25-09-2024 wallet
+  getAllWalletVouchers(): Observable<any> {
+    return this.http.get(this.baseURL + `/api/app/isavailable-recharge-voucher`)
+  }
+
+  postInitiateRecharge(body:any): Observable<any> {
+    return this.http.post(this.baseURL + `/api/app/recharge-voucher/initiate-recharge`,body)
+  }
+
+  walletVerifySignature(data: any): Observable<any> {
+    return this.http.post(this.baseURL + `/api/app/recharge-voucher/complete-recharge`, data)
+  }
+
+  WalletUpdate(id:any,data: any): Observable<any> {
+    return this.http.post(this.baseURL + `/api/app/recharge-voucher/update-razorpayOrderId/${id}`, data)
+  }
+
+  getUserWalletBalance(id:any): Observable<any> {
+    return this.http.get(this.baseURL + `/api/app/wallet-balance/get-wallet-balance?userId=${id}`)
+  }
+
+  resetPasswordCall(data: any): Observable<any> {
+    return this.http.post(this.baseURL + `/api/account/new-change-password`, data)
+  }
+
+  //login via password start
+  passwordLoginCall(data: any): Observable<any> {
+    return this.http.post(this.baseURL + `/api/account/CustomLogin?phoneNumber=${data.phoneno}&loginMethod=Password&credentials=${data.password}`,data)
+  }
+
+  forgotPasswordOTPSend(data:any): Observable<any>{
+    return this.http.post(this.baseURL + `/api/account/ForgotPasswordSendOtp?phoneNumber=${data.phoneno}`,data)
+  }
+
+  verifyOTPForgetPasswordCall(data:any): Observable<any>{
+    return this.http.post(this.baseURL + `/api/account/ForgotPasswordFlow?phoneNumber=${data.phoneno}&otpNumber=${data.otp}`,data)
+  }
+
+  resetPasswordCallByOTP(data:any): Observable<any>{
+    return this.http.post(this.baseURL + `/api/account/ForgotPasswordFlow?phoneNumber=${data.phoneno}&otpNumber=${data.otp}&newPassword=${data.password}`,data)
+  }
+   //login via password end
+
+  // Delete user profile - Account deletion functionality
+  deleteUserProfile(userId: any): Observable<any> {
+    // Remove manual header setting to allow interceptor to handle authentication
+    return this.http.delete(this.baseURL + `/api/app/web-app-customer/${userId}/soft-delete-user-profile`)
   }
 
 }

@@ -1,0 +1,61 @@
+// Banner placeholder styles
+.banner-placeholder {
+  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+  border-radius: 12px;
+  padding: 60px 20px;
+  text-align: center;
+  margin: 20px 0;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.placeholder-content {
+  max-width: 500px;
+  margin: 0 auto;
+
+  h2 {
+    color: #333;
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  p {
+    color: #666;
+    font-size: 1.2rem;
+    margin-bottom: 24px;
+  }
+
+  .btn {
+    padding: 12px 32px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: 25px;
+    transition: all 0.3s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .banner-placeholder {
+    padding: 40px 15px;
+
+    .placeholder-content {
+      h2 {
+        font-size: 2rem;
+      }
+
+      p {
+        font-size: 1rem;
+      }
+
+      .btn {
+        padding: 10px 24px;
+        font-size: 1rem;
+      }
+    }
+  }
+}

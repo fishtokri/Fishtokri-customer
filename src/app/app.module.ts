@@ -5,15 +5,17 @@ import { AppComponent } from './app.component';
 import { ServiceWorkerModule } from '@angular/service-worker';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { HttpClientModule } from '@angular/common/http';
+import { HttpClientModule, provideHttpClient, withFetch } from '@angular/common/http';
 import { ToastrModule } from 'ngx-toastr';
-import { NgxStarRatingModule } from 'ngx-star-rating';
+import { StarRatingModule } from 'angular-star-rating';
 import { SpinnerComponent } from './customer/components/spinner/spinner.component';
 import { LoadingInterceptor } from './customer/services/loading.interceptor';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { DatePipe, HashLocationStrategy, LocationStrategy } from '@angular/common';
 import { SecurityInterceptor } from './_core/_interceptors/security.interceptor';
 import { LazyimgDirective } from './customer/services/lazyimg.directive';
+import { AuthService } from './customer/services/auth.service';
+
 @NgModule({
   declarations: [
     AppComponent,
@@ -25,22 +27,21 @@ import { LazyimgDirective } from './customer/services/lazyimg.directive';
     AppRoutingModule,
     ServiceWorkerModule.register('ngsw-worker.js', {
       enabled: !isDevMode(),
-      // Register the ServiceWorker as soon as the application is stable
-      // or after 30 seconds (whichever comes first).
-      registrationStrategy: 'registerWhenStable:30000'
+      registrationStrategy: 'registerWhenStable:5000' // Reduced from 30s to 5s for faster caching
     }),
     FontAwesomeModule,
     BrowserAnimationsModule,
     HttpClientModule,
-    NgxStarRatingModule,
+    StarRatingModule.forRoot(),
     ToastrModule.forRoot()
 
   ],
   providers: [
     DatePipe,
+    provideHttpClient(withFetch()),
+    { provide: HTTP_INTERCEPTORS, useClass: AuthService, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: LoadingInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: SecurityInterceptor, multi: true },
-    // { provide: LocationStrategy, useClass: HashLocationStrategy },
   ],
   bootstrap: [AppComponent]
 })

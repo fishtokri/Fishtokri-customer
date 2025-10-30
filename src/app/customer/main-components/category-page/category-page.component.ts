@@ -1,22 +1,35 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, Inject, PLATFORM_ID } from '@angular/core';
 import { Router } from '@angular/router';
 import { GlobalService } from '../../services/global.service';
 import { AuthService } from '../../services/auth.service';
 import { Meta } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
+import { Subject, takeUntil, switchMap, EMPTY } from 'rxjs';
+import { isPlatformBrowser } from '@angular/common';
 @Component({
-  selector: 'app-category-page',
-  templateUrl: './category-page.component.html',
-  styleUrls: ['./category-page.component.scss']
+    selector: 'app-category-page',
+    templateUrl: './category-page.component.html',
+    styleUrls: ['./category-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    standalone: false
 })
-export class CategoryPageComponent {
+export class CategoryPageComponent implements OnInit, OnDestroy {
+  private destroy$ = new Subject<void>();
 
   categoryList !: any[]
 
   //27-02-2024 data not found variable
   displayCategories:boolean=false;
 
-  constructor(private router: Router, private service: GlobalService, private authService: AuthService,private meta: Meta,private readonly titleService: Title) { }
+  constructor(
+    private router: Router,
+    private service: GlobalService,
+    private authService: AuthService,
+    private meta: Meta,
+    private readonly titleService: Title,
+    private cdr: ChangeDetectorRef,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) { }
 
 
   
@@ -25,67 +38,104 @@ export class CategoryPageComponent {
     this.updateMetaTags();
     this.onReload();
     // this.getCategoryList();
-    this.authService.pinCode.subscribe((ress: any) => {
+    this.authService.pinCode.pipe(takeUntil(this.destroy$)).subscribe((ress: any) => {
       if (ress == "not") {
         this.categoryList = [];
-        if(this.categoryList.length > 0){
-          this.displayCategories=true
-        }else{
-          this.displayCategories=false
-        }
+        this.displayCategories = false;
+        this.cdr.markForCheck();
         return;
       } else {
-        this.authService.storeProduct(ress).subscribe((store: any) => {
-          let storeId = store.data;
+        this.authService.storeProduct(ress).pipe(
+          switchMap((store: any) => {
+            // Check if store is null or doesn't have data property
+            if (!store || !store.data) {
+              console.warn('Store data is null or invalid:', store);
+              this.categoryList = [];
+              this.displayCategories = false;
+              this.cdr.markForCheck();
+              // Return empty observable to complete the chain
+              return EMPTY;
+            }
 
-          this.service.category.subscribe((res: any) => {
-            this.service.getCategoryListById(storeId, res).subscribe((item: any) => {
-              this.categoryList = item.data.map((elem: any) => {
-                return {
-                  imagePath: elem.image ? elem.image : '/ProductImage/ProductImages/DefaultImage.png',
-                  mrp: elem.mrp,
-                  noOfPieces: elem.noOfPieces,
-                  price: elem.price,
-                  productAndProMapp: elem.productAndProMapp,
-                  productDescription: elem.productDescription,
-                  productDiscount: elem.productDiscount,
-                  productGrossWeight: elem.productGrossWeight,
-                  productId: elem.productId,
-                  productMainImgPath: "",
-                  productName: elem.productName,
-                  productNetWeight: elem.productNetWeight,
-                  serve: elem.serve,
-                  skuCode: elem.productSKU,
-                  quantity: elem.quantity
-                };
-              });
+            const storeId = store.data;
 
-              // Sort the categoryList based on the "productName" property
-              this.categoryList.sort((a: any, b: any) =>
-                a.productName.localeCompare(b.productName)
-              );
-
-              this.categoryList.sort((a:any,b:any)=> (a.quantity === 0? 1: b.quantity === 0 ? -1 : 0))
-
-              if(this.categoryList.length > 0){
-                this.displayCategories=true
-              }else{
-                this.displayCategories=false
-              }
-              
-             
-            });
-          });
+            // Get category and fetch category list in parallel
+            return this.service.category.pipe(
+              switchMap((categoryId: any) =>
+                this.service.getCategoryListById(storeId, categoryId)
+              ),
+              takeUntil(this.destroy$)
+            );
+          }),
+          takeUntil(this.destroy$)
+        ).subscribe({
+          next: (item: any) => {
+            this.processCategoryData(item);
+          },
+          error: (error) => {
+            console.error('Error loading category data:', error);
+            this.categoryList = [];
+            this.displayCategories = false;
+            this.cdr.markForCheck();
+          }
         });
       }
     });
   }
 
+  // Helper method to process category data with optimized sorting
+  private processCategoryData(item: any): void {
+    if (!item?.data) {
+      this.categoryList = [];
+      this.displayCategories = false;
+      this.cdr.markForCheck();
+      return;
+    }
+
+    // Map and transform data efficiently
+    this.categoryList = item.data.map((elem: any) => ({
+      imagePath: elem.image || '/ProductImage/ProductImages/DefaultImage.png',
+      mrp: elem.mrp,
+      noOfPieces: elem.noOfPieces,
+      price: elem.price,
+      productAndProMapp: elem.productAndProMapp,
+      productDescription: elem.productDescription,
+      productDiscount: elem.productDiscount,
+      productGrossWeight: elem.productGrossWeight,
+      productId: elem.productId,
+      productMainImgPath: "",
+      productName: elem.productName,
+      productNetWeight: elem.productNetWeight,
+      serve: elem.serve,
+      skuCode: elem.productSKU,
+      quantity: elem.quantity,
+      batchNumber: elem.batchNumber,
+    }));
+
+    // Optimized sorting: combine both sorts into one operation
+    this.categoryList.sort((a: any, b: any) => {
+      // First sort by availability (in-stock items first)
+      if (a.quantity === 0 && b.quantity !== 0) return 1;
+      if (a.quantity !== 0 && b.quantity === 0) return -1;
+
+      // Then sort by product name
+      return a.productName.localeCompare(b.productName);
+    });
+
+    this.displayCategories = this.categoryList.length > 0;
+    this.cdr.markForCheck();
+  }
+
   onReload() {
-    setTimeout(() => {
-      var scrollupC: any = document.getElementById("categoryPageTop")
-      scrollupC.scrollIntoView();
-    }, 1000)
+    // Optimized: Reduced timeout and improved DOM access
+    if (isPlatformBrowser(this.platformId)) {
+      setTimeout(() => {
+        const scrollupC = document.getElementById("categoryPageTop");
+        if (scrollupC) {
+          scrollupC.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 300) // Reduced from 1000ms to 300ms for better responsiveness
+    }
   }
 
   
@@ -114,6 +164,16 @@ export class CategoryPageComponent {
     this.meta.updateTag(
       { property: 'og:determiner', content: 'category' }, 
     );
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  // TrackBy function for performance optimization
+  trackByCategoryId(index: number, item: any): any {
+    return item?.productId || index;
   }
 
 }
